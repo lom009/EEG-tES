@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Build outputs and packaged apps
+[Bb]in/
+[Oo]bj/
+output/
+*.app/
+
+# Large model files (kept locally, not versioned)
+models/
+
+# Acceptance run evidence (logs, screenshots, built copies)
+acceptance/*.log
+acceptance/states/
+acceptance/ui-*/
+acceptance/verified/
+
+# IDE / local state, tests, secrets
+.vs/
+.idea/
+.vscode/
+*.user
+[Tt]est[Rr]esults/
+.env
+.env.*
+*.tmp
+*.bak
