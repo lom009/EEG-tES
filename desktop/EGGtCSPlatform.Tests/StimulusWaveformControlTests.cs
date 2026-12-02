@@ -23,6 +23,10 @@ using Xunit;
 
 namespace EGGtCSPlatform.Tests;
 
+[CollectionDefinition("AvaloniaLocatorTests", DisableParallelization = true)]
+public sealed class AvaloniaLocatorTestCollection { }
+
+[Collection("AvaloniaLocatorTests")]
 public sealed class StimulusWaveformControlTests
 {
     [Fact]
@@ -389,6 +393,38 @@ public sealed class StimulusWaveformControlTests
                 Assert.Equal(expectedX, marker.X);
             }
         }
+    }
+
+    [Fact]
+    public void AnimatedShamDirectMarkerMatchesHandVerifiedMidRampPoint()
+    {
+        var descriptor = CreateDescriptor(
+            StimulusKind.Sham,
+            StimulusDirection.Positive,
+            rampSeconds: 20d,
+            shamMode: ShamWaveformMode.Direct,
+            current: 2d
+        );
+        var plot = new Rect(5d, 4d, 120d, 30d);
+
+        // Hand calculation for duration=160s, ramp=20s, current=2mA (Positive), animationElapsed=0.125s:
+        // 1. Triangle wave over 4s period: cycle = 0.125 / 4 = 0.03125, progress = 2 * 0.03125 = 0.0625.
+        // 2. Sampled time: sampleSeconds = 160 * 0.0625 = 10s.
+        // 3. Sham-direct rising ramp (10s <= clamp(20, 0, 160/4) = 20s): envelope = 10 / 20 = 0.5, current = +2 * 0.5 = 1.0mA.
+        // 4. Positive axis scale [0, 2.5] on plot (left=5, top=4, width=120, height=30, bottom=34):
+        //    X = 5 + 120 * (10 / 160) = 5 + 7.5 = 12.5
+        //    Y = 34 - ((1.0 - 0.0) / (2.5 - 0.0)) * 30 = 34 - 12 = 22.0
+        var marker = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            yMin: 0d,
+            yMax: 2.5d,
+            durationSeconds: 160d,
+            animationElapsedSeconds: 0.125d
+        );
+
+        Assert.Equal(12.5d, marker.X, 6);
+        Assert.Equal(22d, marker.Y, 6);
     }
 
     private static void AssertDirectCurrentPlateauMarker(

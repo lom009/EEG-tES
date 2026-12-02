@@ -807,7 +807,7 @@ public sealed class StimulusWaveformControl : Control
         var amplitude = Math.Max(0.05d, descriptor.Current);
         double sampleSeconds;
         double value;
-        if (descriptor.Kind == StimulusKind.Sham)
+        if (IsShamDirect(descriptor))
         {
             sampleSeconds = durationSeconds * progress;
             value = GetShamDirectCurrent(descriptor, sampleSeconds, durationSeconds, amplitude);
