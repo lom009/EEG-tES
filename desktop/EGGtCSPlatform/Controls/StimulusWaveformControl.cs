@@ -805,9 +805,19 @@ public sealed class StimulusWaveformControl : Control
             CompactAnimationPeriodSeconds
         );
         var amplitude = Math.Max(0.05d, descriptor.Current);
-        var times = GetDirectCurrentTransitionTimes(descriptor, durationSeconds);
-        var sampleSeconds = times[1] + (times[2] - times[1]) * progress;
-        var value = descriptor.Direction == StimulusDirection.Negative ? -amplitude : amplitude;
+        double sampleSeconds;
+        double value;
+        if (descriptor.Kind == StimulusKind.Sham)
+        {
+            sampleSeconds = durationSeconds * progress;
+            value = GetShamDirectCurrent(descriptor, sampleSeconds, durationSeconds, amplitude);
+        }
+        else
+        {
+            var times = GetDirectCurrentTransitionTimes(descriptor, durationSeconds);
+            sampleSeconds = times[1] + (times[2] - times[1]) * progress;
+            value = descriptor.Direction == StimulusDirection.Negative ? -amplitude : amplitude;
+        }
 
         var x = plot.Left + plot.Width * sampleSeconds / durationSeconds;
         var y =

@@ -7,15 +7,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Platform.Surfaces;
 using Avalonia.Rendering;
 using Avalonia.Rendering.Composition;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EGGtCSPlatform.Controls;
 using EGGtCSPlatform.ViewModels;
 using EGGtCSPlatform.ViewModels.Pages;
+using EGGtCSPlatform.Views;
 using Xunit;
 
 namespace EGGtCSPlatform.Tests;
@@ -350,7 +353,7 @@ public sealed class StimulusWaveformControlTests
     [InlineData(StimulusDirection.Positive, 1.6d, 10d, 90d)]
     [InlineData(StimulusDirection.Negative, 1.2d, 45d, 90d)]
     [InlineData(StimulusDirection.Positive, 1.8d, 0d, 200d)]
-    public void AnimatedShamDirectMarkerTravelsWithinPlateauAtSignedAmplitude(
+    public void AnimatedShamDirectMarkerFollowsRenderedCurve(
         StimulusDirection direction,
         double current,
         double rampSeconds,
@@ -364,7 +367,28 @@ public sealed class StimulusWaveformControlTests
             shamMode: ShamWaveformMode.Direct,
             current: current
         );
-        AssertDirectCurrentPlateauMarker(descriptor, durationSeconds);
+        var plot = new Rect(5d, 4d, 120d, 30d);
+        var scale = StimulusWaveformControl.GetAxisScale(descriptor);
+        foreach (var progress in new[] { 0d, 1d / 16d, 2d / 16d, 0.5d, 14d / 16d, 15d / 16d, 1d })
+        {
+            var elapsedSeconds = durationSeconds * progress;
+            var currentAtMarker = StimulusWaveformControl.GetShamDirectCurrent(
+                descriptor, elapsedSeconds, durationSeconds, current
+            );
+            var expectedX = plot.Left + plot.Width * elapsedSeconds / durationSeconds;
+            var expectedY = plot.Bottom
+                - (Math.Clamp(currentAtMarker, scale.Minimum, scale.Maximum) - scale.Minimum)
+                    / (scale.Maximum - scale.Minimum) * plot.Height;
+
+            foreach (var animationSeconds in new[] { 2d * progress, 4d - 2d * progress })
+            {
+                var marker = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+                    plot, descriptor, scale.Minimum, scale.Maximum, durationSeconds, animationSeconds
+                );
+                Assert.Equal(expectedY, marker.Y);
+                Assert.Equal(expectedX, marker.X);
+            }
+        }
     }
 
     private static void AssertDirectCurrentPlateauMarker(
@@ -768,28 +792,8 @@ public sealed class StimulusWaveformControlTests
                 service
             );
             var root = new TestVisualRoot();
-            var card = new StimulusOverviewCard { DataContext = model };
-            var waveform = new StimulusWaveformControl
-            {
-                DisplayMode = StimulusWaveformDisplayMode.Compact,
-                DataContext = card,
-            };
-            using var cardDescriptorBinding = card.Bind(
-                StimulusOverviewCard.DescriptorProperty,
-                new Binding(nameof(SingleStimulusExperimentDialogViewModel.Waveform))
-            );
-            using var cardAnimatedBinding = card.Bind(
-                StimulusOverviewCard.IsAnimatedProperty,
-                new Binding(nameof(SingleStimulusExperimentDialogViewModel.IsDeliveringStimulation))
-            );
-            using var waveformDescriptorBinding = waveform.Bind(
-                StimulusWaveformControl.DescriptorProperty,
-                new Binding(nameof(StimulusOverviewCard.Descriptor))
-            );
-            using var waveformAnimatedBinding = waveform.Bind(
-                StimulusWaveformControl.IsAnimatedProperty,
-                new Binding(nameof(StimulusOverviewCard.IsAnimated))
-            );
+            using var applicationScope = TestVisualRoot.LoadApplicationResources();
+            var view = new SingleStimulusExperimentDialogView { DataContext = model };
 
             var deliveredTrue = new TaskCompletionSource(
                 TaskCreationOptions.RunContinuationsAsynchronously
@@ -806,8 +810,16 @@ public sealed class StimulusWaveformControlTests
 
             try
             {
-                root.Children.Add(card);
-                root.Children.Add(waveform);
+                root.Children.Add(view);
+                view.ApplyTemplate();
+                view.GetVisualDescendants().OfType<ContentPresenter>().Single().UpdateChild();
+                var card = view.GetVisualDescendants().OfType<StimulusOverviewCard>().Single();
+                Assert.True(Application.Current!.TryGetResource(
+                    typeof(StimulusOverviewCard), card.ActualThemeVariant, out var theme
+                ));
+                card.Theme = Assert.IsType<ControlTheme>(theme);
+                TestVisualRoot.ApplyControlTemplate(card);
+                var waveform = card.GetVisualDescendants().OfType<StimulusWaveformControl>().Single();
                 Assert.False(card.IsAnimated);
                 Assert.False(waveform.IsAnimated);
                 Assert.False(waveform.IsAnimationTimerRunning);
@@ -835,8 +847,7 @@ public sealed class StimulusWaveformControlTests
             }
             finally
             {
-                root.Children.Remove(waveform);
-                root.Children.Remove(card);
+                root.Children.Remove(view);
             }
         });
 
@@ -903,6 +914,41 @@ public sealed class StimulusWaveformControlTests
             rendererField.SetValue(source, renderer);
 
             OnAttachedToVisualTreeCore(new VisualTreeAttachmentEventArgs(this, source));
+        }
+
+        public static void ApplyControlTemplate(TemplatedControl control)
+        {
+            typeof(StyledElement)
+                .GetMethod("ApplyStyling", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
+                .Invoke(control, null);
+            control.ApplyTemplate();
+        }
+
+        public static IDisposable LoadApplicationResources()
+        {
+            var locatorType = typeof(AvaloniaLocator);
+            const BindingFlags staticMembers =
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            var scope = (IDisposable)locatorType.GetMethod("EnterScope", staticMembers)!
+                .Invoke(null, null)!;
+            try
+            {
+                var locator = locatorType.GetProperty("CurrentMutable", staticMembers)!
+                    .GetValue(null)!;
+                var app = new App();
+                var binding = locatorType.GetMethod("Bind", Type.EmptyTypes)!
+                    .MakeGenericMethod(typeof(Application))
+                    .Invoke(locator, null)!;
+                binding.GetType().GetMethod("ToConstant")!.MakeGenericMethod(typeof(App)).Invoke(binding, [app]);
+                Avalonia.Skia.SkiaPlatform.Initialize();
+                app.Initialize();
+                return scope;
+            }
+            catch
+            {
+                scope.Dispose();
+                throw;
+            }
         }
 
         public static Task RunOnUiThreadAsync(Action action) =>
