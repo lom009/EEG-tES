@@ -307,14 +307,17 @@ public sealed class StimulusWaveformControlTests
     }
 
     [Theory]
-    [InlineData(StimulusDirection.Positive, 2d, 7d)]
-    [InlineData(StimulusDirection.Negative, 1.5d, 7d)]
-    [InlineData(StimulusDirection.Positive, 1d, 0d)]
-    [InlineData(StimulusDirection.Negative, 2d, 30d)]
+    [InlineData(StimulusDirection.Positive, 2d, 7d, 60d)]
+    [InlineData(StimulusDirection.Negative, 1.5d, 7d, 60d)]
+    [InlineData(StimulusDirection.Positive, 1d, 0d, 60d)]
+    [InlineData(StimulusDirection.Negative, 2d, 30d, 60d)]
+    [InlineData(StimulusDirection.Positive, 1.8d, 10d, 30d)]
+    [InlineData(StimulusDirection.Negative, 1.2d, 45d, 90d)]
     public void AnimatedTdcsMarkerTravelsWithinPlateauAtSignedAmplitude(
         StimulusDirection direction,
         double current,
-        double rampSeconds
+        double rampSeconds,
+        double durationSeconds
     )
     {
         var descriptor = CreateDescriptor(
@@ -323,16 +326,50 @@ public sealed class StimulusWaveformControlTests
             rampSeconds: rampSeconds,
             current: current
         );
+        AssertDirectCurrentPlateauMarker(descriptor, durationSeconds);
+    }
+
+    [Theory]
+    [InlineData(StimulusDirection.Positive, 2d, 13d, 150d)]
+    [InlineData(StimulusDirection.Negative, 1.5d, 13d, 150d)]
+    [InlineData(StimulusDirection.Positive, 1d, 0d, 150d)]
+    [InlineData(StimulusDirection.Negative, 2d, 75d, 150d)]
+    [InlineData(StimulusDirection.Positive, 1.6d, 10d, 90d)]
+    [InlineData(StimulusDirection.Negative, 1.2d, 45d, 90d)]
+    [InlineData(StimulusDirection.Positive, 1.8d, 0d, 200d)]
+    public void AnimatedShamDirectMarkerTravelsWithinPlateauAtSignedAmplitude(
+        StimulusDirection direction,
+        double current,
+        double rampSeconds,
+        double durationSeconds
+    )
+    {
+        var descriptor = CreateDescriptor(
+            StimulusKind.Sham,
+            direction,
+            rampSeconds: rampSeconds,
+            shamMode: ShamWaveformMode.Direct,
+            current: current
+        );
+        AssertDirectCurrentPlateauMarker(descriptor, durationSeconds);
+    }
+
+    private static void AssertDirectCurrentPlateauMarker(
+        WaveformDescriptor descriptor,
+        double durationSeconds
+    )
+    {
         var plot = new Rect(5d, 4d, 120d, 30d);
         var scale = StimulusWaveformControl.GetAxisScale(descriptor);
-        var durationSeconds = StimulusWaveformControl.GetTimeWindowMilliseconds(descriptor) / 1000d;
         var times = StimulusWaveformControl.GetDirectCurrentTransitionTimes(
             descriptor,
             durationSeconds
         );
         var minX = plot.Left + plot.Width * times[1] / durationSeconds;
         var maxX = plot.Left + plot.Width * times[2] / durationSeconds;
-        var signedAmplitude = direction == StimulusDirection.Negative ? -current : current;
+        var amplitude = Math.Max(0.05d, descriptor.Current);
+        var signedAmplitude =
+            descriptor.Direction == StimulusDirection.Negative ? -amplitude : amplitude;
         var expectedY =
             plot.Bottom
             - (Math.Clamp(signedAmplitude, scale.Minimum, scale.Maximum) - scale.Minimum)
@@ -381,48 +418,6 @@ public sealed class StimulusWaveformControlTests
             Assert.InRange(point.X, minX - 1e-6, maxX + 1e-6);
             Assert.Equal(expectedY, point.Y, 6);
         }
-    }
-
-    [Theory]
-    [InlineData(StimulusDirection.Positive)]
-    [InlineData(StimulusDirection.Negative)]
-    public void AnimatedShamDirectMarkerFollowsShamCurveAndPolarity(StimulusDirection direction)
-    {
-        var descriptor = CreateShamDirect(direction, rampSeconds: 13d);
-        var plot = new Rect(5d, 4d, 120d, 30d);
-        var scale = StimulusWaveformControl.GetAxisScale(descriptor);
-        var durationSeconds = StimulusWaveformControl.GetTimeWindowMilliseconds(descriptor) / 1000d;
-
-        // At 2s * (13/150), progress == 13/150 -> exact peak of the left sham ramp.
-        var peakElapsed = 2d * 13d / durationSeconds;
-        var peak = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
-            plot,
-            descriptor,
-            scale.Minimum,
-            scale.Maximum,
-            durationSeconds,
-            peakElapsed
-        );
-        var midpoint = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
-            plot,
-            descriptor,
-            scale.Minimum,
-            scale.Maximum,
-            durationSeconds,
-            1d
-        );
-
-        var expectedPeakValue = direction == StimulusDirection.Negative ? -2d : 2d;
-        var expectedPeakY =
-            plot.Bottom
-            - (expectedPeakValue - scale.Minimum) / (scale.Maximum - scale.Minimum) * plot.Height;
-        var zeroY =
-            plot.Bottom - (0d - scale.Minimum) / (scale.Maximum - scale.Minimum) * plot.Height;
-
-        Assert.Equal(plot.Left + plot.Width * 13d / durationSeconds, peak.X, 6);
-        Assert.Equal(expectedPeakY, peak.Y, 6);
-        Assert.Equal(plot.Left + plot.Width * 0.5d, midpoint.X, 6);
-        Assert.Equal(zeroY, midpoint.Y, 6);
     }
 
     [Theory]
