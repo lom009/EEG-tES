@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Avalonia;
 using EGGtCSPlatform.Controls;
 using EGGtCSPlatform.ViewModels.Pages;
 using Xunit;
@@ -284,6 +285,266 @@ public sealed class StimulusWaveformControlTests
         );
     }
 
+    [Fact]
+    public void AnimationIsOptInAndDisabledByDefault()
+    {
+        var waveform = new StimulusWaveformControl();
+        var card = new StimulusOverviewCard();
+
+        Assert.False(waveform.IsAnimated);
+        Assert.False(card.IsAnimated);
+    }
+
+    [Fact]
+    public void TriangleWaveOscillatesSmoothlyBetweenZeroAndOne()
+    {
+        Assert.Equal(0d, StimulusWaveformControl.ComputeTriangleWave(0d, 4d), 6);
+        Assert.Equal(0.5d, StimulusWaveformControl.ComputeTriangleWave(1d, 4d), 6);
+        Assert.Equal(1d, StimulusWaveformControl.ComputeTriangleWave(2d, 4d), 6);
+        Assert.Equal(0.5d, StimulusWaveformControl.ComputeTriangleWave(3d, 4d), 6);
+        Assert.Equal(0d, StimulusWaveformControl.ComputeTriangleWave(4d, 4d), 6);
+        Assert.Equal(0.5d, StimulusWaveformControl.ComputeTriangleWave(5d, 4d), 6);
+    }
+
+    [Theory]
+    [InlineData(StimulusDirection.Positive, 2d, 7d)]
+    [InlineData(StimulusDirection.Negative, 1.5d, 7d)]
+    [InlineData(StimulusDirection.Positive, 1d, 0d)]
+    [InlineData(StimulusDirection.Negative, 2d, 30d)]
+    public void AnimatedTdcsMarkerTravelsWithinPlateauAtSignedAmplitude(
+        StimulusDirection direction,
+        double current,
+        double rampSeconds
+    )
+    {
+        var descriptor = CreateDescriptor(
+            StimulusKind.TDcs,
+            direction,
+            rampSeconds: rampSeconds,
+            current: current
+        );
+        var plot = new Rect(5d, 4d, 120d, 30d);
+        var scale = StimulusWaveformControl.GetAxisScale(descriptor);
+        var durationSeconds = StimulusWaveformControl.GetTimeWindowMilliseconds(descriptor) / 1000d;
+        var times = StimulusWaveformControl.GetDirectCurrentTransitionTimes(
+            descriptor,
+            durationSeconds
+        );
+        var minX = plot.Left + plot.Width * times[1] / durationSeconds;
+        var maxX = plot.Left + plot.Width * times[2] / durationSeconds;
+        var signedAmplitude = direction == StimulusDirection.Negative ? -current : current;
+        var expectedY =
+            plot.Bottom
+            - (Math.Clamp(signedAmplitude, scale.Minimum, scale.Maximum) - scale.Minimum)
+                / (scale.Maximum - scale.Minimum)
+                * plot.Height;
+
+        var start = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            0d
+        );
+        var middle = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            1d
+        );
+        var end = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            2d
+        );
+        var returning = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            3d
+        );
+
+        Assert.Equal(minX, start.X, 6);
+        Assert.Equal((minX + maxX) / 2d, middle.X, 6);
+        Assert.Equal(maxX, end.X, 6);
+        Assert.Equal(middle.X, returning.X, 6);
+        foreach (var point in new[] { start, middle, end, returning })
+        {
+            Assert.InRange(point.X, minX - 1e-6, maxX + 1e-6);
+            Assert.Equal(expectedY, point.Y, 6);
+        }
+    }
+
+    [Theory]
+    [InlineData(StimulusDirection.Positive)]
+    [InlineData(StimulusDirection.Negative)]
+    public void AnimatedShamDirectMarkerFollowsShamCurveAndPolarity(StimulusDirection direction)
+    {
+        var descriptor = CreateShamDirect(direction, rampSeconds: 13d);
+        var plot = new Rect(5d, 4d, 120d, 30d);
+        var scale = StimulusWaveformControl.GetAxisScale(descriptor);
+        var durationSeconds = StimulusWaveformControl.GetTimeWindowMilliseconds(descriptor) / 1000d;
+
+        // At 2s * (13/150), progress == 13/150 -> exact peak of the left sham ramp.
+        var peakElapsed = 2d * 13d / durationSeconds;
+        var peak = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            peakElapsed
+        );
+        var midpoint = StimulusWaveformControl.GetAnimatedDirectCurrentMarkerPoint(
+            plot,
+            descriptor,
+            scale.Minimum,
+            scale.Maximum,
+            durationSeconds,
+            1d
+        );
+
+        var expectedPeakValue = direction == StimulusDirection.Negative ? -2d : 2d;
+        var expectedPeakY =
+            plot.Bottom
+            - (expectedPeakValue - scale.Minimum) / (scale.Maximum - scale.Minimum) * plot.Height;
+        var zeroY =
+            plot.Bottom - (0d - scale.Minimum) / (scale.Maximum - scale.Minimum) * plot.Height;
+
+        Assert.Equal(plot.Left + plot.Width * 13d / durationSeconds, peak.X, 6);
+        Assert.Equal(expectedPeakY, peak.Y, 6);
+        Assert.Equal(plot.Left + plot.Width * 0.5d, midpoint.X, 6);
+        Assert.Equal(zeroY, midpoint.Y, 6);
+    }
+
+    [Theory]
+    [InlineData(StimulusDirection.Positive, 50d, 0.25d)]
+    [InlineData(StimulusDirection.Bidirectional, 50d, 0.5d)]
+    [InlineData(StimulusDirection.Bidirectional, 1d, 0.7d)]
+    public void AnimatedPulsePointsRemainAxisAlignedBoundedAndPolarityAware(
+        StimulusDirection direction,
+        double dutyPercent,
+        double cycleShift
+    )
+    {
+        var descriptor = CreateDescriptor(
+            StimulusKind.TPcs,
+            direction,
+            frequency: 40d,
+            dutyPercent: dutyPercent,
+            current: 1.5d
+        );
+        var phaseOffsetSeconds = cycleShift / descriptor.Frequency;
+        var points = StimulusWaveformControl.GetAnimatedPulsePoints(descriptor, phaseOffsetSeconds);
+
+        Assert.Equal(0d, points[0].X, 6);
+        Assert.Equal(1d, points[^1].X, 6);
+        for (var i = 1; i < points.Count; i++)
+        {
+            Assert.True(points[i].X >= points[i - 1].X - 1e-9);
+            Assert.InRange(points[i].X, 0d, 1d);
+            // Every segment must be purely horizontal or purely vertical (no diagonal artifacts).
+            Assert.True(
+                Math.Abs(points[i].X - points[i - 1].X) < 1e-9
+                    || Math.Abs(points[i].Y - points[i - 1].Y) < 1e-9
+            );
+        }
+
+        Assert.Contains(points, p => Math.Abs(p.Y - 1.5d) < 1e-6);
+        if (direction == StimulusDirection.Bidirectional)
+            Assert.Contains(points, p => Math.Abs(p.Y + 1.5d) < 1e-6);
+        else
+            Assert.DoesNotContain(points, p => p.Y < 0d);
+    }
+
+    [Fact]
+    public void OscillatingPhaseOffsetAdvancesTacsAndTrnsWithoutAlteringZeroPhase()
+    {
+        var tacsPositive = CreateDescriptor(
+            StimulusKind.TAcs,
+            StimulusDirection.Positive,
+            frequency: 40d,
+            current: 1.6d
+        );
+        var tacsBipolar = CreateDescriptor(
+            StimulusKind.TAcs,
+            StimulusDirection.Bidirectional,
+            frequency: 40d,
+            current: 1.6d
+        );
+        var trns = CreateDescriptor(
+            StimulusKind.TRns,
+            StimulusDirection.Bidirectional,
+            current: 1.6d
+        );
+
+        var tacsWindowMs = 4000d / tacsPositive.Frequency;
+        var quarterCycleOffset = 0.25d / tacsPositive.Frequency;
+
+        // Positive tACS starts at midpoint (amplitude / 2) at phase 0 and hits peak (+amplitude) at +1/4 cycle.
+        Assert.Equal(
+            0.8d,
+            StimulusWaveformControl.GetWaveformValue(tacsPositive, 0d, tacsWindowMs, 0d),
+            6
+        );
+        Assert.Equal(
+            1.6d,
+            StimulusWaveformControl.GetWaveformValue(
+                tacsPositive,
+                0d,
+                tacsWindowMs,
+                quarterCycleOffset
+            ),
+            6
+        );
+
+        // Bidirectional tACS starts at 0 at phase 0 and hits +amplitude at +1/4 cycle, -amplitude at +3/4 cycle.
+        Assert.Equal(
+            0d,
+            StimulusWaveformControl.GetWaveformValue(tacsBipolar, 0d, tacsWindowMs, 0d),
+            6
+        );
+        Assert.Equal(
+            1.6d,
+            StimulusWaveformControl.GetWaveformValue(
+                tacsBipolar,
+                0d,
+                tacsWindowMs,
+                quarterCycleOffset
+            ),
+            6
+        );
+        Assert.Equal(
+            -1.6d,
+            StimulusWaveformControl.GetWaveformValue(
+                tacsBipolar,
+                0d,
+                tacsWindowMs,
+                quarterCycleOffset * 3d
+            ),
+            6
+        );
+
+        // tRNS advances smoothly when phaseOffsetSeconds is non-zero.
+        var trnsWindowMs = StimulusWaveformControl.GetTimeWindowMilliseconds(trns);
+        var trnsStatic = StimulusWaveformControl.GetWaveformValue(trns, 0.25d, trnsWindowMs, 0d);
+        var trnsShifted = StimulusWaveformControl.GetWaveformValue(
+            trns,
+            0.25d,
+            trnsWindowMs,
+            StimulusWaveformControl.GetCompactPhaseOffsetSeconds(trnsWindowMs, 0.5d)
+        );
+        Assert.NotEqual(trnsStatic, trnsShifted);
+    }
+
     private static double ValueAt(WaveformDescriptor descriptor, double elapsedSeconds) =>
         StimulusWaveformControl.GetDirectCurrent(
             descriptor,
@@ -340,16 +601,18 @@ public sealed class StimulusWaveformControlTests
         StimulusDirection direction,
         double rampSeconds = 7d,
         double frequency = 40d,
-        ShamWaveformMode shamMode = ShamWaveformMode.Direct
+        ShamWaveformMode shamMode = ShamWaveformMode.Direct,
+        double current = 2d,
+        double dutyPercent = 79d
     ) =>
         new(
             kind,
             StimulusArrayMode.DualChannel,
             direction,
             shamMode,
-            2d,
+            current,
             rampSeconds,
             frequency,
-            79d
+            dutyPercent
         );
 }

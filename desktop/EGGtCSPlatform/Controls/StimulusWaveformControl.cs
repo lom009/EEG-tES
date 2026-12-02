@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 using EGGtCSPlatform.ViewModels.Pages;
 
 namespace EGGtCSPlatform.Controls;
@@ -26,16 +28,22 @@ public sealed class StimulusWaveformControl : Control
 {
     private const double ShamAlternatingActiveSegmentRatio = 0.1d;
     private const double ShamAlternatingRightSegmentStartRatio = 0.9d;
+    private const double CompactAnimationPeriodSeconds = 4d;
     private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#E2EAF5"));
     private static readonly IBrush AxisTextBrush = new SolidColorBrush(Color.Parse("#ACB7C8"));
     private static readonly IBrush WaveformBrush = new SolidColorBrush(Color.Parse("#913CFF"));
     private static readonly IPen GridPen = new Pen(GridBrush, 1);
     private static readonly IPen WaveformPen = new Pen(WaveformBrush, 1.6);
+    private static readonly IPen MarkerPen = new Pen(WaveformBrush, 0.8);
     private static readonly IPen TransitionPen = new Pen(
         new SolidColorBrush(Color.Parse("#C99AFF")),
         0.8,
         new DashStyle(new double[] { 2d, 2d }, 0d)
     );
+
+    private DispatcherTimer? _animationTimer;
+    private Stopwatch? _animationClock;
+    private bool _isAttached;
 
     public static readonly StyledProperty<WaveformDescriptor?> DescriptorProperty =
         AvaloniaProperty.Register<StimulusWaveformControl, WaveformDescriptor?>(nameof(Descriptor));
@@ -44,6 +52,11 @@ public sealed class StimulusWaveformControl : Control
         AvaloniaProperty.Register<StimulusWaveformControl, StimulusWaveformDisplayMode>(
             nameof(DisplayMode)
         );
+
+    public static readonly StyledProperty<bool> IsAnimatedProperty = AvaloniaProperty.Register<
+        StimulusWaveformControl,
+        bool
+    >(nameof(IsAnimated));
 
     public static readonly StyledProperty<bool> ShowEnvelopeWaveformProperty =
         AvaloniaProperty.Register<StimulusWaveformControl, bool>(
@@ -100,6 +113,80 @@ public sealed class StimulusWaveformControl : Control
         get => GetValue(DisplayModeProperty);
         set => SetValue(DisplayModeProperty, value);
     }
+
+    public bool IsAnimated
+    {
+        get => GetValue(IsAnimatedProperty);
+        set => SetValue(IsAnimatedProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (
+            change.Property == IsAnimatedProperty
+            || change.Property == DescriptorProperty
+            || change.Property == DisplayModeProperty
+        )
+            UpdateAnimationTimer();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _isAttached = true;
+        UpdateAnimationTimer();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _isAttached = false;
+        StopAnimationTimer();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private bool ShouldAnimate() =>
+        _isAttached
+        && IsAnimated
+        && DisplayMode == StimulusWaveformDisplayMode.Compact
+        && Descriptor is { Kind: not StimulusKind.EnvelopeTAcs };
+
+    private void UpdateAnimationTimer()
+    {
+        if (ShouldAnimate())
+        {
+            _animationClock ??= new Stopwatch();
+            if (!_animationClock.IsRunning)
+                _animationClock.Restart();
+            if (_animationTimer is null)
+            {
+                _animationTimer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(50),
+                };
+                _animationTimer.Tick += OnAnimationTick;
+            }
+            if (!_animationTimer.IsEnabled)
+                _animationTimer.Start();
+            InvalidateVisual();
+            return;
+        }
+
+        var wasRunning = _animationTimer?.IsEnabled == true || _animationClock?.IsRunning == true;
+        StopAnimationTimer();
+        if (wasRunning)
+            InvalidateVisual();
+    }
+
+    private void StopAnimationTimer()
+    {
+        _animationTimer?.Stop();
+        _animationClock?.Reset();
+    }
+
+    private void OnAnimationTick(object? sender, EventArgs e) => InvalidateVisual();
+
+    private double GetAnimationElapsedSeconds() => _animationClock?.Elapsed.TotalSeconds ?? 0d;
 
     public override void Render(DrawingContext context)
     {
@@ -168,22 +255,47 @@ public sealed class StimulusWaveformControl : Control
                     new Point(compactPlot.Right, zeroY)
                 );
             }
+            var animationElapsedSeconds = IsAnimated ? GetAnimationElapsedSeconds() : 0d;
+            var phaseOffsetSeconds =
+                IsAnimated && IsOscillating(descriptor)
+                    ? GetCompactPhaseOffsetSeconds(windowMilliseconds, animationElapsedSeconds)
+                    : 0d;
             DrawWaveform(
                 context,
                 compactPlot,
                 descriptor,
                 compactScale.Minimum,
                 compactScale.Maximum,
-                windowMilliseconds
+                windowMilliseconds,
+                phaseOffsetSeconds
             );
-            if (descriptor.Kind == StimulusKind.TDcs)
+            if (IsAnimated && IsDirectCurrentFamily(descriptor))
+            {
                 context.DrawEllipse(
                     Brushes.White,
-                    new Pen(WaveformBrush, 0.8),
+                    MarkerPen,
+                    GetAnimatedDirectCurrentMarkerPoint(
+                        compactPlot,
+                        descriptor,
+                        compactScale.Minimum,
+                        compactScale.Maximum,
+                        windowMilliseconds / 1000d,
+                        animationElapsedSeconds
+                    ),
+                    1.8,
+                    1.8
+                );
+            }
+            else if (descriptor.Kind == StimulusKind.TDcs)
+            {
+                context.DrawEllipse(
+                    Brushes.White,
+                    MarkerPen,
                     new Point(compactPlot.Left, zeroY),
                     1.8,
                     1.8
                 );
+            }
             return;
         }
 
@@ -248,7 +360,8 @@ public sealed class StimulusWaveformControl : Control
         WaveformDescriptor descriptor,
         double yMin,
         double yMax,
-        double timeWindowMilliseconds
+        double timeWindowMilliseconds,
+        double phaseOffsetSeconds = 0d
     )
     {
         if (descriptor.Kind == StimulusKind.TPcs)
@@ -257,7 +370,11 @@ public sealed class StimulusWaveformControl : Control
             using (var stream = pulseGeometry.Open())
             {
                 var first = true;
-                foreach (var sample in GetPulsePoints(descriptor))
+                var samples =
+                    phaseOffsetSeconds == 0d
+                        ? GetPulsePoints(descriptor)
+                        : GetAnimatedPulsePoints(descriptor, phaseOffsetSeconds);
+                foreach (var sample in samples)
                 {
                     var point = new Point(
                         plot.Left + plot.Width * sample.X,
@@ -308,7 +425,8 @@ public sealed class StimulusWaveformControl : Control
                 descriptor,
                 yMin,
                 yMax,
-                timeWindowMilliseconds / 1000d
+                timeWindowMilliseconds / 1000d,
+                phaseOffsetSeconds
             );
             return;
         }
@@ -323,7 +441,12 @@ public sealed class StimulusWaveformControl : Control
             for (var index = 0; index <= sampleCount; index++)
             {
                 var time = (double)index / sampleCount;
-                var value = GetWaveformValue(descriptor, time, timeWindowMilliseconds);
+                var value = GetWaveformValue(
+                    descriptor,
+                    time,
+                    timeWindowMilliseconds,
+                    phaseOffsetSeconds
+                );
                 var point = new Point(
                     plot.Left + plot.Width * time,
                     plot.Bottom
@@ -346,7 +469,8 @@ public sealed class StimulusWaveformControl : Control
         WaveformDescriptor descriptor,
         double yMin,
         double yMax,
-        double durationSeconds
+        double durationSeconds,
+        double phaseOffsetSeconds = 0d
     )
     {
         var amplitude = Math.Max(0.05d, descriptor.Current);
@@ -354,56 +478,49 @@ public sealed class StimulusWaveformControl : Control
         var geometry = new StreamGeometry();
         using (var stream = geometry.Open())
         {
-            for (var index = 0; index <= samplesPerSegment; index++)
+            if (phaseOffsetSeconds != 0d && durationSeconds > 0d)
             {
-                var elapsedSeconds =
-                    durationSeconds * ShamAlternatingActiveSegmentRatio * index / samplesPerSegment;
-                AddShamAlternatingPoint(
-                    stream,
-                    plot,
-                    descriptor,
-                    yMin,
-                    yMax,
-                    durationSeconds,
-                    amplitude,
-                    elapsedSeconds,
-                    index == 0
-                );
-            }
-
-            AddShamAlternatingPoint(
-                stream,
-                plot,
-                descriptor,
-                yMin,
-                yMax,
-                durationSeconds,
-                amplitude,
-                durationSeconds * ShamAlternatingRightSegmentStartRatio,
-                false,
-                forcedValue: 0d
-            );
-
-            AddShamAlternatingPoint(
-                stream,
-                plot,
-                descriptor,
-                yMin,
-                yMax,
-                durationSeconds,
-                amplitude,
-                durationSeconds * ShamAlternatingRightSegmentStartRatio,
-                false
-            );
-
-            for (var index = 1; index <= samplesPerSegment; index++)
-            {
-                var elapsedSeconds =
-                    durationSeconds
-                    * (
-                        ShamAlternatingRightSegmentStartRatio
-                        + ShamAlternatingActiveSegmentRatio * index / samplesPerSegment
+                var sampleCount = samplesPerSegment * 10;
+                for (var index = 0; index <= sampleCount; index++)
+                {
+                    var elapsedSeconds = durationSeconds * index / sampleCount;
+                    var shiftedSeconds = (elapsedSeconds + phaseOffsetSeconds) % durationSeconds;
+                    if (shiftedSeconds < 0d)
+                        shiftedSeconds += durationSeconds;
+                    var value = GetShamAlternatingCurrent(descriptor, shiftedSeconds, amplitude);
+                    var point = new Point(
+                        plot.Left + plot.Width * elapsedSeconds / durationSeconds,
+                        plot.Bottom
+                            - (Math.Clamp(value, yMin, yMax) - yMin) / (yMax - yMin) * plot.Height
                     );
+                    if (index == 0)
+                        stream.BeginFigure(point, false);
+                    else
+                        stream.LineTo(point);
+                }
+            }
+            else
+            {
+                for (var index = 0; index <= samplesPerSegment; index++)
+                {
+                    var elapsedSeconds =
+                        durationSeconds
+                        * ShamAlternatingActiveSegmentRatio
+                        * index
+                        / samplesPerSegment;
+                    AddShamAlternatingPoint(
+                        stream,
+                        plot,
+                        descriptor,
+                        yMin,
+                        yMax,
+                        durationSeconds,
+                        amplitude,
+                        elapsedSeconds,
+                        index == 0
+                    );
+                }
+
                 AddShamAlternatingPoint(
                     stream,
                     plot,
@@ -412,9 +529,43 @@ public sealed class StimulusWaveformControl : Control
                     yMax,
                     durationSeconds,
                     amplitude,
-                    elapsedSeconds,
+                    durationSeconds * ShamAlternatingRightSegmentStartRatio,
+                    false,
+                    forcedValue: 0d
+                );
+
+                AddShamAlternatingPoint(
+                    stream,
+                    plot,
+                    descriptor,
+                    yMin,
+                    yMax,
+                    durationSeconds,
+                    amplitude,
+                    durationSeconds * ShamAlternatingRightSegmentStartRatio,
                     false
                 );
+
+                for (var index = 1; index <= samplesPerSegment; index++)
+                {
+                    var elapsedSeconds =
+                        durationSeconds
+                        * (
+                            ShamAlternatingRightSegmentStartRatio
+                            + ShamAlternatingActiveSegmentRatio * index / samplesPerSegment
+                        );
+                    AddShamAlternatingPoint(
+                        stream,
+                        plot,
+                        descriptor,
+                        yMin,
+                        yMax,
+                        durationSeconds,
+                        amplitude,
+                        elapsedSeconds,
+                        false
+                    );
+                }
             }
         }
 
@@ -553,35 +704,95 @@ public sealed class StimulusWaveformControl : Control
         context.DrawGeometry(null, WaveformPen, geometry);
     }
 
-    private static double GetWaveformValue(
+    internal static double GetWaveformValue(
         WaveformDescriptor descriptor,
         double time,
-        double timeWindowMilliseconds
+        double timeWindowMilliseconds,
+        double phaseOffsetSeconds = 0d
     )
     {
         var amplitude = Math.Max(0.05, descriptor.Current);
-        var elapsedSeconds = time * timeWindowMilliseconds / 1000d;
+        var windowSeconds = timeWindowMilliseconds / 1000d;
+        var elapsedSeconds =
+            phaseOffsetSeconds == 0d
+                ? time * windowSeconds
+                : time * windowSeconds + phaseOffsetSeconds;
         return descriptor.Kind switch
         {
             StimulusKind.TDcs => GetDirectCurrent(
                 descriptor,
                 elapsedSeconds,
-                timeWindowMilliseconds / 1000d,
+                windowSeconds,
                 amplitude
             ),
             StimulusKind.TAcs => GetAlternatingCurrent(descriptor, elapsedSeconds, amplitude),
-            StimulusKind.TRns => GetRandomNoise(time, amplitude),
+            StimulusKind.TRns => GetRandomNoise(
+                phaseOffsetSeconds == 0d || windowSeconds <= 0d
+                    ? time
+                    : time + phaseOffsetSeconds / windowSeconds,
+                amplitude
+            ),
             StimulusKind.TPcs => GetPulseCurrent(descriptor, elapsedSeconds, amplitude),
             StimulusKind.Sham => descriptor.ShamMode == ShamWaveformMode.Direct
                 ? GetShamDirectCurrent(
                     descriptor,
                     elapsedSeconds,
-                    timeWindowMilliseconds / 1000d,
+                    windowSeconds,
                     amplitude
                 )
                 : GetShamAlternatingCurrent(descriptor, elapsedSeconds, amplitude),
             _ => 0d,
         };
+    }
+
+    internal static double GetCompactPhaseOffsetSeconds(
+        double windowMilliseconds,
+        double animationElapsedSeconds
+    ) => animationElapsedSeconds / CompactAnimationPeriodSeconds * (windowMilliseconds / 1000d);
+
+    internal static double ComputeTriangleWave(double elapsedSeconds, double periodSeconds)
+    {
+        if (periodSeconds <= 0d)
+            return 0d;
+        var cycle = (elapsedSeconds / periodSeconds) % 1d;
+        if (cycle < 0d)
+            cycle += 1d;
+        return cycle <= 0.5d ? cycle * 2d : (1d - cycle) * 2d;
+    }
+
+    internal static Point GetAnimatedDirectCurrentMarkerPoint(
+        Rect plot,
+        WaveformDescriptor descriptor,
+        double yMin,
+        double yMax,
+        double durationSeconds,
+        double animationElapsedSeconds
+    )
+    {
+        var progress = ComputeTriangleWave(
+            animationElapsedSeconds,
+            CompactAnimationPeriodSeconds
+        );
+        var amplitude = Math.Max(0.05d, descriptor.Current);
+        double sampleSeconds;
+        double value;
+        if (descriptor.Kind == StimulusKind.TDcs)
+        {
+            var times = GetDirectCurrentTransitionTimes(descriptor, durationSeconds);
+            sampleSeconds = times[1] + (times[2] - times[1]) * progress;
+            value =
+                descriptor.Direction == StimulusDirection.Negative ? -amplitude : amplitude;
+        }
+        else
+        {
+            sampleSeconds = durationSeconds * progress;
+            value = GetShamDirectCurrent(descriptor, sampleSeconds, durationSeconds, amplitude);
+        }
+
+        var x = plot.Left + plot.Width * sampleSeconds / durationSeconds;
+        var y =
+            plot.Bottom - (Math.Clamp(value, yMin, yMax) - yMin) / (yMax - yMin) * plot.Height;
+        return new Point(x, y);
     }
 
     internal static double GetDirectCurrent(
@@ -670,6 +881,58 @@ public sealed class StimulusWaveformControl : Control
         }
         return points;
     }
+
+    internal static IReadOnlyList<Point> GetAnimatedPulsePoints(
+        WaveformDescriptor descriptor,
+        double phaseOffsetSeconds
+    )
+    {
+        var points = new List<Point>();
+        var duty = Math.Clamp(descriptor.DutyPercent / 100d, 0.01d, 0.99d);
+        var amplitude = Math.Max(0.05d, descriptor.Current);
+        var windowStart = phaseOffsetSeconds * Math.Max(0.1d, descriptor.Frequency);
+        var windowEnd = windowStart + 4d;
+        var firstCycle = (int)Math.Floor(windowStart);
+        var lastCycle = (int)Math.Ceiling(windowEnd) - 1;
+        var currentY =
+            windowStart - firstCycle < duty
+                ? GetSignedPulseAmplitude(descriptor, firstCycle, amplitude)
+                : 0d;
+        points.Add(new Point(0d, currentY));
+
+        for (var cycle = firstCycle; cycle <= lastCycle; cycle++)
+        {
+            var signedAmplitude = GetSignedPulseAmplitude(descriptor, cycle, amplitude);
+            if (cycle > windowStart && cycle < windowEnd)
+            {
+                var x = (cycle - windowStart) / 4d;
+                points.Add(new Point(x, currentY));
+                points.Add(new Point(x, signedAmplitude));
+                currentY = signedAmplitude;
+            }
+
+            var pulseEnd = cycle + duty;
+            if (pulseEnd > windowStart && pulseEnd < windowEnd)
+            {
+                var x = (pulseEnd - windowStart) / 4d;
+                points.Add(new Point(x, currentY));
+                points.Add(new Point(x, 0d));
+                currentY = 0d;
+            }
+        }
+
+        points.Add(new Point(1d, currentY));
+        return points;
+    }
+
+    private static double GetSignedPulseAmplitude(
+        WaveformDescriptor descriptor,
+        int cycle,
+        double amplitude
+    ) =>
+        descriptor.Direction == StimulusDirection.Bidirectional && ((cycle % 2) + 2) % 2 == 1
+            ? -amplitude
+            : amplitude;
 
     internal static double GetShamDirectCurrent(
         WaveformDescriptor descriptor,
@@ -779,6 +1042,13 @@ public sealed class StimulusWaveformControl : Control
 
     private static bool IsShamAlternating(WaveformDescriptor descriptor) =>
         descriptor.Kind == StimulusKind.Sham && descriptor.ShamMode == ShamWaveformMode.Alternating;
+
+    private static bool IsOscillating(WaveformDescriptor descriptor) =>
+        descriptor.Kind is StimulusKind.TAcs or StimulusKind.TPcs or StimulusKind.TRns
+        || IsShamAlternating(descriptor);
+
+    private static bool IsDirectCurrentFamily(WaveformDescriptor descriptor) =>
+        descriptor.Kind == StimulusKind.TDcs || IsShamDirect(descriptor);
 
     internal static StimulusWaveformAxisScale GetAxisScale(WaveformDescriptor descriptor)
     {
