@@ -555,9 +555,16 @@ public sealed class StimulusWaveformControlTests
             trns,
             0.25d,
             trnsWindowMs,
-            StimulusWaveformControl.GetCompactPhaseOffsetSeconds(trnsWindowMs, 0.5d)
+            StimulusWaveformControl.GetCompactPhaseOffsetSeconds(trns, trnsWindowMs, 0.5d)
         );
         Assert.NotEqual(trnsStatic, trnsShifted);
+
+        // At 50 ms frame intervals (20 Hz, Nyquist = 10 Hz), every tRNS harmonic stays below Nyquist.
+        var phaseStepPerTick =
+            StimulusWaveformControl.GetCompactPhaseOffsetSeconds(trns, trnsWindowMs, 0.05d)
+            / (trnsWindowMs / 1000d);
+        foreach (var angularFrequency in new[] { 137d, 311d, 557d })
+            Assert.True(angularFrequency * phaseStepPerTick < Math.PI);
     }
 
     [Fact]

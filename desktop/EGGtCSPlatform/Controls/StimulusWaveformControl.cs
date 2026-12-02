@@ -29,6 +29,7 @@ public sealed class StimulusWaveformControl : Control
     private const double ShamAlternatingActiveSegmentRatio = 0.1d;
     private const double ShamAlternatingRightSegmentStartRatio = 0.9d;
     private const double CompactAnimationPeriodSeconds = 4d;
+    private const double TrnsCompactAnimationPeriodSeconds = 24d;
     private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#E2EAF5"));
     private static readonly IBrush AxisTextBrush = new SolidColorBrush(Color.Parse("#ACB7C8"));
     private static readonly IBrush WaveformBrush = new SolidColorBrush(Color.Parse("#913CFF"));
@@ -278,7 +279,11 @@ public sealed class StimulusWaveformControl : Control
             var animationElapsedSeconds = IsAnimated ? GetAnimationElapsedSeconds() : 0d;
             var phaseOffsetSeconds =
                 IsAnimated && IsOscillating(descriptor)
-                    ? GetCompactPhaseOffsetSeconds(windowMilliseconds, animationElapsedSeconds)
+                    ? GetCompactPhaseOffsetSeconds(
+                        descriptor,
+                        windowMilliseconds,
+                        animationElapsedSeconds
+                    )
                     : 0d;
             DrawWaveform(
                 context,
@@ -764,9 +769,17 @@ public sealed class StimulusWaveformControl : Control
     }
 
     internal static double GetCompactPhaseOffsetSeconds(
+        WaveformDescriptor descriptor,
         double windowMilliseconds,
         double animationElapsedSeconds
-    ) => animationElapsedSeconds / CompactAnimationPeriodSeconds * (windowMilliseconds / 1000d);
+    )
+    {
+        var periodSeconds =
+            descriptor.Kind == StimulusKind.TRns
+                ? TrnsCompactAnimationPeriodSeconds
+                : CompactAnimationPeriodSeconds;
+        return animationElapsedSeconds / periodSeconds * (windowMilliseconds / 1000d);
+    }
 
     internal static double ComputeTriangleWave(double elapsedSeconds, double periodSeconds)
     {
