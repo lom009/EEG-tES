@@ -183,7 +183,8 @@ public sealed record StimulationRunRequest(
     string DeviceId = "simulator-default",
     int CurrentCycle = 1,
     int TotalCycles = 1,
-    Guid RecordingId = default
+    Guid RecordingId = default,
+    Action? OnStimulationStarted = null
 );
 
 public sealed record AutomaticExperimentRunRequest(
