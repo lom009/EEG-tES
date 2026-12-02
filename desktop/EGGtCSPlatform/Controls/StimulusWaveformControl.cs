@@ -712,24 +712,22 @@ public sealed class StimulusWaveformControl : Control
     )
     {
         var amplitude = Math.Max(0.05, descriptor.Current);
-        var windowSeconds = timeWindowMilliseconds / 1000d;
-        var elapsedSeconds =
-            phaseOffsetSeconds == 0d
-                ? time * windowSeconds
-                : time * windowSeconds + phaseOffsetSeconds;
+        var elapsedSeconds = time * timeWindowMilliseconds / 1000d;
+        if (phaseOffsetSeconds != 0d)
+            elapsedSeconds += phaseOffsetSeconds;
         return descriptor.Kind switch
         {
             StimulusKind.TDcs => GetDirectCurrent(
                 descriptor,
                 elapsedSeconds,
-                windowSeconds,
+                timeWindowMilliseconds / 1000d,
                 amplitude
             ),
             StimulusKind.TAcs => GetAlternatingCurrent(descriptor, elapsedSeconds, amplitude),
             StimulusKind.TRns => GetRandomNoise(
-                phaseOffsetSeconds == 0d || windowSeconds <= 0d
+                phaseOffsetSeconds == 0d || timeWindowMilliseconds <= 0d
                     ? time
-                    : time + phaseOffsetSeconds / windowSeconds,
+                    : time + phaseOffsetSeconds / (timeWindowMilliseconds / 1000d),
                 amplitude
             ),
             StimulusKind.TPcs => GetPulseCurrent(descriptor, elapsedSeconds, amplitude),
@@ -737,7 +735,7 @@ public sealed class StimulusWaveformControl : Control
                 ? GetShamDirectCurrent(
                     descriptor,
                     elapsedSeconds,
-                    windowSeconds,
+                    timeWindowMilliseconds / 1000d,
                     amplitude
                 )
                 : GetShamAlternatingCurrent(descriptor, elapsedSeconds, amplitude),

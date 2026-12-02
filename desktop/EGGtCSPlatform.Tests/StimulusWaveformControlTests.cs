@@ -545,6 +545,36 @@ public sealed class StimulusWaveformControlTests
         Assert.NotEqual(trnsStatic, trnsShifted);
     }
 
+    [Fact]
+    public void ZeroPhaseWaveformValuePreservesExactPreChangeFloatingPointOrder()
+    {
+        var tacs = CreateDescriptor(
+            StimulusKind.TAcs,
+            StimulusDirection.Bidirectional,
+            frequency: 37d,
+            current: 1.75d
+        );
+        var windowMilliseconds = 4000d / tacs.Frequency;
+        for (var index = 0; index <= 480; index++)
+        {
+            var time = (double)index / 480;
+            var expectedElapsedSeconds = time * windowMilliseconds / 1000d;
+            var expected =
+                Math.Max(0.05, tacs.Current)
+                * Math.Sin(expectedElapsedSeconds * Math.PI * 2d * Math.Max(0.1d, tacs.Frequency));
+            var actual = StimulusWaveformControl.GetWaveformValue(
+                tacs,
+                time,
+                windowMilliseconds,
+                0d
+            );
+            Assert.Equal(
+                BitConverter.DoubleToInt64Bits(expected),
+                BitConverter.DoubleToInt64Bits(actual)
+            );
+        }
+    }
+
     private static double ValueAt(WaveformDescriptor descriptor, double elapsedSeconds) =>
         StimulusWaveformControl.GetDirectCurrent(
             descriptor,
