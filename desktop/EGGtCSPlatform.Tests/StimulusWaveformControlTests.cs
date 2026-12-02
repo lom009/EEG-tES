@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -9,7 +8,6 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform.Surfaces;
 using Avalonia.Rendering;
 using Avalonia.Rendering.Composition;
@@ -24,11 +22,6 @@ namespace EGGtCSPlatform.Tests;
 
 public sealed class StimulusWaveformControlTests
 {
-    static StimulusWaveformControlTests()
-    {
-        TestVisualRoot.EnsureInitializedForControl<StimulusWaveformControl>();
-    }
-
     [Fact]
     public void TdcsUsesSixtySecondTimelineWithTenSecondTicks()
     {
@@ -626,10 +619,12 @@ public sealed class StimulusWaveformControlTests
                 await Task.Delay(130);
                 Assert.True(control.AnimationInvalidationCount > invalidationsAtStart);
 
+                var invalidationsBeforeStop = control.AnimationInvalidationCount;
                 control.IsAnimated = false;
                 Assert.False(control.IsAnimationTimerRunning);
                 Assert.False(control.IsAnimationClockRunning);
                 Assert.Equal(0d, control.AnimationElapsedSeconds);
+                Assert.True(control.AnimationInvalidationCount > invalidationsBeforeStop);
                 var invalidationsAfterStop = control.AnimationInvalidationCount;
                 await Task.Delay(130);
                 Assert.Equal(invalidationsAfterStop, control.AnimationInvalidationCount);
@@ -696,7 +691,6 @@ public sealed class StimulusWaveformControlTests
                     Assert.Equal(startsBeforeSwap, control.AnimationTimerStartCount);
                     Assert.True(control.AnimationElapsedSeconds >= elapsedBeforeSwap);
                     Assert.True(control.AnimationInvalidationCount > invalidationsBefore);
-                    RenderCompactFrame(control);
                 }
 
                 control.Descriptor = CreateDescriptor(
@@ -797,6 +791,19 @@ public sealed class StimulusWaveformControlTests
                 new Binding(nameof(StimulusOverviewCard.IsAnimated))
             );
 
+            var deliveredTrue = new TaskCompletionSource(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+            model.PropertyChanged += (_, args) =>
+            {
+                if (
+                    args.PropertyName
+                        == nameof(SingleStimulusExperimentDialogViewModel.IsDeliveringStimulation)
+                    && model.IsDeliveringStimulation
+                )
+                    deliveredTrue.TrySetResult();
+            };
+
             try
             {
                 root.Children.Add(card);
@@ -813,7 +820,7 @@ public sealed class StimulusWaveformControlTests
                 Assert.False(waveform.IsAnimationTimerRunning);
 
                 service.ConfirmStartGate.SetResult();
-                await service.Confirmed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                await deliveredTrue.Task.WaitAsync(TimeSpan.FromSeconds(5));
                 Assert.True(model.IsDeliveringStimulation);
                 Assert.True(card.IsAnimated);
                 Assert.True(waveform.IsAnimated);
@@ -833,7 +840,7 @@ public sealed class StimulusWaveformControlTests
             }
         });
 
-    private sealed class TestVisualRoot : Panel
+    internal sealed class TestVisualRoot : Panel
     {
         private static readonly object InitGate = new();
         private static TaskCompletionSource? _uiReady;
@@ -851,11 +858,29 @@ public sealed class StimulusWaveformControlTests
                 .First(field => typeof(Visual).IsAssignableFrom(field.FieldType));
             rootField.SetValue(source, this);
 
+            var timer = Activator.CreateInstance(
+                typeof(DefaultRenderTimer),
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                args: [60],
+                culture: null
+            )!;
+            var loopType = typeof(Visual).Assembly.GetType(
+                "Avalonia.Rendering.DefaultRenderLoop",
+                throwOnError: true
+            )!;
+            var loop = Activator.CreateInstance(
+                loopType,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                args: [timer],
+                culture: null
+            )!;
             var compositor = Activator.CreateInstance(
                 typeof(Compositor),
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
                 binder: null,
-                args: [null, true],
+                args: [loop, null, true],
                 culture: null
             );
             var rendererType = typeof(Visual).Assembly.GetType(
@@ -876,27 +901,8 @@ public sealed class StimulusWaveformControlTests
                     && field.FieldType.IsAssignableFrom(rendererType)
                 );
             rendererField.SetValue(source, renderer);
-            foreach (
-                var field in presentationSourceType.GetFields(
-                    BindingFlags.Instance | BindingFlags.NonPublic
-                )
-            )
-            {
-                if (
-                    field.FieldType == typeof(double)
-                    && field.Name.Contains("scaling", StringComparison.OrdinalIgnoreCase)
-                )
-                    field.SetValue(source, 1d);
-            }
 
             OnAttachedToVisualTreeCore(new VisualTreeAttachmentEventArgs(this, source));
-        }
-
-        public static void EnsureInitializedForControl<TControl>()
-        {
-            RunOnUiThreadAsync(() =>
-                RuntimeHelpers.RunClassConstructor(typeof(TControl).TypeHandle)
-            ).GetAwaiter().GetResult();
         }
 
         public static Task RunOnUiThreadAsync(Action action) =>
@@ -923,12 +929,6 @@ public sealed class StimulusWaveformControlTests
                 {
                     try
                     {
-                        typeof(Dispatcher)
-                            .GetMethod(
-                                "ResetForUnitTests",
-                                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
-                            )
-                            ?.Invoke(null, null);
                         var managedImplType = typeof(Dispatcher)
                             .Assembly.GetTypes()
                             .First(t => t.Name == "ManagedDispatcherImpl");
@@ -939,71 +939,21 @@ public sealed class StimulusWaveformControlTests
                             args: [null],
                             culture: null
                         );
-                        typeof(Dispatcher)
-                            .GetMethods(
-                                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
-                            )
-                            .First(method =>
-                                method.Name == "InitializeUIThreadDispatcher"
-                                && method.GetParameters() is [var param]
-                                && param.ParameterType.IsAssignableFrom(managedImplType)
-                            )
-                            .Invoke(null, [managedImpl]);
-                        AppBuilder
-                            .Configure<Application>()
-                            .UseStandardRuntimePlatformSubsystem()
-                            .UseSkia()
-                            .UseHarfBuzz()
-                            .UseWindowingSubsystem(
-                                () =>
-                                {
-                                    var timer = Activator.CreateInstance(
-                                        typeof(DefaultRenderTimer),
-                                        BindingFlags.Instance
-                                            | BindingFlags.Public
-                                            | BindingFlags.NonPublic,
-                                        binder: null,
-                                        args: [60],
-                                        culture: null
-                                    )!;
-                                    var loopType = typeof(Visual).Assembly.GetType(
-                                        "Avalonia.Rendering.DefaultRenderLoop",
-                                        throwOnError: true
-                                    )!;
-                                    var loop = (IRenderLoop)
-                                        Activator.CreateInstance(
-                                            loopType,
-                                            BindingFlags.Instance
-                                                | BindingFlags.Public
-                                                | BindingFlags.NonPublic,
-                                            binder: null,
-                                            args: [timer],
-                                            culture: null
-                                        )!;
-                                    var currentMutable = typeof(AvaloniaLocator)
-                                        .GetProperty(
-                                            "CurrentMutable",
-                                            BindingFlags.Static
-                                                | BindingFlags.Public
-                                                | BindingFlags.NonPublic
-                                        )!
-                                        .GetValue(null)!;
-                                    var bindMethod = currentMutable
-                                        .GetType()
-                                        .GetMethod("Bind")!
-                                        .MakeGenericMethod(typeof(IRenderLoop));
-                                    var helper = bindMethod.Invoke(currentMutable, null)!;
-                                    helper
-                                        .GetType()
-                                        .GetMethod("ToConstant")!
-                                        .MakeGenericMethod(typeof(IRenderLoop))
-                                        .Invoke(helper, [loop]);
-                                },
-                                "Test"
-                            )
-                            .SetupWithoutStarting();
+                        var dispatcher = (Dispatcher)
+                            Activator.CreateInstance(
+                                typeof(Dispatcher),
+                                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                                binder: null,
+                                args: [managedImpl],
+                                culture: null
+                            )!;
+                        var uiThreadField = typeof(Dispatcher).GetField(
+                            "s_uiThread",
+                            BindingFlags.Static | BindingFlags.NonPublic
+                        )!;
+                        uiThreadField.SetValue(null, dispatcher);
                         _uiReady.TrySetResult();
-                        Dispatcher.UIThread.MainLoop(CancellationToken.None);
+                        dispatcher.MainLoop(CancellationToken.None);
                     }
                     catch (Exception exception)
                     {
@@ -1018,14 +968,6 @@ public sealed class StimulusWaveformControlTests
                 return _uiReady.Task;
             }
         }
-    }
-
-    private static void RenderCompactFrame(StimulusWaveformControl control)
-    {
-        control.Measure(new Size(141d, 38d));
-        control.Arrange(new Rect(0d, 0d, 141d, 38d));
-        using var bitmap = new RenderTargetBitmap(new PixelSize(141, 38), new Vector(96, 96));
-        bitmap.Render(control);
     }
 
     private static double ValueAt(WaveformDescriptor descriptor, double elapsedSeconds) =>

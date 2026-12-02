@@ -738,10 +738,17 @@ public sealed partial class SingleStimulusExperimentTests
             persistence
         );
         var deliveringTransitions = new List<bool>();
+        var deliveredTrue = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
         model.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(SingleStimulusExperimentDialogViewModel.IsDeliveringStimulation))
+            {
                 deliveringTransitions.Add(model.IsDeliveringStimulation);
+                if (model.IsDeliveringStimulation)
+                    deliveredTrue.TrySetResult();
+            }
         };
 
         Assert.False(model.IsDeliveringStimulation);
@@ -760,7 +767,7 @@ public sealed partial class SingleStimulusExperimentTests
         Assert.Empty(deliveringTransitions);
 
         service.ConfirmStartGate.SetResult();
-        await service.Confirmed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await deliveredTrue.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(model.IsDeliveringStimulation);
         Assert.Equal([true], deliveringTransitions);
 
@@ -793,8 +800,21 @@ public sealed partial class SingleStimulusExperimentTests
             errors: errors
         );
 
+        var deliveredTrue = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        model.PropertyChanged += (_, args) =>
+        {
+            if (
+                args.PropertyName
+                    == nameof(SingleStimulusExperimentDialogViewModel.IsDeliveringStimulation)
+                && model.IsDeliveringStimulation
+            )
+                deliveredTrue.TrySetResult();
+        };
+
         var run = model.StartCommand.ExecuteAsync(null);
-        await service.Confirmed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await deliveredTrue.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(model.IsDeliveringStimulation);
 
         var stop = model.EmergencyStopCommand.ExecuteAsync(null);
