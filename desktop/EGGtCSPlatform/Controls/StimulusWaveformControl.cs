@@ -44,6 +44,9 @@ public sealed class StimulusWaveformControl : Control
     private DispatcherTimer? _animationTimer;
     private Stopwatch? _animationClock;
     private bool _isAttached;
+    private int _animationTimerStartCount;
+    private int _animationTimerCreatedCount;
+    private int _animationInvalidationCount;
 
     public static readonly StyledProperty<WaveformDescriptor?> DescriptorProperty =
         AvaloniaProperty.Register<StimulusWaveformControl, WaveformDescriptor?>(nameof(Descriptor));
@@ -165,18 +168,29 @@ public sealed class StimulusWaveformControl : Control
                     Interval = TimeSpan.FromMilliseconds(50),
                 };
                 _animationTimer.Tick += OnAnimationTick;
+                _animationTimerCreatedCount++;
             }
             if (!_animationTimer.IsEnabled)
+            {
                 _animationTimer.Start();
-            InvalidateVisual();
+                _animationTimerStartCount++;
+            }
+            RequestAnimationRedraw();
             return;
         }
 
         var wasRunning = _animationTimer?.IsEnabled == true || _animationClock?.IsRunning == true;
         StopAnimationTimer();
         if (wasRunning)
-            InvalidateVisual();
+            RequestAnimationRedraw();
     }
+
+    internal bool IsAnimationTimerRunning => _animationTimer?.IsEnabled == true;
+    internal bool IsAnimationClockRunning => _animationClock?.IsRunning == true;
+    internal double AnimationElapsedSeconds => GetAnimationElapsedSeconds();
+    internal int AnimationTimerStartCount => _animationTimerStartCount;
+    internal int AnimationTimerCreatedCount => _animationTimerCreatedCount;
+    internal int AnimationInvalidationCount => _animationInvalidationCount;
 
     private void StopAnimationTimer()
     {
@@ -184,7 +198,13 @@ public sealed class StimulusWaveformControl : Control
         _animationClock?.Reset();
     }
 
-    private void OnAnimationTick(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnAnimationTick(object? sender, EventArgs e) => RequestAnimationRedraw();
+
+    private void RequestAnimationRedraw()
+    {
+        _animationInvalidationCount++;
+        InvalidateVisual();
+    }
 
     private double GetAnimationElapsedSeconds() => _animationClock?.Elapsed.TotalSeconds ?? 0d;
 

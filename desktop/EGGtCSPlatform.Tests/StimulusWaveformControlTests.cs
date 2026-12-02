@@ -1,7 +1,22 @@
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Surfaces;
+using Avalonia.Rendering;
+using Avalonia.Rendering.Composition;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using EGGtCSPlatform.Controls;
+using EGGtCSPlatform.ViewModels;
 using EGGtCSPlatform.ViewModels.Pages;
 using Xunit;
 
@@ -9,6 +24,11 @@ namespace EGGtCSPlatform.Tests;
 
 public sealed class StimulusWaveformControlTests
 {
+    static StimulusWaveformControlTests()
+    {
+        TestVisualRoot.EnsureInitializedForControl<StimulusWaveformControl>();
+    }
+
     [Fact]
     public void TdcsUsesSixtySecondTimelineWithTenSecondTicks()
     {
@@ -568,6 +588,437 @@ public sealed class StimulusWaveformControlTests
                 BitConverter.DoubleToInt64Bits(actual)
             );
         }
+    }
+
+    [Fact]
+    public Task AttachedCompactControlStartsAndStopsTimerWhenIsAnimatedToggles() =>
+        TestVisualRoot.RunOnUiThreadAsync(async () =>
+        {
+            var root = new TestVisualRoot();
+            var control = new StimulusWaveformControl
+            {
+                DisplayMode = StimulusWaveformDisplayMode.Compact,
+                Descriptor = CreateDescriptor(StimulusKind.TAcs, StimulusDirection.Bidirectional),
+                IsAnimated = true,
+            };
+
+            try
+            {
+                Assert.False(control.IsAttachedToVisualTree());
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+
+                root.Children.Add(control);
+                Assert.True(control.IsAttachedToVisualTree());
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.True(control.IsAnimationClockRunning);
+                Assert.Equal(1, control.AnimationTimerCreatedCount);
+                Assert.Equal(1, control.AnimationTimerStartCount);
+
+                var invalidationsAtStart = control.AnimationInvalidationCount;
+                await Task.Delay(130);
+                Assert.True(control.AnimationInvalidationCount > invalidationsAtStart);
+
+                control.IsAnimated = false;
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+                Assert.Equal(0d, control.AnimationElapsedSeconds);
+                var invalidationsAfterStop = control.AnimationInvalidationCount;
+                await Task.Delay(130);
+                Assert.Equal(invalidationsAfterStop, control.AnimationInvalidationCount);
+
+                control.IsAnimated = true;
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.True(control.IsAnimationClockRunning);
+                Assert.Equal(1, control.AnimationTimerCreatedCount);
+                Assert.Equal(2, control.AnimationTimerStartCount);
+
+                control.DisplayMode = StimulusWaveformDisplayMode.Detailed;
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+
+                control.DisplayMode = StimulusWaveformDisplayMode.Compact;
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.Equal(3, control.AnimationTimerStartCount);
+            }
+            finally
+            {
+                root.Children.Remove(control);
+            }
+        });
+
+    [Fact]
+    public Task ReplacingDescriptorWhileAnimatingPreservesPhaseWithoutRestartingTimer() =>
+        TestVisualRoot.RunOnUiThreadAsync(async () =>
+        {
+            var root = new TestVisualRoot();
+            var control = new StimulusWaveformControl
+            {
+                DisplayMode = StimulusWaveformDisplayMode.Compact,
+                Descriptor = CreateDescriptor(StimulusKind.TAcs, StimulusDirection.Bidirectional),
+                IsAnimated = true,
+            };
+
+            try
+            {
+                root.Children.Add(control);
+                Assert.True(control.IsAnimationTimerRunning);
+                await Task.Delay(35);
+                var elapsedBeforeSwap = control.AnimationElapsedSeconds;
+                var startsBeforeSwap = control.AnimationTimerStartCount;
+                Assert.True(elapsedBeforeSwap > 0d);
+
+                var replacements = new[]
+                {
+                    CreateDescriptor(
+                        StimulusKind.TPcs,
+                        StimulusDirection.Positive,
+                        dutyPercent: 50d
+                    ),
+                    CreateDescriptor(StimulusKind.TDcs, StimulusDirection.Negative, rampSeconds: 7d),
+                    CreateDescriptor(StimulusKind.TRns, StimulusDirection.Bidirectional),
+                    CreateShamDirect(StimulusDirection.Positive, rampSeconds: 13d),
+                    CreateShamAlternating(frequency: 40d),
+                };
+                foreach (var next in replacements)
+                {
+                    var invalidationsBefore = control.AnimationInvalidationCount;
+                    control.Descriptor = next;
+                    Assert.True(control.IsAnimationTimerRunning);
+                    Assert.True(control.IsAnimationClockRunning);
+                    Assert.Equal(startsBeforeSwap, control.AnimationTimerStartCount);
+                    Assert.True(control.AnimationElapsedSeconds >= elapsedBeforeSwap);
+                    Assert.True(control.AnimationInvalidationCount > invalidationsBefore);
+                    RenderCompactFrame(control);
+                }
+
+                control.Descriptor = CreateDescriptor(
+                    StimulusKind.EnvelopeTAcs,
+                    StimulusDirection.Bidirectional
+                );
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+                Assert.Equal(0d, control.AnimationElapsedSeconds);
+
+                control.Descriptor = CreateDescriptor(StimulusKind.TAcs, StimulusDirection.Positive);
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.Equal(startsBeforeSwap + 1, control.AnimationTimerStartCount);
+
+                control.Descriptor = null;
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+            }
+            finally
+            {
+                root.Children.Remove(control);
+            }
+        });
+
+    [Fact]
+    public Task DetachStopsAnimationTimerAndReattachStartsOnceWithoutDuplicatingTimer() =>
+        TestVisualRoot.RunOnUiThreadAsync(() =>
+        {
+            var root = new TestVisualRoot();
+            var control = new StimulusWaveformControl
+            {
+                DisplayMode = StimulusWaveformDisplayMode.Compact,
+                Descriptor = CreateDescriptor(StimulusKind.TDcs, StimulusDirection.Positive),
+                IsAnimated = true,
+            };
+
+            try
+            {
+                root.Children.Add(control);
+                Assert.True(control.IsAttachedToVisualTree());
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.Equal(1, control.AnimationTimerCreatedCount);
+                Assert.Equal(1, control.AnimationTimerStartCount);
+
+                root.Children.Remove(control);
+                Assert.False(control.IsAttachedToVisualTree());
+                Assert.False(control.IsAnimationTimerRunning);
+                Assert.False(control.IsAnimationClockRunning);
+                Assert.Equal(0d, control.AnimationElapsedSeconds);
+
+                root.Children.Add(control);
+                Assert.True(control.IsAttachedToVisualTree());
+                Assert.True(control.IsAnimationTimerRunning);
+                Assert.True(control.IsAnimationClockRunning);
+                Assert.Equal(1, control.AnimationTimerCreatedCount);
+                Assert.Equal(2, control.AnimationTimerStartCount);
+            }
+            finally
+            {
+                root.Children.Remove(control);
+            }
+        });
+
+    [Fact]
+    public Task ViewModelDeliveringBindingDrivesAttachedWaveformControlTimer() =>
+        TestVisualRoot.RunOnUiThreadAsync(async () =>
+        {
+            var service = new SingleStimulusExperimentTests.RunService
+            {
+                Block = true,
+                ConfirmStartGate = new(TaskCreationOptions.RunContinuationsAsynchronously),
+            };
+            using var model = new SingleStimulusExperimentDialogViewModel(
+                SingleStimulusExperimentTests.Route(),
+                service
+            );
+            var root = new TestVisualRoot();
+            var card = new StimulusOverviewCard { DataContext = model };
+            var waveform = new StimulusWaveformControl
+            {
+                DisplayMode = StimulusWaveformDisplayMode.Compact,
+                DataContext = card,
+            };
+            using var cardDescriptorBinding = card.Bind(
+                StimulusOverviewCard.DescriptorProperty,
+                new Binding(nameof(SingleStimulusExperimentDialogViewModel.Waveform))
+            );
+            using var cardAnimatedBinding = card.Bind(
+                StimulusOverviewCard.IsAnimatedProperty,
+                new Binding(nameof(SingleStimulusExperimentDialogViewModel.IsDeliveringStimulation))
+            );
+            using var waveformDescriptorBinding = waveform.Bind(
+                StimulusWaveformControl.DescriptorProperty,
+                new Binding(nameof(StimulusOverviewCard.Descriptor))
+            );
+            using var waveformAnimatedBinding = waveform.Bind(
+                StimulusWaveformControl.IsAnimatedProperty,
+                new Binding(nameof(StimulusOverviewCard.IsAnimated))
+            );
+
+            try
+            {
+                root.Children.Add(card);
+                root.Children.Add(waveform);
+                Assert.False(card.IsAnimated);
+                Assert.False(waveform.IsAnimated);
+                Assert.False(waveform.IsAnimationTimerRunning);
+
+                var run = model.StartCommand.ExecuteAsync(null);
+                await service.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                Assert.True(model.IsRunning);
+                Assert.False(model.IsDeliveringStimulation);
+                Assert.False(waveform.IsAnimated);
+                Assert.False(waveform.IsAnimationTimerRunning);
+
+                service.ConfirmStartGate.SetResult();
+                await service.Confirmed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                Assert.True(model.IsDeliveringStimulation);
+                Assert.True(card.IsAnimated);
+                Assert.True(waveform.IsAnimated);
+                Assert.True(waveform.IsAnimationTimerRunning);
+
+                await model.EmergencyStopCommand.ExecuteAsync(null);
+                await run.WaitAsync(TimeSpan.FromSeconds(5));
+                Assert.False(model.IsDeliveringStimulation);
+                Assert.False(card.IsAnimated);
+                Assert.False(waveform.IsAnimated);
+                Assert.False(waveform.IsAnimationTimerRunning);
+            }
+            finally
+            {
+                root.Children.Remove(waveform);
+                root.Children.Remove(card);
+            }
+        });
+
+    private sealed class TestVisualRoot : Panel
+    {
+        private static readonly object InitGate = new();
+        private static TaskCompletionSource? _uiReady;
+
+        public TestVisualRoot()
+        {
+            var presentationSourceType = typeof(TopLevel).Assembly.GetType(
+                "Avalonia.Controls.PresentationSource",
+                throwOnError: true
+            )!;
+            var source = (IPresentationSource)
+                RuntimeHelpers.GetUninitializedObject(presentationSourceType);
+            var rootField = presentationSourceType
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+                .First(field => typeof(Visual).IsAssignableFrom(field.FieldType));
+            rootField.SetValue(source, this);
+
+            var compositor = Activator.CreateInstance(
+                typeof(Compositor),
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                args: [null, true],
+                culture: null
+            );
+            var rendererType = typeof(Visual).Assembly.GetType(
+                "Avalonia.Rendering.Composition.CompositingRenderer",
+                throwOnError: true
+            )!;
+            var renderer = Activator.CreateInstance(
+                rendererType,
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                binder: null,
+                args: [source, compositor, new Func<IEnumerable<IPlatformRenderSurface>>(() => [])],
+                culture: null
+            );
+            var rendererField = presentationSourceType
+                .GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+                .First(field =>
+                    field.Name.Contains("renderer", StringComparison.OrdinalIgnoreCase)
+                    && field.FieldType.IsAssignableFrom(rendererType)
+                );
+            rendererField.SetValue(source, renderer);
+            foreach (
+                var field in presentationSourceType.GetFields(
+                    BindingFlags.Instance | BindingFlags.NonPublic
+                )
+            )
+            {
+                if (
+                    field.FieldType == typeof(double)
+                    && field.Name.Contains("scaling", StringComparison.OrdinalIgnoreCase)
+                )
+                    field.SetValue(source, 1d);
+            }
+
+            OnAttachedToVisualTreeCore(new VisualTreeAttachmentEventArgs(this, source));
+        }
+
+        public static void EnsureInitializedForControl<TControl>()
+        {
+            RunOnUiThreadAsync(() =>
+                RuntimeHelpers.RunClassConstructor(typeof(TControl).TypeHandle)
+            ).GetAwaiter().GetResult();
+        }
+
+        public static Task RunOnUiThreadAsync(Action action) =>
+            RunOnUiThreadAsync(() =>
+            {
+                action();
+                return Task.CompletedTask;
+            });
+
+        public static async Task RunOnUiThreadAsync(Func<Task> action)
+        {
+            await EnsureUiThreadAsync();
+            await Dispatcher.UIThread.InvokeAsync(action);
+        }
+
+        private static Task EnsureUiThreadAsync()
+        {
+            lock (InitGate)
+            {
+                if (_uiReady is not null)
+                    return _uiReady.Task;
+                _uiReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                var thread = new Thread(() =>
+                {
+                    try
+                    {
+                        typeof(Dispatcher)
+                            .GetMethod(
+                                "ResetForUnitTests",
+                                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
+                            )
+                            ?.Invoke(null, null);
+                        var managedImplType = typeof(Dispatcher)
+                            .Assembly.GetTypes()
+                            .First(t => t.Name == "ManagedDispatcherImpl");
+                        var managedImpl = Activator.CreateInstance(
+                            managedImplType,
+                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                            binder: null,
+                            args: [null],
+                            culture: null
+                        );
+                        typeof(Dispatcher)
+                            .GetMethods(
+                                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
+                            )
+                            .First(method =>
+                                method.Name == "InitializeUIThreadDispatcher"
+                                && method.GetParameters() is [var param]
+                                && param.ParameterType.IsAssignableFrom(managedImplType)
+                            )
+                            .Invoke(null, [managedImpl]);
+                        AppBuilder
+                            .Configure<Application>()
+                            .UseStandardRuntimePlatformSubsystem()
+                            .UseSkia()
+                            .UseHarfBuzz()
+                            .UseWindowingSubsystem(
+                                () =>
+                                {
+                                    var timer = Activator.CreateInstance(
+                                        typeof(DefaultRenderTimer),
+                                        BindingFlags.Instance
+                                            | BindingFlags.Public
+                                            | BindingFlags.NonPublic,
+                                        binder: null,
+                                        args: [60],
+                                        culture: null
+                                    )!;
+                                    var loopType = typeof(Visual).Assembly.GetType(
+                                        "Avalonia.Rendering.DefaultRenderLoop",
+                                        throwOnError: true
+                                    )!;
+                                    var loop = (IRenderLoop)
+                                        Activator.CreateInstance(
+                                            loopType,
+                                            BindingFlags.Instance
+                                                | BindingFlags.Public
+                                                | BindingFlags.NonPublic,
+                                            binder: null,
+                                            args: [timer],
+                                            culture: null
+                                        )!;
+                                    var currentMutable = typeof(AvaloniaLocator)
+                                        .GetProperty(
+                                            "CurrentMutable",
+                                            BindingFlags.Static
+                                                | BindingFlags.Public
+                                                | BindingFlags.NonPublic
+                                        )!
+                                        .GetValue(null)!;
+                                    var bindMethod = currentMutable
+                                        .GetType()
+                                        .GetMethod("Bind")!
+                                        .MakeGenericMethod(typeof(IRenderLoop));
+                                    var helper = bindMethod.Invoke(currentMutable, null)!;
+                                    helper
+                                        .GetType()
+                                        .GetMethod("ToConstant")!
+                                        .MakeGenericMethod(typeof(IRenderLoop))
+                                        .Invoke(helper, [loop]);
+                                },
+                                "Test"
+                            )
+                            .SetupWithoutStarting();
+                        _uiReady.TrySetResult();
+                        Dispatcher.UIThread.MainLoop(CancellationToken.None);
+                    }
+                    catch (Exception exception)
+                    {
+                        _uiReady.TrySetException(exception);
+                    }
+                })
+                {
+                    IsBackground = true,
+                    Name = "AvaloniaTestUiThread",
+                };
+                thread.Start();
+                return _uiReady.Task;
+            }
+        }
+    }
+
+    private static void RenderCompactFrame(StimulusWaveformControl control)
+    {
+        control.Measure(new Size(141d, 38d));
+        control.Arrange(new Rect(0d, 0d, 141d, 38d));
+        using var bitmap = new RenderTargetBitmap(new PixelSize(141, 38), new Vector(96, 96));
+        bitmap.Render(control);
     }
 
     private static double ValueAt(WaveformDescriptor descriptor, double elapsedSeconds) =>
