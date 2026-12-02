@@ -43,4 +43,14 @@ public sealed class StimulusOverviewCard : TemplatedControl
         get => GetValue(StatusTextProperty);
         set => SetValue(StatusTextProperty, value);
     }
+
+    public static readonly StyledProperty<bool> IsAnimatedProperty = AvaloniaProperty.Register<
+        StimulusOverviewCard,
+        bool
+    >(nameof(IsAnimated));
+    public bool IsAnimated
+    {
+        get => GetValue(IsAnimatedProperty);
+        set => SetValue(IsAnimatedProperty, value);
+    }
 }

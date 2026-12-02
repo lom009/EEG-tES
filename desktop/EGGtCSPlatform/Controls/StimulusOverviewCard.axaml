@@ -27,6 +27,7 @@
               Height="38"
               Descriptor="{TemplateBinding Descriptor}"
               DisplayMode="Compact"
+              IsAnimated="{TemplateBinding IsAnimated}"
             />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
               <TextBlock
