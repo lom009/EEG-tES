@@ -19,6 +19,7 @@
             VerticalAlignment="Center"
             Content="{TemplateBinding Label}"
             IsChecked="{Binding IsChannelEnabled, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+            IsEnabled="{Binding IsToggleEnabled, RelativeSource={RelativeSource TemplatedParent}}"
             IsVisible="{Binding CanToggle, RelativeSource={RelativeSource TemplatedParent}}"
             Theme="{StaticResource StimulusChannelToggleTheme}"
             ToolTip.Tip="{TemplateBinding RoleText}"

@@ -84,10 +84,11 @@
                     MaximumCurrent="{Binding MaximumCurrent}"
                     MinimumCurrent="{Binding MinimumCurrent}"
                     IsChannelEnabled="{Binding Enabled, Mode=TwoWay}"
+                    IsToggleEnabled="{Binding IsToggleEnabled}"
                     IsFixedCandidate="{Binding IsFixedActiveCandidate}"
                     IsSelectedFixed="{Binding IsSelectedFixed}"
                     RoleText="{Binding RoleText}"
-                    SelectFixedCommand="{TemplateBinding SelectFixedCommand}"
+                    SelectFixedCommand="{Binding SelectFixedCommand, RelativeSource={RelativeSource AncestorType=controls:StimulationChannelAllocationEditor}}"
                   />
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

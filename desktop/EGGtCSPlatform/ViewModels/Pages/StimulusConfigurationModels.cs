@@ -202,6 +202,7 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
 {
     private readonly StimulationCurrentPolicy _currentPolicy;
     private bool _enabled;
+    private bool _canSelectMore = true;
     private bool _isSelectedFixed;
     private double _current;
 
@@ -245,14 +246,19 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
         get => _enabled;
         set
         {
-            if (IsFixedActiveCandidate || !SetProperty(ref _enabled, value))
+            if (IsFixedActiveCandidate || (value && !_enabled && !_canSelectMore))
+                return;
+            if (!SetProperty(ref _enabled, value))
                 return;
             OnPropertyChanged(nameof(CanEditCurrent));
+            OnPropertyChanged(nameof(IsToggleEnabled));
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
     public bool CanToggle => IsSelectableChannel;
+
+    public bool IsToggleEnabled => CanToggle && (Enabled || _canSelectMore);
 
     public bool IsCurrentLocked { get; init; }
 
@@ -295,6 +301,15 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
         if (!SetProperty(ref _enabled, enabled, nameof(Enabled)))
             return;
         OnPropertyChanged(nameof(CanEditCurrent));
+        OnPropertyChanged(nameof(IsToggleEnabled));
+    }
+
+    internal void SetCanSelectMore(bool canSelectMore)
+    {
+        if (_canSelectMore == canSelectMore)
+            return;
+        _canSelectMore = canSelectMore;
+        OnPropertyChanged(nameof(IsToggleEnabled));
     }
 
     internal void SetCurrentSilently(double current) =>
@@ -350,6 +365,7 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
         RemoveTargetCommand = new RelayCommand(() => _removeTarget(this), () => CanRemoveTarget);
         if (ArrayMode != StimulusArrayMode.DualChannel)
             InitializeHdChannels();
+        RefreshSelectableToggleAvailability();
     }
 
     public event EventHandler? ConfigurationChanged;
@@ -505,7 +521,7 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
 
     private void SelectFixedChannel(StimulationPhysicalChannelViewModel? selected)
     {
-        if (selected is not { IsFixedActiveCandidate: true })
+        if (selected is not { IsFixedActiveCandidate: true } || selected.IsSelectedFixed)
             return;
         foreach (var channel in Channels.Where(channel => channel.IsFixedActiveCandidate))
             channel.SetSelectedFixed(ReferenceEquals(channel, selected), PeakCurrent);
@@ -519,10 +535,26 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
             sender is StimulationPhysicalChannelViewModel { Enabled: true } changed
             && EnabledSelectableChannelCount > RequiredSelectableChannelCount
         )
+        {
             changed.SetEnabledSilently(false);
+            RefreshSelectableToggleAvailability();
+            return;
+        }
+
+        RefreshSelectableToggleAvailability();
         RedistributeSelectableCurrents();
         NotifyValidationChanged();
         ConfigurationChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RefreshSelectableToggleAvailability()
+    {
+        var canSelectMore = EnabledSelectableChannelCount < RequiredSelectableChannelCount;
+        foreach (var channel in Channels)
+        {
+            if (channel.IsSelectableChannel)
+                channel.SetCanSelectMore(canSelectMore);
+        }
     }
 
     private void OnChannelCurrentChanged(object? sender, EventArgs e)

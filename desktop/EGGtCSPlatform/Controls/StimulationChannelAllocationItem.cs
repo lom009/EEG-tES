@@ -44,6 +44,11 @@ public class StimulationChannelAllocationItem : TemplatedControl
         bool
     >(nameof(CanToggle));
 
+    public static readonly StyledProperty<bool> IsToggleEnabledProperty = AvaloniaProperty.Register<
+        StimulationChannelAllocationItem,
+        bool
+    >(nameof(IsToggleEnabled), defaultValue: true);
+
     public static readonly StyledProperty<bool> CanEditCurrentProperty = AvaloniaProperty.Register<
         StimulationChannelAllocationItem,
         bool
@@ -113,6 +118,12 @@ public class StimulationChannelAllocationItem : TemplatedControl
     {
         get => GetValue(CanToggleProperty);
         set => SetValue(CanToggleProperty, value);
+    }
+
+    public bool IsToggleEnabled
+    {
+        get => GetValue(IsToggleEnabledProperty);
+        set => SetValue(IsToggleEnabledProperty, value);
     }
 
     public bool CanEditCurrent
