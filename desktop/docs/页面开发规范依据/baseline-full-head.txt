@@ -1,0 +1,71 @@
+  EGGtCSPlatform.Audio.Core -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Audio.Core/bin/Debug/net10.0/EGGtCSPlatform.Audio.Core.dll
+  EGGtCSPlatform.Audio.Dsp -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Audio.Dsp/bin/Debug/net10.0/EGGtCSPlatform.Audio.Dsp.dll
+  EGGtCSPlatform.SpeechTraining -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.SpeechTraining/bin/Debug/net10.0/EGGtCSPlatform.SpeechTraining.dll
+  EGGtCSPlatform.Audio.Sdl -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Audio.Sdl/bin/Debug/net10.0/EGGtCSPlatform.Audio.Sdl.dll
+  EGGtCSPlatform.Communication.Core -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/bin/Debug/net10.0/EGGtCSPlatform.Communication.Core.dll
+  EGGtCSPlatform.DeviceSdk -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.DeviceSdk/bin/Debug/net10.0/EGGtCSPlatform.DeviceSdk.dll
+  EGGtCSPlatform.Communication.Udp -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Udp/bin/Debug/net10.0/EGGtCSPlatform.Communication.Udp.dll
+  EGGtCSPlatform.DeviceRuntime -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.DeviceRuntime/bin/Debug/net10.0/EGGtCSPlatform.DeviceRuntime.dll
+  EGGtCSPlatform.Protocol.EggtCs.Gen1 -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Protocol.EggtCs.Gen1/bin/Debug/net10.0/EGGtCSPlatform.Protocol.EggtCs.Gen1.dll
+  EGGtCSPlatform -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform/bin/Debug/net10.0/EGGtCSPlatform.dll
+  EGGtCSPlatform.Tests -> /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/bin/Debug/net10.0/EGGtCSPlatform.Tests.dll
+/private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/bin/Debug/net10.0/EGGtCSPlatform.Tests.dll (.NETCoreApp,Version=v10.0)的测试运行
+总共 1 个测试文件与指定模式相匹配。
+[xUnit.net 00:00:01.94]     EGGtCSPlatform.Tests.ConfigurationOptionsTests.StronglyTypedConfigurationBindsHeartbeatAndSerialLogValues [FAIL]
+  失败 EGGtCSPlatform.Tests.ConfigurationOptionsTests.StronglyTypedConfigurationBindsHeartbeatAndSerialLogValues [2 ms]
+  错误消息:
+   Assert.Equal() Failure: Values differ
+Expected: Simulated
+Actual:   Real
+  堆栈跟踪:
+     at EGGtCSPlatform.Tests.ConfigurationOptionsTests.StronglyTypedConfigurationBindsHeartbeatAndSerialLogValues() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/ConfigurationOptionsTests.cs:line 266
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:02.24]     EGGtCSPlatform.Tests.PictureNamingTests.LeavingDuringFixationCancelsPendingPicture [FAIL]
+  失败 EGGtCSPlatform.Tests.PictureNamingTests.LeavingDuringFixationCancelsPendingPicture [1 s]
+  错误消息:
+   System.TimeoutException : The operation has timed out.
+  堆栈跟踪:
+     at EGGtCSPlatform.Tests.PictureNamingTests.LeavingDuringFixationCancelsPendingPicture() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/PictureNamingTests.cs:line 154
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.47]     EGGtCSPlatform.Tests.DeviceManagerAndApplicationTests.PhysicalEegAcquisitionCompletesWithoutCompletionEventWhilePacketsKeepArriving [FAIL]
+  失败 EGGtCSPlatform.Tests.DeviceManagerAndApplicationTests.PhysicalEegAcquisitionCompletesWithoutCompletionEventWhilePacketsKeepArriving [1 s]
+  错误消息:
+   EGGtCSPlatform.Communication.Core.RequestTimeoutException : ReadDeviceStatusRequest did not receive a response within 00:00:01.
+  堆栈跟踪:
+     at EGGtCSPlatform.Communication.Core.DeviceSession.SendAttemptAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 453
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendScheduledAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 363
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendScheduledAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 358
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendCoreAsync(IDeviceCommand command, Type responseType, CancellationToken cancellationToken) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 331
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendAsync[TResponse](IDeviceRequest`1 request, CancellationToken cancellationToken) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 237
+   at EGGtCSPlatform.DeviceSdk.SessionEggtCsDevice.ReadStatusAsync(CancellationToken cancellationToken) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.DeviceSdk/SessionEggtCsDevice.cs:line 77
+   at EGGtCSPlatform.Tests.DeviceManagerAndApplicationTests.VerifyPhysicalConnectionAsync(ConfigurableEggtCsDevice device, FakeTransport transport, EggtCsFrameCodec codec) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/DeviceManagerAndApplicationTests.cs:line 2578
+   at EGGtCSPlatform.Tests.DeviceManagerAndApplicationTests.CreatePhysicalAcquisitionServiceAsync(String deviceId, TimeSpan dataTimeout, Nullable`1 requestTimeout, IEegRawPacketRecorder rawPacketRecorder) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/DeviceManagerAndApplicationTests.cs:line 2704
+   at EGGtCSPlatform.Tests.DeviceManagerAndApplicationTests.PhysicalEegAcquisitionCompletesWithoutCompletionEventWhilePacketsKeepArriving() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/DeviceManagerAndApplicationTests.cs:line 1830
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.49]     EGGtCSPlatform.Tests.DeviceSessionTests.DevicePushBetweenRequestAndResponseDoesNotCompletePendingRequest [FAIL]
+  失败 EGGtCSPlatform.Tests.DeviceSessionTests.DevicePushBetweenRequestAndResponseDoesNotCompletePendingRequest [1 s]
+  错误消息:
+   EGGtCSPlatform.Communication.Core.RequestTimeoutException : ReadDeviceStatusRequest did not receive a response within 00:00:01.
+  堆栈跟踪:
+     at EGGtCSPlatform.Communication.Core.DeviceSession.SendAttemptAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 453
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendScheduledAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 363
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendScheduledAsync(IDeviceCommand command, CommandDescriptor descriptor, CancellationToken cancellationToken, Action sending) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 358
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendCoreAsync(IDeviceCommand command, Type responseType, CancellationToken cancellationToken) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 331
+   at EGGtCSPlatform.Communication.Core.DeviceSession.SendAsync[TResponse](IDeviceRequest`1 request, CancellationToken cancellationToken) in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Communication.Core/DeviceSession.cs:line 237
+   at EGGtCSPlatform.Tests.DeviceSessionTests.DevicePushBetweenRequestAndResponseDoesNotCompletePendingRequest() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/DeviceSessionTests.cs:line 138
+   at EGGtCSPlatform.Tests.DeviceSessionTests.DevicePushBetweenRequestAndResponseDoesNotCompletePendingRequest() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/DeviceSessionTests.cs:line 146
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:03.47]     EGGtCSPlatform.Tests.ConfigurableDeviceBackendTests.LoopbackHybridUsesRealSocketForEegAcquisitionAndImpedanceDetection [FAIL]
+  失败 EGGtCSPlatform.Tests.ConfigurableDeviceBackendTests.LoopbackHybridUsesRealSocketForEegAcquisitionAndImpedanceDetection [323 ms]
+  错误消息:
+   Assert.Equal() Failure: Values differ
+Expected: Simulated
+Actual:   Real
+  堆栈跟踪:
+     at EGGtCSPlatform.Tests.ConfigurableDeviceBackendTests.LoopbackHybridUsesRealSocketForEegAcquisitionAndImpedanceDetection() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/ConfigurableDeviceBackendTests.cs:line 192
+   at EGGtCSPlatform.Tests.ConfigurableDeviceBackendTests.LoopbackHybridUsesRealSocketForEegAcquisitionAndImpedanceDetection() in /private/tmp/eeg-baseline/desktop/EGGtCSPlatform.Tests/ConfigurableDeviceBackendTests.cs:line 462
+--- End of stack trace from previous location ---
+
+失败!  - 失败:     5，通过:  1271，已跳过:     0，总计:  1276，持续时间: 27 s - EGGtCSPlatform.Tests.dll (net10.0)
+exit code: 1
