@@ -1,0 +1,40 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="EGGtCSPlatform.Controls.CalendarPopup"
+>
+  <UserControl.Styles>
+    <Style Selector="Calendar">
+      <Setter Property="Theme" Value="{DynamicResource DateSelectionMonthTheme}" />
+    </Style>
+    <Style Selector="CalendarDayButton">
+      <Setter Property="Theme" Value="{DynamicResource DateSelectionCalendarDayTheme}" />
+    </Style>
+  </UserControl.Styles>
+  <Border
+    x:Name="PanelBorder"
+    Background="{DynamicResource ProductSurface}"
+    BoxShadow="{DynamicResource ProductCalendarPopupShadow}"
+    CornerRadius="{DynamicResource ProductCalendarPopupRadius}"
+  >
+    <Grid ColumnDefinitions="Auto,Auto">
+      <ContentPresenter x:Name="PrimaryMonthHost" Margin="16" />
+      <Calendar x:Name="FollowingMonth" Grid.Column="1" Margin="16" />
+      <Border
+        Grid.Column="1"
+        Width="1"
+        HorizontalAlignment="Left"
+        Background="{DynamicResource ProductControlBorder}"
+        IsHitTestVisible="False"
+        IsVisible="{Binding #FollowingMonth.IsVisible}"
+      />
+      <Border
+        Grid.ColumnSpan="2"
+        BorderBrush="{DynamicResource ProductControlBorder}"
+        BorderThickness="1"
+        CornerRadius="{DynamicResource ProductCalendarPopupRadius}"
+        IsHitTestVisible="False"
+      />
+    </Grid>
+  </Border>
+</UserControl>

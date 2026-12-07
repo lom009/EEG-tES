@@ -61,8 +61,21 @@ public sealed class DateSelectionPicker : TemplatedControl
         }
     }
 
-    private void OnDatePickerTemplateApplied(object? sender, TemplateAppliedEventArgs e) =>
+    private void OnDatePickerTemplateApplied(object? sender, TemplateAppliedEventArgs e)
+    {
         ConfigureTextBox(e.NameScope.Find<TextBox>("PART_TextBox"));
+        if (
+            sender is CalendarDatePicker picker
+            && e.NameScope.Find<Popup>("PART_Popup") is { Child: Calendar calendar } popup
+        )
+        {
+            // Keep the stock picker in charge of the field, focus and primary date selection.
+            picker.IsTodayHighlighted = true;
+            popup.VerticalOffset = 6;
+            popup.Child = null;
+            popup.Child = new CalendarPopup(picker, calendar);
+        }
+    }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

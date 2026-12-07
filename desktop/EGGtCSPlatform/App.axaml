@@ -148,6 +148,7 @@
         <MergeResourceInclude Source="/Controls/StimulusOverviewCard.axaml"></MergeResourceInclude>
         <MergeResourceInclude Source="/Controls/ExperimentRunActions.axaml"></MergeResourceInclude>
         <MergeResourceInclude Source="/Controls/DateSelectionPicker.axaml" />
+        <MergeResourceInclude Source="/Controls/CalendarTheme.axaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- Fluent accent and interaction resources aligned to ProductPrimary. -->

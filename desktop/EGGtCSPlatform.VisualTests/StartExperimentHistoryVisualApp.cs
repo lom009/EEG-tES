@@ -1,6 +1,11 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
+using Avalonia.Input;
+using Avalonia.Input.Raw;
+using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using EGGtCSPlatform.Controls;
@@ -134,23 +139,7 @@ public sealed class StartExperimentHistoryVisualApp : App
                         );
                     if (!dateTextBox.IsReadOnly)
                         throw new InvalidOperationException("日期选择控件仍允许手动编辑文本。");
-                    var innerDatePicker =
-                        datePicker
-                            .GetVisualDescendants()
-                            .OfType<CalendarDatePicker>()
-                            .FirstOrDefault(picker => picker.Name == "PART_DatePicker")
-                        ?? throw new InvalidOperationException("未找到日期选择组件的日历选择器。");
-                    var calendarOpened = false;
-                    innerDatePicker.CalendarOpened += (_, _) => calendarOpened = true;
-                    innerDatePicker.IsDropDownOpen = true;
-                    await Task.Delay(120);
-                    if (!calendarOpened || !innerDatePicker.IsDropDownOpen)
-                        throw new InvalidOperationException("点击式日期日历未能展开。");
-                    Capture(
-                        content,
-                        Path.Combine(outputDirectory, "StartExperimentPage.new-date-open.png")
-                    );
-                    innerDatePicker.IsDropDownOpen = false;
+                    await VerifyCalendarAsync(datePicker, outputDirectory, "experiment-calendar");
 
                     viewModel.SelectExperimentModeCommand.Execute(
                         ExperimentCreationMode.AcquisitionAndStimulation
@@ -179,6 +168,11 @@ public sealed class StartExperimentHistoryVisualApp : App
                             "历史记录日期筛选未复用只读日期选择组件。"
                         );
                     }
+                    await VerifyCalendarAsync(
+                        historyDatePickers.Single(picker => picker.Name == "HistoryStartDatePicker"),
+                        outputDirectory,
+                        "history-calendar"
+                    );
                     await viewModel.RefreshHistoryCommand.ExecuteAsync(null);
                     EnsurePage(viewModel, 23, 3, 1, 10, "初始分页");
                     await Task.Delay(100);
@@ -324,6 +318,90 @@ public sealed class StartExperimentHistoryVisualApp : App
             Environment.ExitCode = 1;
             desktop.Shutdown(1);
         }
+    }
+
+    private static async Task VerifyCalendarAsync(
+        DateSelectionPicker field,
+        string outputDirectory,
+        string screenshotName
+    )
+    {
+        var picker = field.GetVisualDescendants().OfType<CalendarDatePicker>().Single();
+        var openButton = picker.GetVisualDescendants().OfType<Button>()
+            .Single(button => button.Name == "PART_Button");
+        var originalDate = field.SelectedDate;
+        var calendarOpened = false;
+        void OnOpened(object? sender, EventArgs e) => calendarOpened = true;
+        picker.CalendarOpened += OnOpened;
+        openButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(120);
+        picker.CalendarOpened -= OnOpened;
+
+        var popup = picker.GetTemplateDescendants().OfType<Popup>().Single();
+        if (!calendarOpened || !picker.IsDropDownOpen || popup.Child is not CalendarPopup panel)
+            throw new InvalidOperationException($"{field.Name} 的日期面板未正常打开。");
+
+        var months = panel.GetVisualDescendants().OfType<Calendar>().ToArray();
+        if (
+            months.Length != 2
+            || new DateTime(months[0].DisplayDate.Year, months[0].DisplayDate.Month, 1).AddMonths(1)
+                != new DateTime(months[1].DisplayDate.Year, months[1].DisplayDate.Month, 1)
+            || months.Any(month => month.GetVisualDescendants().OfType<CalendarDayButton>().Count() != 42)
+            || panel.Bounds.Size != new Size(624, 329)
+        )
+            throw new InvalidOperationException($"{field.Name} 的双月日历尺寸或日期网格不正确（{panel.Bounds.Size}）。");
+
+        foreach (var month in months)
+        {
+            var inactive = month.GetVisualDescendants().OfType<CalendarDayButton>()
+                .First(day => day.Classes.Contains(":inactive"));
+            var label = inactive.GetVisualDescendants().OfType<TextBlock>().Single();
+            if (label.FontSize != 12 || !Equals(label.Foreground, inactive.Foreground))
+                throw new InvalidOperationException($"{field.Name} 覆盖了日期面板的字号或状态颜色。");
+        }
+
+        Capture(panel, Path.Combine(outputDirectory, $"{screenshotName}.png"));
+
+        var anchor = months[0].DisplayDate;
+        Button GetButton(Calendar month, string name) => month.GetVisualDescendants().OfType<Button>()
+            .Single(button => button.Name == name);
+        void ClickAndCheck(Calendar month, string name, int monthOffset)
+        {
+            GetButton(month, name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var expected = anchor.AddMonths(monthOffset);
+            if (months[0].DisplayDate.ToString("yyyy-MM") != expected.ToString("yyyy-MM")
+                || months[1].DisplayDate.ToString("yyyy-MM") != expected.AddMonths(1).ToString("yyyy-MM"))
+                throw new InvalidOperationException($"{field.Name} 的翻月或翻年操作结果不正确。");
+        }
+
+        ClickAndCheck(months[0], "PART_PreviousButton", -1);
+        ClickAndCheck(months[1], "PART_NextButton", 0);
+        ClickAndCheck(months[1], "NextYear", 12);
+        ClickAndCheck(months[0], "PreviousYear", 0);
+        await Task.Delay(50);
+
+        var expectedDate = new DateTime(months[1].DisplayDate.Year, months[1].DisplayDate.Month, 15);
+        var dateButton = months[1].GetVisualDescendants().OfType<CalendarDayButton>()
+            .Single(day => day.DataContext is DateTime date && date == expectedDate);
+        var root = TopLevel.GetTopLevel(dateButton)!;
+        var center = new Point(dateButton.Bounds.Width / 2, dateButton.Bounds.Height / 2);
+        var position = dateButton.TranslatePoint(center, root)!.Value;
+        using var pointer = new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, true);
+        dateButton.RaiseEvent(new PointerPressedEventArgs(
+            dateButton, pointer, root, position, 0,
+            new PointerPointProperties(RawInputModifiers.LeftMouseButton, PointerUpdateKind.LeftButtonPressed),
+            KeyModifiers.None
+        ));
+        dateButton.RaiseEvent(new PointerReleasedEventArgs(
+            dateButton, pointer, root, position, 1,
+            new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.LeftButtonReleased),
+            KeyModifiers.None, MouseButton.Left
+        ));
+        await Task.Delay(50);
+        if (picker.IsDropDownOpen || field.SelectedDate != expectedDate)
+            throw new InvalidOperationException($"{field.Name} 选中右侧月份的日期后未正确保存并关闭（选择 {expectedDate:yyyy-MM-dd}，控件 {field.SelectedDate:yyyy-MM-dd}，内部 {picker.SelectedDate:yyyy-MM-dd}，仍打开 {picker.IsDropDownOpen}）。");
+
+        field.SetCurrentValue(DateSelectionPicker.SelectedDateProperty, originalDate);
     }
 
     private static async Task WriteErrorAsync(Exception exception)

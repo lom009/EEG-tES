@@ -10,13 +10,13 @@
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="Background" Value="White" />
-    <Setter Property="BorderBrush" Value="#D9DEE6" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductFormBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-    <Setter Property="Foreground" Value="#232B38" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Grid>
@@ -43,6 +43,10 @@
               <!-- CalendarDatePicker 模板里的 TextBox -->
               <Style Selector="TextBox#PART_TextBox">
                 <Setter Property="IsReadOnly" Value="True" />
+              </Style>
+              <Style Selector="TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement, TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="BorderBrush" Value="Transparent" />
               </Style>
 
               <!-- 再进入 TextBox 自己的模板 -->
@@ -71,15 +75,23 @@
               Height="20"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
-              Foreground="#6B7D99"
+              Foreground="{DynamicResource ProductTextMuted}"
               Data="F0 M 5,3 L 7,3 L 7,1 L 9,1 L 9,3 L 15,3 L 15,1 L 17,1 L 17,3 L 19,3 C 20.105,3 21,3.895 21,5 L 21,19 C 21,20.105 20.105,21 19,21 L 5,21 C 3.895,21 3,20.105 3,19 L 3,5 C 3,3.895 3.895,3 5,3 Z M 5,8 L 19,8 L 19,19 L 5,19 Z"
             />
           </Border>
         </Grid>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover:not(:focus-within):not(:disabled) /template/ CalendarDatePicker#PART_DatePicker">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
     <Style Selector="^:focus-within /template/ CalendarDatePicker#PART_DatePicker">
-      <Setter Property="BorderBrush" Value="#3941B6" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:disabled /template/ CalendarDatePicker#PART_DatePicker">
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>
