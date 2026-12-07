@@ -595,6 +595,8 @@ public sealed class DeviceExperimentRunService : IExperimentRunService, IDisposa
             }
 
             startAcknowledged = true;
+            if (!operationCancellation.IsCancellationRequested)
+                request.OnStimulationStarted?.Invoke();
             if (
                 device.UsesCapabilitySource(
                     DeviceCapabilityKind.Stimulation,

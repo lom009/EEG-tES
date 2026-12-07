@@ -198,11 +198,15 @@ public sealed class SingleStimulusVisualApp : App
                 .Where(t => t.IsEffectivelyVisible)
         )
         {
+            var expectedColor =
+                label.Text == disabledText ? Color.Parse("#334155") : Colors.White;
             if (
                 label.Foreground is not ISolidColorBrush { Color: var color }
-                || color != Colors.White
+                || color != expectedColor
             )
-                throw new InvalidOperationException($"按钮文字不是白色：{label.Text}");
+                throw new InvalidOperationException(
+                    $"按钮文字颜色异常（期望 {expectedColor}，实际 {label.Foreground}）：{label.Text}"
+                );
             if (label.Text == disabledText && label.IsEffectivelyEnabled)
                 throw new InvalidOperationException($"按钮未禁用：{label.Text}");
         }
@@ -428,7 +432,11 @@ public sealed class SingleStimulusVisualApp : App
         public Task StartStimulationAsync(
             StimulationRunRequest request,
             CancellationToken cancellationToken = default
-        ) => Completion.Task.WaitAsync(cancellationToken);
+        )
+        {
+            request.OnStimulationStarted?.Invoke();
+            return Completion.Task.WaitAsync(cancellationToken);
+        }
 
         public Task StartAcquisitionAsync(
             AcquisitionRunRequest request,
