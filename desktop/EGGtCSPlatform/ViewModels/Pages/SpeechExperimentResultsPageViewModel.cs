@@ -100,7 +100,7 @@ public sealed partial class SpeechExperimentResultsPageViewModel : PageViewModel
             : $"{Rounds.Min(x => x.Round.DelayMilliseconds):0}–{Rounds.Max(x => x.Round.DelayMilliseconds):0} ms";
     public override IReadOnlyList<PageHeaderBadgeViewModel> HeaderBadges =>
         [
-            new("患者ID", SubjectId),
+            new("被试ID", SubjectId),
             new("实验ID", ExperimentCode),
             PageHeaderBadgeViewModel.CreateExperimentMode(ExperimentCreationMode.StimulusOnly),
         ];

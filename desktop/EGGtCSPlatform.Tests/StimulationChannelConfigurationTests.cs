@@ -130,7 +130,7 @@ public sealed partial class StimulationChannelConfigurationTests
         );
 
         Assert.Equal(
-            new[] { "患者ID：SUBJECT-ROLE", "实验ID：EXP-ROLE", expectedModeText },
+            new[] { "被试ID：SUBJECT-ROLE", "实验ID：EXP-ROLE", expectedModeText },
             model.HeaderBadges.Select(badge => badge.DisplayText)
         );
     }

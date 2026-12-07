@@ -107,7 +107,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
             throw new ArgumentException("需要单刺激模式的包络-tACS 配置。", nameof(routeData));
         _headerBadges =
         [
-            new("患者ID", route.SubjectId),
+            new("被试ID", route.SubjectId),
             new("实验ID", route.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(route.CreationMode),
         ];
@@ -288,7 +288,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
         };
         _headerBadges =
         [
-            new("患者ID", RouteData.Configuration.SubjectId),
+            new("被试ID", RouteData.Configuration.SubjectId),
             new("实验ID", code),
             PageHeaderBadgeViewModel.CreateExperimentMode(RouteData.Configuration.CreationMode),
         ];

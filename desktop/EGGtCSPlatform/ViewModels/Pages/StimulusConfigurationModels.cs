@@ -837,7 +837,15 @@ public sealed class StimulusModeConfigurationViewModel : ObservableObject
 
     public double ParameterRowSpacing => IsEnvelope ? 0 : 16;
 
-    public int CurrentParameterColumnSpan => IsEnvelope ? 3 : 1;
+    public bool ShowPrimaryParameterRow =>
+        ShowGlobalCurrent || ShowRampParameter || ShowFrequencyParameter;
+
+    public int CurrentParameterColumnSpan =>
+        ShowRampParameter || ShowFrequencyParameter ? 1 : 3;
+
+    public int SecondaryParameterColumn => ShowGlobalCurrent ? 2 : 0;
+
+    public int SecondaryParameterColumnSpan => ShowGlobalCurrent ? 1 : 3;
 
     public double DelayMilliseconds
     {
@@ -901,9 +909,7 @@ public sealed class StimulusModeConfigurationViewModel : ObservableObject
                     ? "初始电流已锁定，完成阻抗检测后可调节"
                     : "耐受度电流上限已锁定为 2.00 mA，启动后从 0.00 mA 开始调节"
             )
-        : IsEnvelope ? string.Empty
-        : Kind == StimulusKind.TAcs ? "该用户近期耐受度测试值：-"
-        : "该用户近期耐受度测试值：2mA";
+        : string.Empty;
 
     public ObservableCollection<StimulationPhysicalChannelViewModel> PhysicalChannels =>
         Targets.First().Channels;
@@ -1167,6 +1173,10 @@ public sealed class StimulusModeConfigurationViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowRampParameter));
         OnPropertyChanged(nameof(ShowFrequencyParameter));
         OnPropertyChanged(nameof(ShowGlobalCurrent));
+        OnPropertyChanged(nameof(ShowPrimaryParameterRow));
+        OnPropertyChanged(nameof(CurrentParameterColumnSpan));
+        OnPropertyChanged(nameof(SecondaryParameterColumn));
+        OnPropertyChanged(nameof(SecondaryParameterColumnSpan));
         OnPropertyChanged(nameof(ShowPhysicalChannelAllocation));
         OnPropertyChanged(nameof(ShowMultiTargetEditor));
         OnPropertyChanged(nameof(ResolvedRoles));

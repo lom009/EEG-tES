@@ -126,7 +126,7 @@ public partial class ElectrodeConfigurationPageViewModel : PageViewModel, IDispo
         _uiSynchronizationContext = SynchronizationContext.Current;
         _headerBadges =
         [
-            new PageHeaderBadgeViewModel("患者ID", routeData.SubjectId),
+            new PageHeaderBadgeViewModel("被试ID", routeData.SubjectId),
             new PageHeaderBadgeViewModel("实验ID", routeData.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(routeData.CreationMode),
         ];
@@ -205,7 +205,7 @@ public partial class ElectrodeConfigurationPageViewModel : PageViewModel, IDispo
         };
         _headerBadges =
         [
-            new("患者ID", RouteData.SubjectId),
+            new("被试ID", RouteData.SubjectId),
             new("实验ID", code),
             PageHeaderBadgeViewModel.CreateExperimentMode(RouteData.CreationMode),
         ];

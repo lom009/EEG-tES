@@ -321,7 +321,7 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
             _runService.TelemetryReceived += OnTelemetryReceived;
         _headerBadges =
         [
-            new PageHeaderBadgeViewModel("患者ID", routeData.SubjectId),
+            new PageHeaderBadgeViewModel("被试ID", routeData.SubjectId),
             new PageHeaderBadgeViewModel("实验ID", routeData.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(routeData.CreationMode),
         ];
@@ -493,7 +493,7 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
         };
         _headerBadges =
         [
-            new("患者ID", RouteData.SubjectId),
+            new("被试ID", RouteData.SubjectId),
             new("实验ID", code),
             PageHeaderBadgeViewModel.CreateExperimentMode(RouteData.CreationMode),
         ];

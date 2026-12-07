@@ -60,7 +60,7 @@ public partial class StimulusConfigurationPageViewModel : PageViewModel
         IsNavigationAnimationEnabled = applicationOptions?.NavigationAnimationsEnabled ?? true;
         _headerBadges =
         [
-            new PageHeaderBadgeViewModel("患者ID", routeData.SubjectId),
+            new PageHeaderBadgeViewModel("被试ID", routeData.SubjectId),
             new PageHeaderBadgeViewModel("实验ID", routeData.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(routeData.CreationMode),
         ];
@@ -119,7 +119,7 @@ public partial class StimulusConfigurationPageViewModel : PageViewModel
         _lastConfirmedConfiguration = configuration ?? _lastConfirmedConfiguration;
         _headerBadges =
         [
-            new("患者ID", _routeData.SubjectId),
+            new("被试ID", _routeData.SubjectId),
             new("实验ID", code),
             PageHeaderBadgeViewModel.CreateExperimentMode(_routeData.CreationMode),
         ];

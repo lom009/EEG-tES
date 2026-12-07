@@ -609,7 +609,7 @@ public sealed class VisualTestApp : App
         var badgeTexts = viewModel.HeaderBadges.Select(x => x.DisplayText).ToArray();
         if (
             badgeTexts.Length != 3
-            || badgeTexts[0] != $"患者ID：{viewModel.RouteData.SubjectId}"
+            || badgeTexts[0] != $"被试ID：{viewModel.RouteData.SubjectId}"
             || badgeTexts[1] != $"实验ID：{viewModel.RouteData.ExperimentId}"
             || badgeTexts[2] != "采集-刺激模式"
         )

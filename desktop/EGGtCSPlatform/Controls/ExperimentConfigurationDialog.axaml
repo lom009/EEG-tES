@@ -123,7 +123,7 @@
                     <TextBlock Classes="confirmation-section-title" Text="患者与实验" />
                   </StackPanel>
                   <TextBlock>
-                    <Run Foreground="{DynamicResource ProductTextMuted}" Text="患者ID：" />
+                    <Run Foreground="{DynamicResource ProductTextMuted}" Text="被试ID：" />
                     <Run Text="{TemplateBinding SubjectId}" />
                   </TextBlock>
                   <TextBlock>

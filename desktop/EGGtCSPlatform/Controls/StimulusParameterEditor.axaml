@@ -27,17 +27,18 @@
                 Text="{TemplateBinding Title}"
               />
               <StackPanel
+                x:Name="ParameterInfoPanel"
                 Grid.Column="1"
                 Margin="12,0,0,0"
                 VerticalAlignment="Center"
                 Orientation="Horizontal"
                 Spacing="6"
+                IsVisible="{Binding InfoText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HasTextConverter}}"
               >
                 <Image
                   Width="16"
                   Height="16"
                   Source="{SvgImage /Assets/Images/stimulus-figma/info.svg}"
-                  IsVisible="{Binding InfoText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HasTextConverter}}"
                 />
                 <TextBlock
                   VerticalAlignment="Center"

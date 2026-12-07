@@ -28,7 +28,7 @@ public sealed class SpeechTrainingResultsPageViewModel : PageViewModel
         var config = route.Source.Configuration;
         HeaderBadges =
         [
-            new("患者ID", config.SubjectId),
+            new("被试ID", config.SubjectId),
             new("实验ID", config.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(config.CreationMode),
         ];

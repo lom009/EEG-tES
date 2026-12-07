@@ -338,6 +338,113 @@ public sealed class StatusVisualBindingHeadlessTests
         );
     }
 
+    [Fact]
+    public void TrnsSingleCurrentEditorSpansFullRowWidthAndHidesToleranceHintInDualAndHdModes()
+    {
+        OnUi(() =>
+        {
+            var capability = StimulusCapabilityProfile.FromOptions(
+                new StimulationChannelOptions
+                {
+                    PhysicalChannelCount = 8,
+                    FixedActivePhysicalChannelIds = [5],
+                    HdSelectableChannelCount = 4,
+                }
+            );
+            var model = new StimulusConfigurationPageViewModel(
+                new StimulusConfigurationRouteData("EXP-TRNS", "SUB-TRNS"),
+                new StubNavigationRouter(),
+                new DialogService(() => null),
+                new StubDialogProvider(),
+                capability,
+                applicationOptions: new ApplicationBehaviorOptions
+                {
+                    NavigationAnimationsEnabled = false,
+                }
+            );
+
+            var view = new StimulusConfigurationPageView { DataContext = model };
+            var window = new Window { Width = 1440, Height = 900, Content = view };
+            window.Show();
+            try
+            {
+                FlushUi(window);
+
+                // Baseline tDCS DualChannel: two editors split the row evenly
+                var tdcsEditors = view
+                    .GetVisualDescendants()
+                    .OfType<StimulusParameterEditor>()
+                    .Where(editor => editor.IsVisible)
+                    .ToArray();
+                Assert.Equal(2, tdcsEditors.Length);
+                var tdcsRow = Assert.IsType<Grid>(tdcsEditors[0].Parent);
+                Assert.InRange(
+                    Math.Abs(tdcsEditors[0].Bounds.Width - (tdcsRow.Bounds.Width - 16d) / 2d),
+                    0d,
+                    1.5d
+                );
+                Assert.Equal(string.Empty, tdcsEditors[0].InfoText);
+                var tdcsInfoPanel = tdcsEditors[0]
+                    .GetVisualDescendants()
+                    .OfType<StackPanel>()
+                    .Single(panel => panel.Name == "ParameterInfoPanel");
+                Assert.False(tdcsInfoPanel.IsVisible);
+
+                // Switch to tRNS DualChannel: single current editor fills the entire row width
+                model.Modes.Single(m => m.Kind == StimulusKind.TRns).SelectCommand.Execute(null);
+                FlushUi(window);
+
+                var trnsDualEditor = Assert.Single(
+                    view.GetVisualDescendants()
+                        .OfType<StimulusParameterEditor>()
+                        .Where(editor => editor.IsVisible)
+                );
+                var trnsDualRow = Assert.IsType<Grid>(trnsDualEditor.Parent);
+                Assert.True(trnsDualRow.Bounds.Width > 500d);
+                Assert.InRange(
+                    Math.Abs(trnsDualEditor.Bounds.Width - trnsDualRow.Bounds.Width),
+                    0d,
+                    1.5d
+                );
+                Assert.Equal(string.Empty, trnsDualEditor.InfoText);
+                var trnsDualInfoPanel = trnsDualEditor
+                    .GetVisualDescendants()
+                    .OfType<StackPanel>()
+                    .Single(panel => panel.Name == "ParameterInfoPanel");
+                Assert.False(trnsDualInfoPanel.IsVisible);
+
+                // Switch to tRNS HD: current editor still spans full row width alongside HD editor below
+                model.CurrentConfiguration.SelectedArrayOption =
+                    model.CurrentConfiguration.ArrayOptions.Single(option =>
+                        option.Value is StimulusArrayMode.Hd
+                    );
+                FlushUi(window);
+
+                var trnsHdEditor = Assert.Single(
+                    view.GetVisualDescendants()
+                        .OfType<StimulusParameterEditor>()
+                        .Where(editor => editor.IsVisible)
+                );
+                var trnsHdRow = Assert.IsType<Grid>(trnsHdEditor.Parent);
+                Assert.InRange(
+                    Math.Abs(trnsHdEditor.Bounds.Width - trnsHdRow.Bounds.Width),
+                    0d,
+                    1.5d
+                );
+                Assert.Equal(string.Empty, trnsHdEditor.InfoText);
+                Assert.Single(
+                    view.GetVisualDescendants()
+                        .OfType<StimulationChannelAllocationEditor>()
+                        .Where(editor => editor.IsVisible)
+                );
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     private sealed class InMemoryMappingService : IEegPhysicalChannelMappingService
     {
         public IReadOnlyList<string> LoadValidationErrors { get; set; } = [];

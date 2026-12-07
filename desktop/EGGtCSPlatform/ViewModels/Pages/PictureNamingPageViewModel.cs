@@ -43,7 +43,7 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
     {
         if (route.CreationMode != ExperimentCreationMode.StimulusOnly || route.StimulusConfiguration.Kind != StimulusKind.TDcs)
             throw new ArgumentException("图片命名需要单刺激 tDCS 配置。", nameof(route));
-        HeaderBadges = [new("患者ID", route.SubjectId), new("实验ID", route.ExperimentId),
+        HeaderBadges = [new("被试ID", route.SubjectId), new("实验ID", route.ExperimentId),
             PageHeaderBadgeViewModel.CreateExperimentMode(route.CreationMode)];
         CurrentText = StimulusConfigurationSummaryBuilder.CurrentText(route.StimulusConfiguration);
         RampSeconds = route.StimulusConfiguration.RampSeconds;

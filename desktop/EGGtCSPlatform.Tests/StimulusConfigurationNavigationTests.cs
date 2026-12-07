@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using EGGtCSPlatform.Dialog;
 using EGGtCSPlatform.Interfaces;
@@ -34,7 +35,7 @@ public sealed class StimulusConfigurationNavigationTests
 
         Assert.Collection(
             model.HeaderBadges,
-            badge => Assert.Equal("患者ID：SUBJECT-TEST", badge.DisplayText),
+            badge => Assert.Equal("被试ID：SUBJECT-TEST", badge.DisplayText),
             badge => Assert.Equal("实验ID：EXP-TEST", badge.DisplayText),
             badge =>
             {
@@ -152,6 +153,66 @@ public sealed class StimulusConfigurationNavigationTests
         );
 
         Assert.Equal(enabled, model.IsNavigationAnimationEnabled);
+    }
+
+    [Theory]
+    [InlineData(StimulusKind.TDcs, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 1)]
+    [InlineData(StimulusKind.TDcs, ShamWaveformMode.Direct, StimulusArrayMode.Hd, 1)]
+    [InlineData(StimulusKind.TAcs, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 1)]
+    [InlineData(StimulusKind.TAcs, ShamWaveformMode.Direct, StimulusArrayMode.Hd, 1)]
+    [InlineData(StimulusKind.TRns, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 3)]
+    [InlineData(StimulusKind.TRns, ShamWaveformMode.Direct, StimulusArrayMode.Hd, 3)]
+    [InlineData(StimulusKind.TPcs, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 1)]
+    [InlineData(StimulusKind.TPcs, ShamWaveformMode.Direct, StimulusArrayMode.Hd, 1)]
+    [InlineData(StimulusKind.Sham, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 1)]
+    [InlineData(StimulusKind.Sham, ShamWaveformMode.Direct, StimulusArrayMode.Hd, 1)]
+    [InlineData(StimulusKind.Sham, ShamWaveformMode.Alternating, StimulusArrayMode.DualChannel, 1)]
+    [InlineData(StimulusKind.Sham, ShamWaveformMode.Alternating, StimulusArrayMode.Hd, 1)]
+    [InlineData(StimulusKind.EnvelopeTAcs, ShamWaveformMode.Direct, StimulusArrayMode.DualChannel, 3)]
+    public void ParameterColumnSpanAndCurrentInfoFollowAdaptiveLayoutRulesAcrossAllCombinations(
+        StimulusKind kind,
+        ShamWaveformMode shamMode,
+        StimulusArrayMode arrayMode,
+        int expectedCurrentSpan
+    )
+    {
+        var config = new StimulusModeConfigurationViewModel(kind);
+        if (kind == StimulusKind.Sham)
+            config.SelectedShamModeOption = config.ShamModeOptions.Single(option =>
+                Equals(option.Value, shamMode)
+            );
+        if (kind != StimulusKind.EnvelopeTAcs)
+            config.SelectedArrayOption = config.ArrayOptions.Single(option =>
+                Equals(option.Value, arrayMode)
+            );
+
+        Assert.True(config.ShowPrimaryParameterRow);
+        Assert.Equal(expectedCurrentSpan, config.CurrentParameterColumnSpan);
+        Assert.Equal(2, config.SecondaryParameterColumn);
+        Assert.Equal(1, config.SecondaryParameterColumnSpan);
+        Assert.Equal(string.Empty, config.CurrentInfo);
+    }
+
+    [Fact]
+    public void ToleranceLockedModeStillPreservesCurrentLockingAndValidationAfterHintRemoval()
+    {
+        var locked = new StimulusModeConfigurationViewModel(
+            StimulusKind.TRns,
+            lockCurrent: true
+        );
+
+        Assert.False(locked.CanEditCurrent);
+        Assert.Equal(3, locked.CurrentParameterColumnSpan);
+        Assert.Equal(2.0d, locked.Current, 6);
+        locked.Current = 0.5d;
+        Assert.Equal(2.0d, locked.Current, 6);
+        Assert.DoesNotContain("该用户近期耐受度测试值", locked.CurrentInfo);
+
+        var normal = new StimulusModeConfigurationViewModel(StimulusKind.TRns);
+        Assert.True(normal.CanEditCurrent);
+        Assert.Equal(string.Empty, normal.CurrentInfo);
+        normal.Current = 99d;
+        Assert.Equal(normal.MaximumCurrent, normal.Current, 6);
     }
 
     private static StimulusConfigurationPageViewModel CreateModel(

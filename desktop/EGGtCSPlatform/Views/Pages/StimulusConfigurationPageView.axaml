@@ -186,7 +186,10 @@
 
                 <controls:StimulusSectionCard Header="参数设置" BorderBrush="{DynamicResource ProductStimulusParameterBorder}">
                   <StackPanel Spacing="{Binding ParameterRowSpacing}">
-                    <Grid ColumnDefinitions="*,16,*">
+                    <Grid
+                      ColumnDefinitions="*,16,*"
+                      IsVisible="{Binding ShowPrimaryParameterRow}"
+                    >
                     <controls:StimulusParameterEditor
                       Grid.Column="0"
                       Grid.ColumnSpan="{Binding CurrentParameterColumnSpan}"
@@ -208,7 +211,8 @@
                       IsVisible="{Binding ShowGlobalCurrent}"
                     />
                     <controls:StimulusParameterEditor
-                      Grid.Column="2"
+                      Grid.Column="{Binding SecondaryParameterColumn}"
+                      Grid.ColumnSpan="{Binding SecondaryParameterColumnSpan}"
                       Maximum="{Binding ParameterPolicy.Ramp.Maximum}"
                       Minimum="{Binding ParameterPolicy.Ramp.Minimum}"
                       Increment="{Binding ParameterPolicy.Ramp.Increment}"
@@ -219,7 +223,8 @@
                       Value="{Binding RampSeconds, Mode=TwoWay}"
                     />
                     <controls:StimulusParameterEditor
-                      Grid.Column="2"
+                      Grid.Column="{Binding SecondaryParameterColumn}"
+                      Grid.ColumnSpan="{Binding SecondaryParameterColumnSpan}"
                       Maximum="{Binding MaximumFrequency}"
                       Minimum="{Binding ParameterPolicy.Frequency.Minimum}"
                       Increment="{Binding ParameterPolicy.Frequency.Increment}"

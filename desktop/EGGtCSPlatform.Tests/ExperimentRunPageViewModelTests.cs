@@ -67,7 +67,7 @@ public sealed partial class ExperimentRunPageViewModelTests
         using var model = CreateModel(CreateRoute(creationMode: creationMode));
 
         Assert.Equal(
-            new[] { "患者ID：SUBJECT-TEST", "实验ID：EXP-TEST", expectedModeText },
+            new[] { "被试ID：SUBJECT-TEST", "实验ID：EXP-TEST", expectedModeText },
             model.HeaderBadges.Select(badge => badge.DisplayText)
         );
     }
