@@ -12,9 +12,11 @@ models/
 
 # Acceptance run evidence (logs, screenshots, built copies)
 acceptance/*.log
+acceptance/**/*.log
 acceptance/states/
 acceptance/ui-*/
 acceptance/verified/
+acceptance/**/verified/
 
 # IDE / local state, tests, secrets
 .vs/
