@@ -2128,26 +2128,21 @@ public partial class ElectrodeConfigurationPageViewModel : PageViewModel, IDispo
         IReadOnlyList<ElectrodePositionDefinition> positions
     )
     {
-        const double referenceCenterX = 286d;
-        const double referenceCenterY = 287d;
-        const double mapCenterX = 426d;
-        const double mapCenterY = 450d;
-        const double horizontalScale = 1.124d;
-        const double verticalScale = 1.35d;
-        const double pointRadius = 22d;
         return new ObservableCollection<ElectrodeSiteViewModel>(
-            positions.Select(position => new ElectrodeSiteViewModel(
-                position.Id,
-                mapCenterX
-                    + (position.ReferenceX - referenceCenterX) * horizontalScale
-                    - pointRadius,
-                mapCenterY + (position.ReferenceY - referenceCenterY) * verticalScale - pointRadius,
-                capability.CanStimulate(position.Id),
-                position.DefaultRole,
-                position.Position,
-                position.Position3D,
-                position.Normal3D
-            ))
+            positions.Select(position =>
+            {
+                var (x, y) = ElectrodeHeadMapLayout.GetPointOrigin(position);
+                return new ElectrodeSiteViewModel(
+                    position.Id,
+                    x,
+                    y,
+                    capability.CanStimulate(position.Id),
+                    position.DefaultRole,
+                    position.Position,
+                    position.Position3D,
+                    position.Normal3D
+                );
+            })
         );
     }
 }

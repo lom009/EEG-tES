@@ -69,6 +69,9 @@ public partial class PhysicalChannelMappingPageViewModel : PageViewModel
     [ObservableProperty]
     private bool _isSaved;
 
+    [ObservableProperty]
+    private bool _hasStatusError;
+
     public PhysicalChannelMappingPageViewModel(
         IEegPhysicalChannelMappingService mappingService,
         IElectrodePositionCatalog? electrodeCatalog = null
@@ -98,8 +101,11 @@ public partial class PhysicalChannelMappingPageViewModel : PageViewModel
                 StringComparer.OrdinalIgnoreCase
             );
         if (_loadValidationErrors.Count > 0)
+        {
+            HasStatusError = true;
             StatusText =
                 "配置文件存在非法项；当前页面已将无法使用的值显示为未映射，保存后将写回规范化配置。";
+        }
 
         Mappings = new ObservableCollection<PhysicalChannelMappingItemViewModel>(
             _electrodeCatalog.Positions.Select(position => new PhysicalChannelMappingItemViewModel(
@@ -182,6 +188,7 @@ public partial class PhysicalChannelMappingPageViewModel : PageViewModel
     private void OnMappingChanged()
     {
         IsSaved = false;
+        HasStatusError = false;
         StatusText = string.Empty;
         OnPropertyChanged(nameof(HasDuplicatePhysicalChannels));
         OnPropertyChanged(nameof(CanSave));
@@ -206,12 +213,14 @@ public partial class PhysicalChannelMappingPageViewModel : PageViewModel
             );
             _loadValidationErrors = [];
             IsSaved = true;
+            HasStatusError = false;
             StatusText = "EEG采集物理通道映射已保存";
             OnPropertyChanged(nameof(ValidationText));
         }
         catch (Exception exception)
         {
             IsSaved = false;
+            HasStatusError = true;
             StatusText = $"保存失败：{exception.Message}";
         }
     }
@@ -220,23 +229,18 @@ public partial class PhysicalChannelMappingPageViewModel : PageViewModel
         IReadOnlyList<ElectrodePositionDefinition> positions
     )
     {
-        const double referenceCenterX = 286d;
-        const double referenceCenterY = 287d;
-        const double mapCenterX = 426d;
-        const double mapCenterY = 450d;
-        const double horizontalScale = 1.124d;
-        const double verticalScale = 1.35d;
-        const double pointRadius = 22d;
         return new ObservableCollection<ElectrodeSiteViewModel>(
-            positions.Select(position => new ElectrodeSiteViewModel(
-                position.Id,
-                mapCenterX
-                    + (position.ReferenceX - referenceCenterX) * horizontalScale
-                    - pointRadius,
-                mapCenterY + (position.ReferenceY - referenceCenterY) * verticalScale - pointRadius,
-                true,
-                positionName: position.Position
-            ))
+            positions.Select(position =>
+            {
+                var (x, y) = ElectrodeHeadMapLayout.GetPointOrigin(position);
+                return new ElectrodeSiteViewModel(
+                    position.Id,
+                    x,
+                    y,
+                    true,
+                    positionName: position.Position
+                );
+            })
         );
     }
 }

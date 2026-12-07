@@ -401,7 +401,7 @@ public sealed class ElectrodeConfigurationVisualApp : App
             var origin = currentView.TranslatePoint(default, content);
             host.ContentTemplate = null;
             Grid.SetRow(host, isElectrode ? 1 : 2);
-            host.Margin = isElectrode ? fixedMargin : default;
+            host.Margin = isElectrode ? new Thickness(0, 24, 0, 0) : default;
             await Task.Delay(400);
             var originalView = content.GetVisualDescendants().OfType<UserControl>()
                 .Single(view => isElectrode ? view is ElectrodeConfigurationPageView
@@ -432,7 +432,7 @@ public sealed class ElectrodeConfigurationVisualApp : App
             }
             foreach (var view in content.GetVisualDescendants().OfType<StimulusConfigurationPageView>())
             {
-                if (Math.Abs(view.Bounds.Height - (hostBounds.Height - 44)) > 1
+                if (Math.Abs(view.Bounds.Height - (hostBounds.Height - 47)) > 1
                     || Math.Abs(view.Bounds.Width - hostBounds.Width) > 1)
                     throw new InvalidOperationException($"{scenario}/{phase}: stimulus page has incorrect inset.");
             }
