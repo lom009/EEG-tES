@@ -22,6 +22,8 @@ public sealed class PictureNamingTests
         Assert.Contains(route.ExperimentId, page.HeaderBadges.Select(x => x.Value));
         Assert.Equal("2.00 mA", page.CurrentText);
         Assert.Contains("Fz · CH1", page.Electrodes);
+        Assert.Equal(["Fz·C", "CP4·A"], page.ElectrodeLabels.Select(x => x.Text));
+        Assert.Equal("Fz · CH1（阴极）", page.ElectrodeLabels[0].Details);
         Assert.Throws<ArgumentException>(() => new PictureNamingPageViewModel(ExperimentRunRouteDataDefaults.Create()));
     }
 
@@ -320,6 +322,56 @@ public sealed class PictureNamingTests
         Assert.Equal("500 ms", round.MeanReaction);
         Assert.Equal(3, round.ExcludedReactions);
         Assert.Equal("1500 ms", round.Rows[1].CorrectReaction);
+    }
+
+    [Theory]
+    [InlineData("不是苹果")]
+    [InlineData("问苹果")]
+    public void R08_AmbiguousLeadInBeforeTheTargetIsNeverScoredAutomatically(string transcript)
+    {
+        var result = Classify("苹果", (100, transcript))!;
+        Assert.Equal("待确认", result.Outcome);
+        Assert.Null(result.CorrectOnsetMs);
+        Assert.Contains("人工", result.ReviewNote);
+        Assert.Null(PictureNamingPageViewModel.SuggestedScore(result));
+    }
+
+    [Fact]
+    public void R09_OnlyAnUnambiguousExactAnswerIsScoredCorrect()
+    {
+        Assert.Equal("正确", Classify("苹果", (120, "苹果苹果"))!.Outcome);
+        var introduced = Classify("苹果", (100, "是苹果"))!;
+        Assert.Equal("正确", introduced.Outcome);
+        Assert.Null(introduced.CorrectOnsetMs);
+        Assert.Equal("错误", Classify("苹果", (0, "香蕉"))!.Outcome);
+        Assert.Equal("错误", Classify("苹果", (0, "苹"))!.Outcome);
+        Assert.Equal("错误", Classify("苹果", (0, "果苹"))!.Outcome);
+
+        var repeated = Classify("苹果", (0, "香蕉"), (500, "杯子"), (1000, "苹果"))!;
+        Assert.Equal(("自我纠正", (int?)0, (int?)1000), (repeated.Outcome, repeated.FirstOnsetMs, repeated.CorrectOnsetMs));
+        Assert.Null(Classify("苹果"));
+    }
+
+    [Fact]
+    public void R10_AmbiguousReadingNeverBecomesCorrect()
+    {
+        var readings = new Dictionary<string, string[]> { ["喜"] = ["xǐ"], ["洗"] = ["xǐ", "xiǎn"] };
+        var result = LocalSpeechResponseRecognizer.ClassifyNaming(
+            [(0, "洗")], "喜", readings, new Dictionary<string, string[][]>())!;
+        Assert.Equal("待确认", result.Outcome);
+        Assert.Null(PictureNamingPageViewModel.SuggestedScore(result));
+    }
+
+    [Fact]
+    public async Task R11_SilenceAndShortClicksNeverReachTheRecognizer()
+    {
+        var recognizer = new LocalSpeechResponseRecognizer(
+            Path.Combine(Path.GetTempPath(), "eggtcs-no-engine-" + Guid.NewGuid()));
+        Assert.Null(await recognizer.RecognizeNamingAsync(new(16_000, 1, new byte[16_000 * 2]), "苹果", default));
+        var click = new byte[16_000 * 2];
+        for (var sample = 0; sample < 16 * 80; sample++)
+            System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(click.AsSpan(sample * 2), 1000);
+        Assert.Null(await recognizer.RecognizeNamingAsync(new(16_000, 1, click), "苹果", default));
     }
 
     [Theory]

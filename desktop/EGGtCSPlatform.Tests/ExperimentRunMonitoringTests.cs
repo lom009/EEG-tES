@@ -9,6 +9,7 @@ using Xunit;
 
 namespace EGGtCSPlatform.Tests;
 
+[Collection("HeadlessUi")]
 public sealed partial class ExperimentRunPageViewModelTests
 {
     [Theory]
@@ -86,6 +87,11 @@ public sealed partial class ExperimentRunPageViewModelTests
             waveform,
             model.StimulationConfigurationItems.SingleOrDefault(x => x.Label == "波形参数")?.Value
         );
+        Assert.Equal(waveform ?? "----", model.StimulationWaveformParametersText);
+        Assert.Equal(
+            $"{StimulusParameterPolicy.ModeName(kind, sham)}，{directionText}，双通道，{model.StimulusCurrentText}",
+            model.StimulationConfigurationText
+        );
         Assert.Contains(
             model.StimulationConfigurationItems,
             x => x.Label == "刺激范式" && x.Value == StimulusParameterPolicy.ModeName(kind, sham)
@@ -134,6 +140,7 @@ public sealed partial class ExperimentRunPageViewModelTests
         );
         Assert.Equal("设定峰值合计", model.StimulusCurrentLabel);
         Assert.Equal("2.60 mA", model.StimulusCurrentText);
+        Assert.EndsWith("，多靶点，2.60 mA", model.StimulationConfigurationText);
         Assert.Contains(
             model.ResultStimulationItems,
             x => x.Label == "靶点2·峰值" && x.Value == "0.60 mA"
@@ -171,7 +178,85 @@ public sealed partial class ExperimentRunPageViewModelTests
             model.ResultStimulationItems,
             x => x.Label == "包络参数" && x.Value == "调制 4 Hz / 深度 0.8 / 时延 125 ms / 假刺激"
         );
+        Assert.Equal(
+            "200 Hz / 缓升降 7 s / 调制 4 Hz / 深度 0.8 / 时延 125 ms / 假刺激",
+            model.StimulationWaveformParametersText
+        );
         Assert.DoesNotContain(model.ResultStimulationItems, x => x.Value.Contains("占空比"));
+        Assert.DoesNotContain("占空比", model.StimulationWaveformParametersText);
+    }
+
+    [Theory]
+    [InlineData(300, 500, "启动延时 300 ms / 调试频率 500 Hz")]
+    [InlineData(0, 500, "启动延时 0 ms / 调试频率 500 Hz")]
+    [InlineData(125, 0, "启动延时 125 ms")]
+    [InlineData(double.NaN, 800, "调试频率 800 Hz")]
+    [InlineData(double.NaN, 0, "----")]
+    public void EnvelopeDeviceSetupWaveformSummaryUsesAvailableFieldsWithoutPlaceholderRegression(
+        double delayMilliseconds,
+        int debugFrequencyHz,
+        string expected
+    )
+    {
+        var source = CreateRoute(StimulusKind.EnvelopeTAcs, frequency: 200);
+        var config = source.StimulusConfiguration with
+        {
+            Envelope = new EnvelopeParameters(
+                DelayMilliseconds: delayMilliseconds,
+                IsDeviceSetup: true,
+                DebugFrequencyHz: debugFrequencyHz
+            ),
+        };
+        using var model = CreateModel(
+            new ExperimentRunRouteData(
+                source.ExperimentId,
+                source.SubjectId,
+                config,
+                source.StimulusElectrodes,
+                source.AcquisitionChannels,
+                source.ReferenceChannel,
+                source.GroundChannel,
+                source.SampleRateHz
+            )
+        );
+        Assert.Equal(expected, model.StimulationWaveformParametersText);
+        Assert.DoesNotContain(model.ResultStimulationItems, x => x.Label == "波形参数");
+        Assert.Contains(model.ResultStimulationItems, x => x.Label == "启动延时");
+        Assert.Contains(model.ResultStimulationItems, x => x.Label == "调试频率");
+    }
+
+    [Fact]
+    public async Task ImpedanceSectionStartsCollapsedAndPacketStatisticsHaveNoNormalPrefix()
+    {
+        var service = new FakeRunService { BlockAutomatic = true };
+        using var model = CreateModel(CreateRoute(StimulusKind.TAcs), service);
+
+        Assert.False(model.IsImpedanceSectionExpanded);
+        Assert.Equal("展开", model.ImpedanceSectionToggleText);
+
+        model.ToggleImpedanceSectionCommand.Execute(null);
+        Assert.True(model.IsImpedanceSectionExpanded);
+        Assert.Equal("收起", model.ImpedanceSectionToggleText);
+
+        model.SelectModeCommand.Execute(ExperimentRunMode.Automatic);
+        SetSeconds(model.Stages[0], 1);
+        SetSeconds(model.Stages[2], 15);
+        var running = model.StartAutomaticExperimentCommand.ExecuteAsync(null);
+        await WaitUntilAsync(() => service.AutomaticRequest is not null);
+
+        var telemetry = CreateTelemetry(ExperimentRunStage.Acquisition, []) with
+        {
+            PacketStatistics = new EegPacketStatistics(true, 198, 2, 0, 0, 0),
+        };
+        service.Publish(telemetry);
+        model.FlushPendingTelemetry();
+
+        Assert.NotNull(model.PacketStatisticsMonitorText);
+        Assert.DoesNotContain("通信正常", model.PacketStatisticsMonitorText);
+        Assert.StartsWith("接收 198 / 丢包 2", model.PacketStatisticsMonitorText);
+
+        await model.EmergencyStopCommand.ExecuteAsync(null);
+        await running;
     }
 
     [Fact]
