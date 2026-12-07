@@ -10,13 +10,11 @@
   Height="860"
   MinWidth="800"
   MinHeight="620"
-  Background="#F5F7FB"
+  Background="{DynamicResource ProductSettingsBackground}"
+  Foreground="{DynamicResource ProductTextStrong}"
   WindowStartupLocation="CenterOwner"
 >
   <Window.Styles>
-    <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="#26364E" />
-    </Style>
     <Style Selector="NumericUpDown">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
@@ -27,26 +25,12 @@
         </DataTemplate>
       </Setter>
     </Style>
-    <Style Selector="NumericUpDown /template/ ButtonSpinner">
-      <Setter Property="Background" Value="#E8ECF4" />
-      <Setter Property="Foreground" Value="#26364E" />
-    </Style>
-    <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton">
-      <Setter Property="Background" Value="#E8ECF4" />
-      <Setter Property="Foreground" Value="#26364E" />
-    </Style>
-    <Style Selector="Button /template/ ContentPresenter TextBlock">
-      <Setter
-        Property="Foreground"
-        Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-      />
-    </Style>
   </Window.Styles>
-  <Grid RowDefinitions="Auto,*,Auto" Margin="24" Background="#F5F7FB">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24" Background="{DynamicResource ProductSettingsBackground}">
     <StackPanel Spacing="6" Margin="0,0,0,18">
-      <TextBlock Text="实验数据生成器" FontSize="25" FontWeight="SemiBold" />
-      <TextBlock Text="离线生成 · 历史可查 · 完整回放    Ctrl+Shift+G" Foreground="#637189" />
-      <Border Background="#E8ECF4" Padding="12" CornerRadius="6">
+      <TextBlock Text="实验数据生成器" FontSize="{DynamicResource FontSize25}" FontWeight="SemiBold" />
+      <TextBlock Text="离线生成 · 历史可查 · 完整回放    Ctrl+Shift+G" Foreground="{DynamicResource ProductSimulationTextMuted}" />
+      <Border Background="{DynamicResource ProductSimulationControlSurface}" Padding="12" CornerRadius="6">
         <TextBlock Text="配置实验参数，完成后可在历史列表中查看与回放。" TextWrapping="Wrap" />
       </Border>
     </StackPanel>
@@ -58,7 +42,7 @@
               Content="载入包络-tACS：32例随机对照预设"
               Command="{Binding ApplyRandomizedPresetCommand}"
             />
-            <TextBlock Text="批次设置" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,14" />
+            <TextBlock Text="批次设置" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" Margin="0,8,0,14" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" Margin="0,0,0,14">
               <Border Grid.Column="0">
                 <StackPanel Spacing="5">
@@ -128,7 +112,7 @@
             </Grid>
             <TextBlock
               Text="允许生成日与时段"
-              FontSize="16"
+              FontSize="{DynamicResource FontSize16}"
               FontWeight="SemiBold"
               Margin="0,0,0,8"
             />
@@ -181,14 +165,14 @@
             <TextBlock
               Text="每条实验须完整落在一个允许时段内；处于时段空档、夜间或未选日期时，会顺延到下一时段或下一个允许日，因此实际间隔可能变长。随机范围内均匀取值，相同随机种子可复现。"
               TextWrapping="Wrap"
-              Foreground="#637189"
+              Foreground="{DynamicResource ProductSimulationTextMuted}"
               Margin="0,0,0,10"
             />
             <CheckBox
               Content="32例随机对照：16例刺激 + 16例假刺激，每人一次"
               IsChecked="{Binding Randomized32}"
             />
-            <TextBlock Text="刺激参数" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,14" />
+            <TextBlock Text="刺激参数" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" Margin="0,8,0,14" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" Margin="0,0,0,14">
               <Border Grid.Column="0">
                 <StackPanel Spacing="5">
@@ -311,7 +295,7 @@
                 IsChecked="{Binding EnvelopeSham}"
               />
             </StackPanel>
-            <TextBlock Text="运行时序" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,14" />
+            <TextBlock Text="运行时序" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" Margin="0,8,0,14" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" Margin="0,0,0,14">
               <Border Grid.Column="0">
                 <StackPanel Spacing="5">
@@ -386,7 +370,7 @@
                 </StackPanel>
               </Border>
             </Grid>
-            <TextBlock Text="EEG 合成信号" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,14" />
+            <TextBlock Text="EEG 合成信号" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" Margin="0,8,0,14" />
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" Margin="0,0,0,14">
               <Border Grid.Column="0">
                 <StackPanel Spacing="5">
@@ -428,7 +412,7 @@
             Spacing="12"
             IsEnabled="{Binding IsEditable}"
           >
-            <TextBlock Text="刺激靶点与电流分配" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="刺激靶点与电流分配" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" />
             <TextBlock
               Text="双击单元格编辑。相同靶点编号组成一组；每组一个 FixedActive（固定通道），其电流为靶点峰值，其余 Selectable（回流通道）的电流之和须与其相等。"
               TextWrapping="Wrap"
@@ -496,7 +480,7 @@
               <Button Content="添加刺激通道" Command="{Binding AddStimulusChannelCommand}" />
               <Button Content="删除选中通道" Command="{Binding RemoveStimulusChannelCommand}" />
             </StackPanel>
-            <TextBlock Text="EEG 采集通道映射" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="EEG 采集通道映射" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold" />
             <TextBlock
               Text="这里的采集映射随记录保存，不修改设备通道设置。点位必须来自系统电极目录；物理通道为1–32，不能重复。"
               TextWrapping="Wrap"
@@ -545,7 +529,7 @@
           Content="生成并保存到历史记录"
           Command="{Binding GenerateCommand}"
           IsEnabled="{Binding IsEditable}"
-          Background="#7357DA"
+          Background="{DynamicResource ProductPrimary}"
           Foreground="White"
         />
         <Button

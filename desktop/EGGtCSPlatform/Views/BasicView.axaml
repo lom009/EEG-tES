@@ -37,12 +37,12 @@
   <Grid RowDefinitions="64,68,*">
     <Grid.Background>
       <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
-        <GradientStop Offset="0" Color="#EDF0F9" />
-        <GradientStop Offset="1" Color="#F5F5FA" />
+        <GradientStop Offset="0" Color="{DynamicResource ProductColorWindowGradientStart}" />
+        <GradientStop Offset="1" Color="{DynamicResource ProductColorWindowGradientEnd}" />
       </LinearGradientBrush>
     </Grid.Background>
 
-    <Border x:Name="Banner" Grid.Row="0" Background="White">
+    <Border x:Name="Banner" Grid.Row="0" Background="{DynamicResource ProductSurface}">
       <Grid Margin="24,0" ColumnDefinitions="Auto,*">
         <Button x:Name="HomeLogoButton" Width="182" Height="36" Padding="0"
                 HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -78,7 +78,7 @@
                   Canvas.Top="7"
                   Width="16"
                   Height="10"
-                  Background="#E8EDF4"
+                  Background="{DynamicResource ProductPanelDivider}"
                   CornerRadius="2.5"
                 />
                 <Border
@@ -120,9 +120,10 @@
           </StackPanel>
 
           <Border
-            Width="82"
-            Height="24"
-            Background="#F5F7FA"
+            MinWidth="82"
+            MinHeight="24"
+            VerticalAlignment="Center"
+            Background="{DynamicResource ProductTrainingChip}"
             CornerRadius="12"
             IsVisible="{Binding !DeviceConnection.IsConnected}"
           >
@@ -143,16 +144,17 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Normal"
                 FontSize="{DynamicResource FontSize14}"
-                Foreground="#6B7D99"
+                Foreground="{DynamicResource ProductTextMuted}"
                 Text="{Binding DeviceConnection.ConnectionStatusText}"
               />
             </StackPanel>
           </Border>
 
           <Border
-            Width="82"
-            Height="24"
-            Background="#1A38A169"
+            MinWidth="82"
+            MinHeight="24"
+            VerticalAlignment="Center"
+            Background="{DynamicResource ProductFeedbackSuccessBadgeSurface}"
             CornerRadius="12"
             IsVisible="{Binding DeviceConnection.IsConnected}"
           >
@@ -173,7 +175,7 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Normal"
                 FontSize="{DynamicResource FontSize14}"
-                Foreground="#38A169"
+                Foreground="{DynamicResource ProductExcellent}"
                 Text="{Binding DeviceConnection.ConnectionStatusText}"
               />
             </StackPanel>
@@ -185,7 +187,7 @@
               Height="32"
               HorizontalAlignment="Right"
               VerticalAlignment="Top"
-              Background="#2F86FF"
+              Background="{DynamicResource ProductPrimary}"
               CornerRadius="16"
             >
               <TextBlock
@@ -203,7 +205,7 @@
               Height="10"
               HorizontalAlignment="Right"
               VerticalAlignment="Bottom"
-              Fill="#38A169"
+              Fill="{DynamicResource ProductExcellent}"
               Stroke="White"
               StrokeThickness="2"
             />
@@ -231,7 +233,7 @@
           Height="36"
           Padding="12,0"
           VerticalAlignment="Center"
-          Background="#80FFFFFF"
+          Background="{DynamicResource ProductSurfaceTranslucent}"
           BorderBrush="White"
           BorderThickness="1"
           Command="{Binding GoBackCommand}"
@@ -253,14 +255,14 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Normal"
                 FontSize="{DynamicResource FontSize16}"
-                Foreground="#232B38"
+                Foreground="{DynamicResource ProductText}"
                 Text="返回/"
               />
               <TextBlock
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Normal"
                 FontSize="{DynamicResource FontSize16}"
-                Foreground="#232B38"
+                Foreground="{DynamicResource ProductText}"
                 Text="{Binding CurrentPage.PageTitle}"
               />
             </StackPanel>
@@ -282,7 +284,7 @@
               <Border
                 Height="34"
                 Padding="12,0"
-                Background="#80FFFFFF"
+                Background="{DynamicResource ProductSurfaceTranslucent}"
                 BorderBrush="White"
                 BorderThickness="1"
                 CornerRadius="17"
@@ -292,7 +294,7 @@
                   FontFamily="{DynamicResource AlibabaPuHuiTi}"
                   FontWeight="Normal"
                   FontSize="{DynamicResource FontSize13}"
-                  Foreground="#7A8BA8"
+                  Foreground="{DynamicResource ProductTextMetadata}"
                   Text="{Binding DisplayText}"
                 />
               </Border>
@@ -323,7 +325,7 @@
       x:Name="PageContentHost"
       Grid.Row="1"
       Grid.RowSpan="2"
-      Margin="0,24,0,0"
+      Margin="0,21,0,0"
       HorizontalContentAlignment="Stretch"
       VerticalContentAlignment="Stretch"
       ClipToBounds="True"

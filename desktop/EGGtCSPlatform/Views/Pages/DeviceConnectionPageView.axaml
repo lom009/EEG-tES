@@ -9,8 +9,30 @@
   x:DataType="pages:DeviceConnectionPageViewModel"
   mc:Ignorable="d"
 >
+  <UserControl.Styles>
+    <Style Selector="Border.connection-state-badge">
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductBorder}" />
+    </Style>
+    <Style Selector="Border.connection-state-badge Ellipse.connection-state-dot">
+      <Setter Property="Fill" Value="{DynamicResource ProductTextMuted}" />
+    </Style>
+    <Style Selector="Border.connection-state-badge TextBlock.connection-state-text">
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}" />
+    </Style>
+    <Style Selector="Border.connection-state-badge.connected">
+      <Setter Property="Background" Value="#E7F7EF" />
+      <Setter Property="BorderBrush" Value="#C7ECD9" />
+    </Style>
+    <Style Selector="Border.connection-state-badge.connected Ellipse.connection-state-dot">
+      <Setter Property="Fill" Value="#2EAD70" />
+    </Style>
+    <Style Selector="Border.connection-state-badge.connected TextBlock.connection-state-text">
+      <Setter Property="Foreground" Value="#258A5B" />
+    </Style>
+  </UserControl.Styles>
   <ScrollViewer
-    Background="#F5F7FB"
+    Background="{DynamicResource ProductSettingsBackground}"
     HorizontalScrollBarVisibility="Disabled"
     VerticalScrollBarVisibility="Auto"
   >
@@ -30,12 +52,12 @@
               FontFamily="{DynamicResource AlibabaPuHuiTi}"
               FontWeight="Bold"
               FontSize="{DynamicResource FontSize22}"
-              Foreground="#232B38"
+              Foreground="{DynamicResource ProductText}"
               Text="设备连接"
             />
             <TextBlock
               FontSize="{DynamicResource FontSize13}"
-              Foreground="#6B7D99"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="{Binding Connection.StatusMessage}"
             />
           </StackPanel>
@@ -43,7 +65,7 @@
             Grid.Column="1"
             Padding="18,10"
             VerticalAlignment="Center"
-            Background="#4148C5"
+            Background="{DynamicResource ProductPrimary}"
             Command="{Binding OpenConfigurationCommand}"
             Content="进入配置"
             Foreground="White"
@@ -82,21 +104,21 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <TextBlock
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#8A98AD"
+                        Foreground="{DynamicResource ProductDeviceOptionText}"
                         Text="设备序列号"
                       />
                       <TextBlock
                         FontFamily="{DynamicResource AlibabaPuHuiTi}"
                         FontWeight="Medium"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#65718A"
+                        Foreground="{DynamicResource ProductConnectionLabel}"
                         Text="{Binding SerialNumber}"
                       />
                     </StackPanel>
                     <Grid ColumnDefinitions="Auto,8,120,24,Auto,8,*">
                       <TextBlock
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#8A98AD"
+                        Foreground="{DynamicResource ProductDeviceOptionText}"
                         Text="IP"
                       />
                       <TextBlock
@@ -104,13 +126,13 @@
                         FontFamily="{DynamicResource AlibabaPuHuiTi}"
                         FontWeight="Medium"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#65718A"
+                        Foreground="{DynamicResource ProductConnectionLabel}"
                         Text="{Binding IpAddress}"
                       />
                       <TextBlock
                         Grid.Column="4"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#8A98AD"
+                        Foreground="{DynamicResource ProductDeviceOptionText}"
                         Text="MAC"
                       />
                       <TextBlock
@@ -118,35 +140,42 @@
                         FontFamily="{DynamicResource AlibabaPuHuiTi}"
                         FontWeight="Medium"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#65718A"
+                        Foreground="{DynamicResource ProductConnectionLabel}"
                         Text="{Binding MacAddress}"
                       />
                     </Grid>
                     <TextBlock
                       FontSize="{DynamicResource FontSize12}"
-                      Foreground="#65718A"
+                      Foreground="{DynamicResource ProductConnectionLabel}"
                       Text="{Binding ProtocolDisplayText}"
                       ToolTip.Tip="{Binding ProtocolExplanation}"
                     />
                   </StackPanel>
                   <Border
+                    x:Name="ConnectionStateBadge"
                     Grid.Column="3"
                     Height="28"
                     Padding="11,0"
                     VerticalAlignment="Center"
-                    Background="#E7F7EF"
-                    BorderBrush="#C7ECD9"
+                    Classes="connection-state-badge"
+                    Classes.connected="{Binding IsConnected}"
                     BorderThickness="1"
                     CornerRadius="14"
                   >
                     <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="6">
-                      <Ellipse Width="7" Height="7" Fill="#2EAD70" />
+                      <Ellipse
+                        x:Name="ConnectionStateDot"
+                        Width="7"
+                        Height="7"
+                        Classes="connection-state-dot"
+                      />
                       <TextBlock
+                        x:Name="ConnectionStateText"
                         VerticalAlignment="Center"
+                        Classes="connection-state-text"
                         FontFamily="{DynamicResource AlibabaPuHuiTi}"
                         FontWeight="Medium"
                         FontSize="{DynamicResource FontSize13}"
-                        Foreground="#258A5B"
                         Text="{Binding ConnectionState}"
                       />
                     </StackPanel>
@@ -161,7 +190,7 @@
           Margin="0,-16,0,0"
           HorizontalAlignment="Center"
           FontSize="{DynamicResource FontSize13}"
-          Foreground="#8A98AD"
+          Foreground="{DynamicResource ProductDeviceOptionText}"
           IsVisible="{Binding !Connection.IsConnected}"
           Text="暂无已连接设备"
         />
@@ -173,7 +202,7 @@
               FontFamily="{DynamicResource AlibabaPuHuiTi}"
               FontWeight="Bold"
               FontSize="{DynamicResource FontSize22}"
-              Foreground="#232B38"
+              Foreground="{DynamicResource ProductText}"
               Text="界面显示"
             />
             <TextBlock
@@ -184,12 +213,12 @@
             />
             <TextBlock
               FontSize="{DynamicResource FontSize12}"
-              Foreground="#6B7D99"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="{Binding FontSizePercentText}"
             />
             <TextBlock
               FontSize="{DynamicResource FontSize12}"
-              Foreground="#C53B3B"
+              Foreground="{DynamicResource ProductConnectionErrorText}"
               IsVisible="{Binding !!FontSizeError}"
               Text="{Binding FontSizeError}"
               TextWrapping="Wrap"
@@ -243,12 +272,12 @@
               FontFamily="{DynamicResource AlibabaPuHuiTi}"
               FontWeight="Bold"
               FontSize="{DynamicResource FontSize22}"
-              Foreground="#232B38"
+              Foreground="{DynamicResource ProductText}"
               Text="电极物理通道映射"
             />
             <TextBlock
               FontSize="{DynamicResource FontSize13}"
-              Foreground="#6B7D99"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="独立配置电极位置到设备1～32物理通道的映射关系"
               TextWrapping="Wrap"
             />
@@ -257,7 +286,7 @@
             Grid.Column="1"
             Padding="18,10"
             VerticalAlignment="Center"
-            Background="#4148C5"
+            Background="{DynamicResource ProductPrimary}"
             Command="{Binding OpenPhysicalChannelMappingCommand}"
             Content="进入配置"
             Foreground="White"
@@ -272,12 +301,12 @@
               FontFamily="{DynamicResource AlibabaPuHuiTi}"
               FontWeight="Bold"
               FontSize="{DynamicResource FontSize22}"
-              Foreground="#232B38"
+              Foreground="{DynamicResource ProductText}"
               Text="恢复出厂设置"
             />
             <TextBlock
               FontSize="{DynamicResource FontSize13}"
-              Foreground="#6B7D99"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="恢复当前版本默认配置，不删除实验数据、记录文件和日志"
               TextWrapping="Wrap"
             />
@@ -291,7 +320,7 @@
             BorderThickness="1"
             Command="{Binding RestoreFactorySettingsCommand}"
             Content="恢复出厂设置"
-            Foreground="#C53B3B"
+            Foreground="{DynamicResource ProductConnectionErrorText}"
             CornerRadius="6"
           />
         </Grid>

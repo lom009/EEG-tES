@@ -51,7 +51,7 @@
             Padding="10,5"
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
-            Background="#FFFFE7E3"
+            Background="{DynamicResource ProductDeviceWarningSurface}"
             CornerRadius="{StaticResource ProductCardRadius}"
             IsVisible="{Binding IsStimulusMode}"
           >
@@ -64,7 +64,7 @@
 
         </Grid>
 
-        <Border Grid.Row="1" IsVisible="{Binding !CanShowHead3D}" Background="#FFFFE7E3" Padding="10" Margin="0,4" CornerRadius="8">
+        <Border Grid.Row="1" IsVisible="{Binding !CanShowHead3D}" Background="{DynamicResource ProductDeviceWarningSurface}" Padding="10" Margin="0,4" CornerRadius="8">
           <ScrollViewer MaxHeight="100">
             <StackPanel Spacing="4">
               <TextBlock Text="3D 配置不可用，可继续使用 2D。请修正以下点位配置并重启：" TextWrapping="Wrap" />
@@ -122,14 +122,14 @@
             <Setter Property="Width" Value="6" />
             <Setter Property="Height" Value="56" />
             <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Background" Value="#409EFF" />
+            <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
           </Style>
 
           <!-- 按下 -->
           <Style Selector="GridSplitter:pressed /template/ Border#Handle">
             <Setter Property="Width" Value="6" />
             <Setter Property="Height" Value="64" />
-            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
           </Style>
         </GridSplitter.Styles>
       </GridSplitter>
@@ -138,7 +138,7 @@
         Margin="0"
         Padding="{StaticResource ProductPanelPadding}"
         Background="{DynamicResource ProductSurface}"
-        BoxShadow="0 4 12 0 #336885B3"
+        BoxShadow="{DynamicResource ProductCardShadow}"
         CornerRadius="{StaticResource ProductElectrodePanelRadius}"
       >
         <Grid RowDefinitions="40,Auto,*,Auto" RowSpacing="16">
@@ -268,7 +268,7 @@
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsStimulusMode}">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#8190A8"
+                    Foreground="{DynamicResource ProductElectrodeInstructionText}"
                     Text="刺激范式"
                   />
                   <TextBlock
@@ -281,7 +281,7 @@
                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" IsVisible="{Binding IsStimulusMode}">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#8190A8"
+                    Foreground="{DynamicResource ProductElectrodeInstructionText}"
                     Text="阵列"
                   />
                   <TextBlock
@@ -294,7 +294,7 @@
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsAcquisitionMode}">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#8190A8"
+                    Foreground="{DynamicResource ProductElectrodeInstructionText}"
                     Text="REF / GND"
                   />
                   <TextBlock
@@ -311,7 +311,7 @@
                 >
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#8190A8"
+                    Foreground="{DynamicResource ProductElectrodeInstructionText}"
                     Text="采样率"
                   />
                   <TextBlock
@@ -329,7 +329,7 @@
                 >
                   <TextBlock
                     FontSize="{DynamicResource FontSize12}"
-                    Foreground="#8190A8"
+                    Foreground="{DynamicResource ProductElectrodeInstructionText}"
                     Text="电流分配"
                   />
                   <TextBlock

@@ -460,6 +460,8 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
     public bool IsValid =>
         HasRequiredChannelSelection && CanDistributeSelectableCurrents && IsBalanced;
 
+    public bool HasAllocationError => !IsValid;
+
     public string BalanceText =>
         ArrayMode == StimulusArrayMode.DualChannel
             ? $"固定与自选刺激通道电流均为 {PeakCurrent:0.00} mA"
@@ -602,6 +604,7 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
         OnPropertyChanged(nameof(CanDistributeSelectableCurrents));
         OnPropertyChanged(nameof(HasRequiredChannelSelection));
         OnPropertyChanged(nameof(IsValid));
+        OnPropertyChanged(nameof(HasAllocationError));
         OnPropertyChanged(nameof(BalanceText));
     }
 }

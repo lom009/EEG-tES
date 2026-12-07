@@ -15,7 +15,7 @@
     <ControlTheme x:Key="BatchExportPrimaryButtonTheme" TargetType="Button">
       <Setter Property="Height" Value="34" />
       <Setter Property="Padding" Value="18,0" />
-      <Setter Property="Background" Value="#3941B6" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -36,7 +36,7 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover">
-        <Setter Property="Background" Value="#4C54D1" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
       </Style>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.45" />
@@ -48,7 +48,7 @@
       <Setter Property="Height" Value="34" />
       <Setter Property="Padding" Value="18,0" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#D9DEE6" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductFormBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
     </ControlTheme>
@@ -60,7 +60,7 @@
     Margin="20"
     Padding="24"
     Background="White"
-    BoxShadow="0 8 20 0 #1A000000"
+    BoxShadow="{DynamicResource ProductDialogShadow}"
     CornerRadius="8"
   >
     <Grid RowDefinitions="28,18,*,16,34">
@@ -83,7 +83,7 @@
             Width="14"
             Height="14"
             Data="M 1 1 L 13 13 M 13 1 L 1 13"
-            Stroke="#232B38"
+            Stroke="{DynamicResource ProductText}"
             StrokeThickness="1.5"
           />
         </Button>
@@ -92,11 +92,11 @@
       <StackPanel Grid.Row="2" Spacing="13">
         <TextBlock
           FontSize="{DynamicResource FontSize13}"
-          Foreground="#64748B"
+          Foreground="{DynamicResource ProductTextSecondary}"
           Text="{Binding SelectedCount, StringFormat='已选择 {0} 条实验记录'}"
         />
-        <TextBlock IsVisible="{Binding HasSpeech}" Text="{Binding SpeechDescription}" TextWrapping="Wrap" Foreground="#64748B" />
-        <Border IsVisible="{Binding HasDeviceRecords}" Padding="16,13" Background="#F7F9FC" CornerRadius="6">
+        <TextBlock IsVisible="{Binding HasSpeech}" Text="{Binding SpeechDescription}" TextWrapping="Wrap" Foreground="{DynamicResource ProductTextSecondary}" />
+        <Border IsVisible="{Binding HasDeviceRecords}" Padding="16,13" Background="{DynamicResource ProductUtilityControlSurface}" CornerRadius="6">
           <StackPanel Spacing="12">
             <CheckBox Content="导出 EDF+ 脑电数据" IsChecked="{Binding ExportEdf, Mode=TwoWay}" />
             <CheckBox
@@ -108,7 +108,7 @@
         </Border>
         <TextBlock
           FontSize="{DynamicResource FontSize12}"
-          Foreground="#E55252"
+          Foreground="{DynamicResource ProductBatchErrorCount}"
           IsVisible="{Binding !HasSelectedFormat}"
           Text="请至少选择一种导出格式"
         />

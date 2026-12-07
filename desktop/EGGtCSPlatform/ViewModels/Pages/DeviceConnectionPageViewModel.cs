@@ -384,6 +384,8 @@ public partial class DeviceConnectionItemViewModel(
 
     public string ConnectionState { get; } = connectionState;
 
+    public bool IsConnected => ConnectionState == "已连接";
+
     public DeviceProtocolInfo? ProtocolInfo { get; } =
         connectionState == "已连接" ? protocolInfo : null;
 

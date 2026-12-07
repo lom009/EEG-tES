@@ -11,7 +11,7 @@
   x:DataType="pages:StimulusConfigurationPageViewModel"
   FontFamily="{DynamicResource AlibabaPuHuiTi}"
   FontWeight="Normal"
-  Foreground="#232B38"
+  Foreground="{DynamicResource ProductText}"
   mc:Ignorable="d"
   d:DesignWidth="1440"
   d:DesignHeight="768"
@@ -99,7 +99,7 @@
             VerticalScrollBarVisibility="Auto"
           >
             <Border
-              BoxShadow="0 4 12 0 #336885B3"
+              BoxShadow="{DynamicResource ProductCardShadow}"
               MinHeight="727"
               Margin="16,0,24,24"
               Padding="16,20,16,24"
@@ -190,7 +190,7 @@
                     <controls:StimulusParameterEditor
                       Grid.Column="0"
                       Grid.ColumnSpan="{Binding CurrentParameterColumnSpan}"
-                      ActiveTrackBrush="#3941B6"
+                      ActiveTrackBrush="{DynamicResource ProductPrimary}"
                       InfoText="{Binding CurrentInfo}"
                       IsError="{Binding CurrentHasError}"
                       IsAllocated="{Binding IsAllocationValid}"
@@ -245,8 +245,8 @@
                       <ItemsControl ItemsSource="{Binding Targets}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="pages:StimulusTargetConfigurationViewModel">
                         <StackPanel Spacing="8" Margin="0,0,0,16">
                           <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding DisplayName}"/><Button Grid.Column="1" Content="移除" Command="{Binding RemoveTargetCommand}"/></Grid>
-                          <controls:StimulusParameterEditor Title="峰值电流" Unit="mA" ActiveTrackBrush="#3941B6" Value="{Binding PeakCurrent, Mode=TwoWay}" Minimum="{Binding MinimumCurrent}" Maximum="{Binding MaximumCurrent}" Increment="{Binding CurrentIncrement}" DecimalPlaces="2" IsEnabled="{Binding CanEditCurrent}"/>
-                          <controls:StimulationChannelAllocationEditor ItemsSource="{Binding Channels}" SelectFixedCommand="{Binding SelectFixedChannelCommand}" StatusText="{Binding BalanceText}"/>
+                          <controls:StimulusParameterEditor Title="峰值电流" Unit="mA" ActiveTrackBrush="{DynamicResource ProductPrimary}" Value="{Binding PeakCurrent, Mode=TwoWay}" Minimum="{Binding MinimumCurrent}" Maximum="{Binding MaximumCurrent}" Increment="{Binding CurrentIncrement}" DecimalPlaces="2" IsEnabled="{Binding CanEditCurrent}"/>
+                          <controls:StimulationChannelAllocationEditor HasError="{Binding HasAllocationError}" ItemsSource="{Binding Channels}" SelectFixedCommand="{Binding SelectFixedChannelCommand}" StatusText="{Binding BalanceText}"/>
                         </StackPanel>
                       </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                     </StackPanel>

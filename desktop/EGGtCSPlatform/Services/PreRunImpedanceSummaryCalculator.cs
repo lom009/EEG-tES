@@ -18,12 +18,14 @@ public sealed record PreRunImpedanceSummary(
     DateTimeOffset? StimulationMeasuredAt
 )
 {
-    public string AcquisitionText =>
+    public string AcquisitionValueText =>
         AcquisitionAverage is { } average
-            ? $"采集：{average:0.0} kΩ（配置检测·估算平均，{AcquisitionValidCount}/{AcquisitionTotalCount} 通道）"
-            : "采集：未检测";
-    public string StimulationText =>
-        $"刺激：正常 {StimulationNormalCount} / 异常 {StimulationAbnormalCount} / 未检测 {StimulationMissingCount}";
+            ? $"{average:0.0} kΩ（配置检测·估算平均，{AcquisitionValidCount}/{AcquisitionTotalCount} 通道）"
+            : "未检测";
+    public string AcquisitionText => $"采集：{AcquisitionValueText}";
+    public string StimulationValueText =>
+        $"正常 {StimulationNormalCount} / 异常 {StimulationAbnormalCount} / 未检测 {StimulationMissingCount}";
+    public string StimulationText => $"刺激：{StimulationValueText}";
     public string DetectionTimeText =>
         $"配置检测时间：采集 {FormatTime(AcquisitionMeasuredAt)}；刺激 {FormatTime(StimulationMeasuredAt)}";
 

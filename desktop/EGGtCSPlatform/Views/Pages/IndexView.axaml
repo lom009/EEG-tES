@@ -39,7 +39,7 @@
           Height="32"
           HorizontalAlignment="Left"
           VerticalAlignment="Top"
-          Background="#3787ED"
+          Background="{DynamicResource ProductPrimary}"
           CornerRadius="16"
         >
           <TextBlock
@@ -57,7 +57,7 @@
           Height="10"
           HorizontalAlignment="Right"
           VerticalAlignment="Bottom"
-          Fill="#38A169"
+          Fill="{DynamicResource ProductExcellent}"
           Stroke="White"
           StrokeThickness="2"
         />
@@ -79,9 +79,9 @@
             VerticalAlignment="Center"
             FontFamily="{DynamicResource HomeTitleFont}"
             FontWeight="Normal"
-            FontSize="49"
+            FontSize="{DynamicResource FontSize49}"
             ClipToBounds="False"
-            Foreground="#232B38"
+            Foreground="{DynamicResource ProductText}"
             Text="欢迎使用"
           />
           <Image
@@ -95,9 +95,9 @@
             VerticalAlignment="Center"
             FontFamily="{DynamicResource HomeTitleFont}"
             FontWeight="Normal"
-            FontSize="49"
+            FontSize="{DynamicResource FontSize49}"
             ClipToBounds="False"
-            Foreground="#232B38"
+            Foreground="{DynamicResource ProductText}"
             Text="脑机实验系统"
           />
         </StackPanel>
@@ -109,7 +109,7 @@
           FontFamily="{DynamicResource AlibabaPuHuiTi}"
           FontWeight="Normal"
           FontSize="{DynamicResource FontSize14}"
-          Foreground="#6B7D99"
+          Foreground="{DynamicResource ProductTextMuted}"
           Text="一体化脑电与经颅电刺激科研平台"
         />
 
@@ -140,7 +140,7 @@
             Title="串口与下位机"
             Subtitle="{Binding DeviceConnection.ConnectionStatusText}"
             StatusIconSource="{SvgImage /Assets/Images/radar.svg}"
-            SubtitleBrush="#38A169"
+            SubtitleBrush="{DynamicResource ProductExcellent}"
             IsVisible="{Binding DeviceConnection.IsConnected}"
           />
           <controls:IndexFeatureCard
@@ -149,7 +149,7 @@
             Title="串口与下位机"
             Subtitle="{Binding DeviceConnection.ConnectionStatusText}"
             StatusIconSource="{SvgImage /Assets/Images/radar-disconnected.svg}"
-            SubtitleBrush="#6B7D99"
+            SubtitleBrush="{DynamicResource ProductTextMuted}"
             IsVisible="{Binding !DeviceConnection.IsConnected}"
           />
           <controls:IndexFeatureCard
@@ -173,7 +173,7 @@
         FontFamily="{DynamicResource AlibabaPuHuiTi}"
         FontWeight="Normal"
         FontSize="{DynamicResource FontSize14}"
-        Foreground="#6B7D99"
+        Foreground="{DynamicResource ProductTextMuted}"
         Text="杭州南粟科技有限公司"
       />
 

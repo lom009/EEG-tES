@@ -146,21 +146,20 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
     private double _actualCurrentMilliAmps;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AverageImpedanceMonitorText))]
-    private double _averageImpedanceKiloOhms = 3.9d;
+    private double _averageImpedanceKiloOhms;
 
     [ObservableProperty]
     private TimeSpan _elapsed;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CommunicationStatusText))]
-    private bool _communicationHealthy = true;
+    [NotifyPropertyChangedFor(nameof(ImpedanceSectionToggleText))]
+    private bool _isImpedanceSectionExpanded;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CommunicationStatusText))]
     private bool _isWaveformDisplayLagging;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WaveformDisplayLagText))]
     private double _eegDataFreshnessMilliseconds;
 
     [ObservableProperty]
@@ -170,7 +169,7 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
     private double _eegModelLatencyMilliseconds;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CommunicationStatusText))]
+    [NotifyPropertyChangedFor(nameof(PacketStatisticsMonitorText))]
     [NotifyPropertyChangedFor(nameof(PacketQualitySummaryText))]
     [NotifyPropertyChangedFor(nameof(PacketQualityDetailText))]
     [NotifyPropertyChangedFor(nameof(ResultAcquisitionItems))]
@@ -522,10 +521,10 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
     public ExperimentStageViewModel RecoveryStage { get; }
     public bool IsAcquisitionOnly =>
         RouteData.CreationMode == ExperimentCreationMode.AcquisitionOnly;
-    public Avalonia.Controls.GridLength StimulusSeparatorHeight => new(IsAcquisitionOnly ? 0 : 15);
-    public Avalonia.Controls.GridLength StimulusTitleHeight => new(IsAcquisitionOnly ? 0 : 25);
-    public Avalonia.Controls.GridLength StimulusDetailsHeight =>
-        IsAcquisitionOnly ? new(0) : new(0.5, Avalonia.Controls.GridUnitType.Star);
+    public string ImpedanceSectionToggleText => IsImpedanceSectionExpanded ? "收起" : "展开";
+
+    [RelayCommand]
+    private void ToggleImpedanceSection() => IsImpedanceSectionExpanded = !IsImpedanceSectionExpanded;
 
     private TimeSpan? GetStageDuration(ExperimentStageViewModel stage) =>
         IsAcquisitionOnly
@@ -684,11 +683,12 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
             ? $"{StageDisplayText}（循环 {CycleText}）"
             : StageDisplayText;
 
-    public string CommunicationStatusText =>
-        !CommunicationHealthy ? "通信链路异常"
-        : IsWaveformDisplayLagging ? $"波形显示滞后 {EegDataFreshnessMilliseconds:0} ms"
-        : PacketStatistics is null ? "通信链路正常"
-        : $"通信正常 · 接收 {PacketStatistics.ReceivedPacketCount} / 丢包 {PacketStatistics.LostPacketCount} ({PacketStatistics.LossRate:P2})";
+    public string WaveformDisplayLagText => $"波形显示滞后 {EegDataFreshnessMilliseconds:0} ms";
+
+    public string? PacketStatisticsMonitorText =>
+        PacketStatistics is { } statistics
+            ? $"接收 {statistics.ReceivedPacketCount} / 丢包 {statistics.LostPacketCount} ({statistics.LossRate:P2})"
+            : null;
 
     public string PacketQualitySummaryText =>
         PacketStatistics is null
@@ -703,9 +703,6 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
     public PreRunImpedanceSummary ConfigurationImpedance { get; }
 
     public string ImpedanceStatusText => ConfigurationImpedance.AcquisitionText;
-
-    public string AverageImpedanceMonitorText =>
-        AverageImpedanceKiloOhms > 0d ? $"{AverageImpedanceKiloOhms:0.0} kΩ 平均" : "未检测";
 
     public string StimulationImpedanceStatusText => ConfigurationImpedance.StimulationText;
 
@@ -734,6 +731,19 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
 
     public string StimulusCurrentLabel =>
         StimulusConfigurationSummaryBuilder.CurrentLabel(RouteData.StimulusConfiguration);
+
+    public string StimulationConfigurationText =>
+        string.Join(
+            "，",
+            StimulusModeText,
+            StimulusConfigurationSummaryBuilder.DirectionText(RouteData.StimulusConfiguration.Direction),
+            StimulusConfigurationSummaryBuilder.ArrayText(RouteData.StimulusConfiguration.ArrayMode),
+            StimulusCurrentText
+        );
+
+    public string StimulationWaveformParametersText =>
+        StimulusConfigurationSummaryBuilder.WaveformParametersText(RouteData.StimulusConfiguration)
+        ?? "----";
 
     public bool IsStimulusRampVisible => HasRampParameter(RouteData.StimulusConfiguration);
 
@@ -2272,7 +2282,6 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
         }
         ActualCurrentMilliAmps = telemetry.ActualCurrentMilliAmps;
         AverageImpedanceKiloOhms = telemetry.AverageImpedanceKiloOhms;
-        CommunicationHealthy = telemetry.CommunicationHealthy;
 
         if (
             IsAutomaticMode
@@ -3029,7 +3038,6 @@ public partial class ExperimentRunPageViewModel : PageViewModel, IDisposable
 
         EegDataFreshnessMilliseconds = Math.Max(0d, freshness.TotalMilliseconds);
         IsWaveformDisplayLagging = EegDataFreshnessMilliseconds > 100d;
-        OnPropertyChanged(nameof(CommunicationStatusText));
     }
 
     partial void OnTimeRangeSecondsChanged(int value)

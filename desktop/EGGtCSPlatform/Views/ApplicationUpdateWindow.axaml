@@ -19,19 +19,26 @@
       <Setter Property="MinWidth" Value="92" />
       <Setter Property="Height" Value="34" />
       <Setter Property="Padding" Value="18,0" />
-      <Setter Property="Background" Value="#3941B6" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="Button.primary:pointerover">
-      <Setter Property="Background" Value="#4C54D1" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="Button.primary:pressed">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="Button.primary:disabled">
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurfaceSubtle}" />
     </Style>
     <Style Selector="Button.secondary">
       <Setter Property="MinWidth" Value="92" />
       <Setter Property="Height" Value="34" />
       <Setter Property="Padding" Value="18,0" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="BorderBrush" Value="#D9DFEA" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
@@ -41,12 +48,12 @@
   <Border Padding="28" Background="#FCFDFF">
     <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-        <Border Width="32" Height="32" Background="#EEF0FF" CornerRadius="16">
+        <Border Width="32" Height="32" Background="{DynamicResource ProductPrimarySurface}" CornerRadius="16">
           <TextBlock
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             FontSize="{DynamicResource FontSize18}"
-            Foreground="#3941B6"
+            Foreground="{DynamicResource ProductPrimary}"
             Text="⬆"
           />
         </Border>
@@ -56,7 +63,7 @@
           FontFamily="{DynamicResource AlibabaPuHuiTi}"
           FontSize="{DynamicResource FontSize20}"
           FontWeight="SemiBold"
-          Foreground="#232B38"
+          Foreground="{DynamicResource ProductText}"
           Text="{Binding Title}"
         />
       </Grid>
@@ -72,7 +79,7 @@
       <StackPanel Grid.Row="2" Spacing="9">
         <TextBlock
           FontSize="{DynamicResource FontSize13}"
-          Foreground="#7A8BA8"
+          Foreground="{DynamicResource ProductTextMetadata}"
           Text="{Binding StatusText}"
           TextWrapping="Wrap"
         />
@@ -89,7 +96,7 @@
             MinWidth="36"
             VerticalAlignment="Center"
             FontSize="{DynamicResource FontSize13}"
-            Foreground="#3941B6"
+            Foreground="{DynamicResource ProductPrimary}"
             Text="{Binding ProgressText}"
             TextAlignment="Right"
           />
@@ -98,7 +105,7 @@
           <TextBlock
             MaxHeight="48"
             FontSize="{DynamicResource FontSize12}"
-            Foreground="#D64545"
+            Foreground="{DynamicResource ProductInlineErrorText}"
             Text="{Binding ErrorMessage}"
             TextWrapping="Wrap"
           />

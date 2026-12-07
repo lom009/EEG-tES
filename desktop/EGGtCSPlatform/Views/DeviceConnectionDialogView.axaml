@@ -19,7 +19,7 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Foreground" Value="#6B7D99" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -31,7 +31,7 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover">
-        <Setter Property="Foreground" Value="#3941B6" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
       </Style>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.5" />
@@ -43,10 +43,10 @@
       <Setter Property="Width" Value="75" />
       <Setter Property="Height" Value="32" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#E2E8F2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
     </ControlTheme>
     <ControlTheme x:Key="ConnectionDialogPrimaryButtonTheme" TargetType="Button">
@@ -54,13 +54,16 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Width" Value="75" />
       <Setter Property="Height" Value="32" />
-      <Setter Property="Background" Value="#3941B6" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
       <Style Selector="^:pointerover">
-        <Setter Property="Background" Value="#4C54D1" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
       </Style>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.5" />
@@ -72,28 +75,36 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#E2E8F2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.connection-input:pointerover:not(:focus):not(:disabled) /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox.connection-input:focus:not(:disabled) /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="TextBox.connection-input:disabled">
       <Setter Property="Opacity" Value="1" />
       <Setter Property="Background" Value="#F2F4F8" />
       <Setter Property="BorderBrush" Value="#E4E8F0" />
-      <Setter Property="Foreground" Value="#8A98AD" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductDeviceOptionText}" />
     </Style>
     <Style Selector="ComboBox.connection-combo">
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="12,0" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#E2E8F2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="PlaceholderText" Value="请先搜索设备" />
     </Style>
   </UserControl.Styles>
@@ -106,7 +117,7 @@
           FontFamily="{DynamicResource AlibabaPuHuiTi}"
           FontWeight="Medium"
           FontSize="{DynamicResource FontSize16}"
-          Foreground="#232B38"
+          Foreground="{DynamicResource ProductText}"
           Text="串口与下位机"
         />
         <Border
@@ -126,7 +137,7 @@
             <TextBlock
               VerticalAlignment="Center"
               FontSize="{DynamicResource FontSize14}"
-              Foreground="#E91919"
+              Foreground="{DynamicResource ProductFeedbackError}"
               Text="{Binding ConnectionStateText}"
             />
           </StackPanel>
@@ -135,14 +146,14 @@
           Grid.Column="2"
           Height="24"
           Padding="10,0"
-          Background="#1A38A169"
+          Background="{DynamicResource ProductFeedbackSuccessBadgeSurface}"
           CornerRadius="12"
           IsVisible="{Binding IsConnected}"
         >
           <TextBlock
             VerticalAlignment="Center"
             FontSize="{DynamicResource FontSize14}"
-            Foreground="#38A169"
+            Foreground="{DynamicResource ProductExcellent}"
             Text="{Binding ConnectionStateText}"
           />
         </Border>
@@ -157,7 +168,7 @@
           Command="{Binding CancelCommand}"
           IsEnabled="{Binding CanInteract}"
         >
-          <Path Data="M 1 1 L 13 13 M 13 1 L 1 13" Stroke="#232B38" StrokeThickness="1.5" />
+          <Path Data="M 1 1 L 13 13 M 13 1 L 1 13" Stroke="{DynamicResource ProductText}" StrokeThickness="1.5" />
         </Button>
       </Grid>
 
@@ -167,7 +178,7 @@
         HorizontalAlignment="Left"
         VerticalAlignment="Center"
         FontSize="{DynamicResource FontSize14}"
-        Foreground="#6B7D99"
+        Foreground="{DynamicResource ProductTextMuted}"
         Text="设备 IP"
         TextAlignment="Right"
       />
@@ -185,7 +196,7 @@
         HorizontalAlignment="Left"
         VerticalAlignment="Center"
         FontSize="{DynamicResource FontSize14}"
-        Foreground="#6B7D99"
+        Foreground="{DynamicResource ProductTextMuted}"
         Text="设备端口"
         TextAlignment="Right"
       />
@@ -204,7 +215,7 @@
         HorizontalAlignment="Left"
         VerticalAlignment="Center"
         FontSize="{DynamicResource FontSize14}"
-        Foreground="#6B7D99"
+        Foreground="{DynamicResource ProductTextMuted}"
         Text="本机端口"
         TextAlignment="Right"
       />
@@ -222,7 +233,7 @@
         HorizontalAlignment="Left"
         VerticalAlignment="Center"
         FontSize="{DynamicResource FontSize14}"
-        Foreground="#6B7D99"
+        Foreground="{DynamicResource ProductTextMuted}"
         Text="设备选择"
         TextAlignment="Right"
       />
@@ -265,7 +276,7 @@
         <TextBlock
           VerticalAlignment="Center"
           FontSize="{DynamicResource FontSize12}"
-          Foreground="#6B7D99"
+          Foreground="{DynamicResource ProductTextMuted}"
           Text="{Binding BusyText}"
         />
         <Button

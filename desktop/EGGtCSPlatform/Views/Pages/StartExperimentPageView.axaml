@@ -11,7 +11,7 @@
   x:DataType="pages:StartExperimentPageViewModel"
   FontFamily="{DynamicResource AlibabaPuHuiTi}"
   FontWeight="Normal"
-  Foreground="#232B38"
+  Foreground="{DynamicResource ProductText}"
   mc:Ignorable="d"
   d:DesignWidth="1440"
   d:DesignHeight="768"
@@ -31,7 +31,7 @@
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Template">
@@ -51,10 +51,19 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover /template/ Border#ModeSurface">
-        <Setter Property="Background" Value="#F3F5FF" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      </Style>
+      <Style Selector="^:pressed:not(:checked) /template/ Border#ModeSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
       </Style>
       <Style Selector="^:checked /template/ Border#ModeSurface">
-        <Setter Property="Background" Value="#3941B6" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+      </Style>
+      <Style Selector="^:checked:pointerover /template/ Border#ModeSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:checked:pressed /template/ Border#ModeSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
       </Style>
       <Style Selector="^:checked">
         <Setter Property="Foreground" Value="White" />
@@ -65,10 +74,13 @@
 
   <UserControl.Styles>
     <Style Selector="Button.page-tab TextBlock">
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+    </Style>
+    <Style Selector="Button.page-tab:not(.active):pointerover TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
     <Style Selector="Button.page-tab.active TextBlock">
-      <Setter Property="Foreground" Value="#3941B6" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     </Style>
     <Style Selector="Border.page-tab-indicator">
       <Setter Property="Width" Value="64"/>
@@ -102,13 +114,13 @@
     <StyleInclude Source="/Controls/HistoryStyles.axaml"/>
   </UserControl.Styles>
 
-  <Border Margin="24,0,24,24" Background="White" BoxShadow="0 4 12 0 #246885B3" CornerRadius="8">
+  <Border Margin="24,0,24,24" Background="White" BoxShadow="{DynamicResource ProductFormPanelShadow}" CornerRadius="8">
     <Grid RowDefinitions="56,*">
       <Grid Grid.Row="0">
         <Border
           Margin="16,0"
           VerticalAlignment="Bottom"
-          BorderBrush="#E2E8F2"
+          BorderBrush="{DynamicResource ProductStimulusInputBorder}"
           BorderThickness="0,0,0,1"
         />
         <StackPanel Margin="16,0,0,0" Orientation="Horizontal">
@@ -153,7 +165,7 @@
           Height="2"
           HorizontalAlignment="Left"
           VerticalAlignment="Bottom"
-          Background="#3941B6"
+          Background="{DynamicResource ProductPrimary}"
           Classes="page-tab-indicator"
           Classes.history-selected="{Binding IsHistorySelected}"
           Classes.tolerance-selected="{Binding IsToleranceHistorySelected}"
@@ -167,7 +179,7 @@
         RowDefinitions="170,16,152,16,1*,18,32"
         IsVisible="{Binding IsNewExperimentSelected}"
       >
-        <Border Grid.Row="0" BorderBrush="#E5EFFB" BorderThickness="1" CornerRadius="6">
+        <Border Grid.Row="0" BorderBrush="{DynamicResource ProductStimulusParameterBorder}" BorderThickness="1" CornerRadius="6">
           <Grid RowDefinitions="48,*">
             <StackPanel
               Margin="16,0"
@@ -190,11 +202,11 @@
             </StackPanel>
 
             <Grid Grid.Row="1" Margin="16,0,16,16" ColumnDefinitions="*,12,*,12,*">
-              <Border Grid.Column="0" Padding="24,0" Background="#F8FAFC">
+              <Border Grid.Column="0" Padding="24,0" Background="{DynamicResource ProductSurfaceSubtle}">
                 <StackPanel VerticalAlignment="Center" Spacing="6">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#6B7D99"
+                    Foreground="{DynamicResource ProductTextMuted}"
                     Text="实验ID"
                   />
                   <TextBlock
@@ -205,11 +217,11 @@
                   />
                 </StackPanel>
               </Border>
-              <Border Grid.Column="2" Padding="24,0" Background="#F8FAFC">
+              <Border Grid.Column="2" Padding="24,0" Background="{DynamicResource ProductSurfaceSubtle}">
                 <StackPanel VerticalAlignment="Center" Spacing="6">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#6B7D99"
+                    Foreground="{DynamicResource ProductTextMuted}"
                     Text="日期"
                   />
                   <controls:DateSelectionPicker
@@ -221,18 +233,18 @@
                   />
                 </StackPanel>
               </Border>
-              <Border Grid.Column="4" Padding="24,0" Background="#F8FAFC">
+              <Border Grid.Column="4" Padding="24,0" Background="{DynamicResource ProductSurfaceSubtle}">
                 <StackPanel VerticalAlignment="Center" Spacing="6">
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#6B7D99"
+                    Foreground="{DynamicResource ProductTextMuted}"
                     Text="模式选择"
                   />
                   <Border
                     Height="40"
                     HorizontalAlignment="Left"
                     Background="White"
-                    BorderBrush="#D9DEE6"
+                    BorderBrush="{DynamicResource ProductFormBorder}"
                     BorderThickness="1"
                     ClipToBounds="True"
                     CornerRadius="4"
@@ -248,7 +260,7 @@
                         IsChecked="{Binding IsStimulusOnlyMode, Mode=OneWay}"
                         Theme="{StaticResource ExperimentModeOptionTheme}"
                       />
-                      <Border Grid.Column="1" Background="#D9DEE6" IsHitTestVisible="False" />
+                      <Border Grid.Column="1" Background="{DynamicResource ProductFormBorder}" IsHitTestVisible="False" />
                       <RadioButton
                         Grid.Column="2"
                         Command="{Binding SelectExperimentModeCommand}"
@@ -259,7 +271,7 @@
                         IsChecked="{Binding IsAcquisitionOnlyMode, Mode=OneWay}"
                         Theme="{StaticResource ExperimentModeOptionTheme}"
                       />
-                      <Border Grid.Column="3" Background="#D9DEE6" IsHitTestVisible="False" />
+                      <Border Grid.Column="3" Background="{DynamicResource ProductFormBorder}" IsHitTestVisible="False" />
                       <RadioButton
                         Grid.Column="4"
                         Command="{Binding SelectExperimentModeCommand}"
@@ -278,7 +290,7 @@
           </Grid>
         </Border>
 
-        <Border Grid.Row="2" BorderBrush="#E5EFFB" BorderThickness="1" CornerRadius="6">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource ProductStimulusParameterBorder}" BorderThickness="1" CornerRadius="6">
           <Grid RowDefinitions="48,40,48,16">
             <StackPanel
               Margin="16,0"
@@ -302,10 +314,10 @@
 
             <Grid Grid.Row="1" Margin="16,0" ColumnDefinitions="64,300,8,88,16,Auto,*">
               <StackPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
-                <TextBlock Foreground="#E91919" Text="*" />
+                <TextBlock Foreground="{DynamicResource ProductFeedbackError}" Text="*" />
                 <TextBlock
                   FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
+                  Foreground="{DynamicResource ProductTextMuted}"
                   Text="被试ID"
                 />
               </StackPanel>
@@ -321,7 +333,7 @@
                 Height="32"
                 Padding="10,0"
                 Background="White"
-                BorderBrush="#D9DEE6"
+                BorderBrush="{DynamicResource ProductFormBorder}"
                 BorderThickness="1"
                 CornerRadius="4"
                 Command="{Binding GenerateSubjectIdCommand}"
@@ -337,7 +349,7 @@
               >
                 <TextBlock
                   FontSize="{DynamicResource FontSize14}"
-                  Foreground="#3941B6"
+                  Foreground="{DynamicResource ProductPrimary}"
                   Text="导入历史配置"
                 />
               </Button>
@@ -352,7 +364,7 @@
                 Width="300"
                 MaxHeight="180"
                 Background="White"
-                BorderBrush="#D9DEE6"
+                BorderBrush="{DynamicResource ProductFormBorder}"
                 BorderThickness="1"
                 BoxShadow="0 4 10 #30000000"
               >
@@ -385,7 +397,7 @@
                 VerticalAlignment="Center"
                 HorizontalAlignment="Center"
                 FontSize="{DynamicResource FontSize14}"
-                Foreground="#6B7D99"
+                Foreground="{DynamicResource ProductTextMuted}"
                 Text="备注"
                 TextAlignment="Right"
               />
@@ -400,7 +412,7 @@
           </Grid>
         </Border>
 
-        <Border Grid.Row="4" BorderBrush="#E5EFFB" BorderThickness="1" CornerRadius="6">
+        <Border Grid.Row="4" BorderBrush="{DynamicResource ProductStimulusParameterBorder}" BorderThickness="1" CornerRadius="6">
           <Grid RowDefinitions="48,*">
             <StackPanel
               Margin="16,0"
@@ -424,7 +436,7 @@
 
             <Grid Grid.Row="1" Margin="16,0,16,16">
               <Rectangle
-                Fill="#F7F9FC"
+                Fill="{DynamicResource ProductUtilityControlSurface}"
                 RadiusX="4"
                 RadiusY="4"
                 Stroke="#D7E2F2"
@@ -449,7 +461,7 @@
                     Height="40"
                     Padding="16,0"
                     Background="White"
-                    BorderBrush="#EBEFF5"
+                    BorderBrush="{DynamicResource ProductStimulusOptionBorder}"
                     BorderThickness="1"
                     CornerRadius="6"
                     Command="{Binding ImportPackageCommand}"
@@ -472,7 +484,7 @@
                   </Button>
                   <TextBlock
                     FontSize="{DynamicResource FontSize14}"
-                    Foreground="#6B7D99"
+                    Foreground="{DynamicResource ProductTextMuted}"
                     Text="支持导入.expp 文件，快速复用已有实验配置"
                   />
                 </StackPanel>
@@ -493,7 +505,7 @@
                 <TextBlock
                   HorizontalAlignment="Center"
                   FontSize="{DynamicResource FontSize13}"
-                  Foreground="#6B7D99"
+                  Foreground="{DynamicResource ProductTextMuted}"
                   Text="{Binding ImportedTemplateSummary}"
                 />
                 <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="12">
@@ -501,7 +513,7 @@
                     Height="32"
                     Padding="14,0"
                     Background="White"
-                    BorderBrush="#D9DEE6"
+                    BorderBrush="{DynamicResource ProductFormBorder}"
                     BorderThickness="1"
                     CornerRadius="4"
                     Command="{Binding ClearImportedTemplateCommand}"
@@ -513,13 +525,13 @@
                     Height="32"
                     Padding="14,0"
                     Background="White"
-                    BorderBrush="#3941B6"
+                    BorderBrush="{DynamicResource ProductPrimary}"
                     BorderThickness="1"
                     CornerRadius="4"
                     Command="{Binding ImportPackageCommand}"
                     Theme="{StaticResource ExperimentButtonTheme}"
                   >
-                    <TextBlock Foreground="#3941B6" Text="导入另一个" />
+                    <TextBlock Foreground="{DynamicResource ProductPrimary}" Text="导入另一个" />
                   </Button>
                 </StackPanel>
               </StackPanel>
@@ -532,7 +544,7 @@
           Height="32"
           Padding="16,0"
           HorizontalAlignment="Right"
-          Background="#3941B6"
+          Background="{DynamicResource ProductPrimary}"
           Command="{Binding EnterStimulusConfigurationCommand}"
           CornerRadius="6"
           Theme="{StaticResource ExperimentButtonTheme}"

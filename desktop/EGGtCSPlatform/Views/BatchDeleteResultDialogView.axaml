@@ -17,7 +17,7 @@
     Margin="20"
     Padding="24"
     Background="White"
-    BoxShadow="0 8 20 0 #1A000000"
+    BoxShadow="{DynamicResource ProductDialogShadow}"
     CornerRadius="8"
   >
     <Grid RowDefinitions="28,14,48,12,*,14,34">
@@ -29,11 +29,11 @@
         Text="批量删除完成"
       />
 
-      <Border Grid.Row="2" Padding="14,9" Background="#F7F9FC" CornerRadius="6">
+      <Border Grid.Row="2" Padding="14,9" Background="{DynamicResource ProductUtilityControlSurface}" CornerRadius="6">
         <TextBlock
           VerticalAlignment="Center"
           FontSize="{DynamicResource FontSize14}"
-          Foreground="#27364D"
+          Foreground="{DynamicResource ProductTextSectionHeading}"
           Text="{Binding Summary}"
         />
       </Border>
@@ -43,14 +43,14 @@
           HorizontalAlignment="Center"
           VerticalAlignment="Center"
           FontSize="{DynamicResource FontSize13}"
-          Foreground="#4F8A63"
+          Foreground="{DynamicResource ProductBatchSuccessText}"
           IsVisible="{Binding !HasFailures}"
           Text="所有选中的运行记录均已成功删除。"
         />
         <Grid RowDefinitions="24,*" IsVisible="{Binding HasFailures}">
           <TextBlock
             FontSize="{DynamicResource FontSize13}"
-            Foreground="#E55252"
+            Foreground="{DynamicResource ProductBatchErrorCount}"
             Text="失败明细（失败项已保留选择，可再次删除）"
           />
           <ScrollViewer
@@ -61,7 +61,7 @@
             <ItemsControl ItemsSource="{Binding Failures}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:BatchDeleteFailureViewModel">
-                  <Border Margin="0,0,0,8" Padding="12,9" Background="#FFF6F6" CornerRadius="5">
+                  <Border Margin="0,0,0,8" Padding="12,9" Background="{DynamicResource ProductBatchErrorSurface}" CornerRadius="5">
                     <Grid RowDefinitions="Auto,4,Auto" ColumnDefinitions="150,*">
                       <TextBlock
                         FontSize="{DynamicResource FontSize12}"
@@ -71,14 +71,14 @@
                       <TextBlock
                         Grid.Column="1"
                         FontSize="{DynamicResource FontSize11}"
-                        Foreground="#7889A1"
+                        Foreground="{DynamicResource ProductTextHint}"
                         Text="{Binding StartedAt}"
                       />
                       <TextBlock
                         Grid.Row="2"
                         Grid.ColumnSpan="2"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="#B43D3D"
+                        Foreground="{DynamicResource ProductBatchErrorText}"
                         Text="{Binding Message}"
                         TextWrapping="Wrap"
                       />
@@ -97,7 +97,7 @@
         Height="34"
         Padding="18,0"
         HorizontalAlignment="Right"
-        Background="#3941B6"
+        Background="{DynamicResource ProductPrimary}"
         Foreground="White"
         CornerRadius="6"
         Command="{Binding ConfirmCommand}"

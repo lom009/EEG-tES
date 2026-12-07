@@ -18,7 +18,7 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="MinWidth" Value="64" />
       <Setter Property="Padding" Value="16,0" />
-      <Setter Property="Background" Value="#3941B6" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
@@ -41,10 +41,10 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover">
-        <Setter Property="Background" Value="#4C54D1" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
       </Style>
       <Style Selector="^:pressed">
-        <Setter Property="Background" Value="#3037A5" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
       </Style>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.5" />
@@ -56,8 +56,8 @@
       <Setter Property="MinWidth" Value="64" />
       <Setter Property="Padding" Value="16,0" />
       <Setter Property="Background" Value="White" />
-      <Setter Property="Foreground" Value="#232B38" />
-      <Setter Property="BorderBrush" Value="#E2E8F2" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
@@ -82,7 +82,7 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover">
-        <Setter Property="Background" Value="#F5F7FA" />
+        <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
       </Style>
     </ControlTheme>
 
@@ -91,7 +91,7 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#232B38" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -121,7 +121,7 @@
     Margin="20"
     Padding="24"
     Background="White"
-    BoxShadow="0 8 20 0 #1A000000"
+    BoxShadow="{DynamicResource ProductDialogShadow}"
     CornerRadius="8"
   >
     <Grid RowDefinitions="24,*,32">
@@ -156,7 +156,7 @@
           FontFamily="{DynamicResource AlibabaPuHuiTi}"
           FontWeight="Medium"
           FontSize="{DynamicResource FontSize16}"
-          Foreground="#232B38"
+          Foreground="{DynamicResource ProductText}"
           Text="{Binding Title}"
         />
         <Button
@@ -170,7 +170,7 @@
             Width="14"
             Height="14"
             Data="M 1 1 L 13 13 M 13 1 L 1 13"
-            Stroke="#232B38"
+            Stroke="{DynamicResource ProductText}"
             StrokeThickness="1.5"
           />
         </Button>
@@ -179,13 +179,13 @@
       <StackPanel Grid.Row="1" Margin="0,16,0,8" Spacing="4">
         <TextBlock
           FontSize="{DynamicResource FontSize16}"
-          Foreground="#232B38"
+          Foreground="{DynamicResource ProductText}"
           Text="{Binding Message}"
           TextWrapping="Wrap"
         />
         <TextBlock
           FontSize="{DynamicResource FontSize12}"
-          Foreground="#E91919"
+          Foreground="{DynamicResource ProductFeedbackError}"
           IsVisible="{Binding StatusText, Converter={x:Static ObjectConverters.IsNotNull}}"
           Text="{Binding StatusText}"
           TextWrapping="Wrap"
@@ -217,7 +217,7 @@
         HorizontalAlignment="Right"
         VerticalAlignment="Center"
         FontSize="{DynamicResource FontSize13}"
-        Foreground="#7A8BA8"
+        Foreground="{DynamicResource ProductTextMetadata}"
         IsVisible="{Binding Busy}"
         Text="{Binding ProgressText}"
       />

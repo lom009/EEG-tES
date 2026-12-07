@@ -10,7 +10,7 @@ internal static class ExperimentRunVisualScenario
 {
     public static ExperimentRunPageViewModel CreateViewModel(out VisualExperimentRunService service)
     {
-        service = new VisualExperimentRunService();
+        service = new VisualExperimentRunService(includeAcquisitionTelemetry: true);
         var viewModel = new ExperimentRunPageViewModel(
             CreateRoute(),
             new VisualTestNavigationRouter(),
@@ -117,7 +117,8 @@ internal sealed class ImmediateVisualClock : IExperimentRunClock
     }
 }
 
-internal sealed class VisualExperimentRunService : IExperimentRunService, IDisposable
+internal sealed class VisualExperimentRunService(bool includeAcquisitionTelemetry = false)
+    : IExperimentRunService, IDisposable
 {
     private readonly TaskCompletionSource _acquisitionRelease = new(
         TaskCreationOptions.RunContinuationsAsynchronously
@@ -229,7 +230,10 @@ internal sealed class VisualExperimentRunService : IExperimentRunService, IDispo
         double stageProgress,
         double actualCurrentMilliAmps,
         IReadOnlyList<WaveformChannelBatch> batches
-    ) =>
+    )
+    {
+        var isAcquisitionWithTelemetry =
+            includeAcquisitionTelemetry && stage == ExperimentRunStage.Acquisition;
         TelemetryReceived?.Invoke(
             this,
             new ExperimentRunTelemetryEventArgs(
@@ -244,10 +248,13 @@ internal sealed class VisualExperimentRunService : IExperimentRunService, IDispo
                     3.9d,
                     true,
                     [],
-                    batches
+                    batches,
+                    LatestPacketReceivedAtUtc: isAcquisitionWithTelemetry ? DateTimeOffset.UtcNow : null,
+                    PacketStatistics: isAcquisitionWithTelemetry ? new(true, 198, 2, 0, 0, 0) : null
                 )
             )
         );
+    }
 
     private static WaveformChannelBatch CreateBatch(
         string channelId,

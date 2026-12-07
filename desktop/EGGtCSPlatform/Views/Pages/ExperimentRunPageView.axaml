@@ -16,9 +16,16 @@
       <Setter Property="MinHeight" Value="16" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Background="#ACB7C8" CornerRadius="4" />
+          <Border Background="{TemplateBinding Background}" CornerRadius="4" />
         </ControlTemplate>
       </Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductStimulusDisabledText}" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
     </ControlTheme>
     <ControlTheme x:Key="EegScrollPageButtonTheme" TargetType="RepeatButton">
       <Setter Property="Focusable" Value="False" />
@@ -34,7 +41,7 @@
       <Setter Property="MaxWidth" Value="8" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Background="#F5F7FA" CornerRadius="4">
+          <Border Background="{DynamicResource ProductTrainingChip}" CornerRadius="4">
             <Track
               Minimum="{TemplateBinding Minimum}"
               Maximum="{TemplateBinding Maximum}"
@@ -104,10 +111,17 @@
       TargetType="Button"
       BasedOn="{StaticResource RunPagePrimaryButtonTheme}"
     >
-      <Setter Property="Background" Value="#F4F6FA" />
-      <Setter Property="Foreground" Value="#506078" />
-      <Setter Property="BorderBrush" Value="#DDE3EC" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductDividerStrong}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductRunControlBorder}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Style Selector="^:pointerover /template/ Border">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+      </Style>
     </ControlTheme>
 
     <ControlTheme
@@ -118,13 +132,13 @@
       <Setter Property="Width" Value="44" />
       <Setter Property="Height" Value="30" />
       <Setter Property="Padding" Value="4,0" />
-      <Setter Property="Background" Value="White" />
-      <Setter Property="Foreground" Value="#334155" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextSlate}" />
       <Setter Property="CornerRadius" Value="5" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
     </ControlTheme>
     <ControlTheme x:Key="RunPageResultCheckBoxTheme" TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#3F4D61" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductRunControlText}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
@@ -135,8 +149,8 @@
               Width="14"
               Height="14"
               VerticalAlignment="Center"
-              Background="White"
-              BorderBrush="#AAB5C5"
+              Background="{DynamicResource ProductSurface}"
+              BorderBrush="{DynamicResource ProductDisabled}"
               BorderThickness="1"
               CornerRadius="2"
             >
@@ -147,7 +161,7 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Medium"
                 FontSize="{DynamicResource FontSize10}"
-                Foreground="White"
+                Foreground="{DynamicResource ProductSurface}"
                 Opacity="0"
                 Text="✓"
               />
@@ -156,16 +170,30 @@
           </StackPanel>
         </ControlTemplate>
       </Setter>
+      <Style Selector="^:pointerover /template/ Border#PART_ResultCheckBorder">
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      </Style>
       <Style Selector="^:checked /template/ Border#PART_ResultCheckBorder">
-        <Setter Property="Background" Value="#38A169" />
-        <Setter Property="BorderBrush" Value="#38A169" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      </Style>
+      <Style Selector="^:checked:pointerover /template/ Border#PART_ResultCheckBorder">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#PART_ResultCheckBorder">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
       </Style>
       <Style Selector="^:checked /template/ TextBlock#PART_ResultCheckMark">
         <Setter Property="Opacity" Value="1" />
       </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+      </Style>
     </ControlTheme>
     <ControlTheme x:Key="RunPageCursorCheckBoxTheme" TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#697990" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextSecondary}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
@@ -176,8 +204,8 @@
               Width="18"
               Height="18"
               VerticalAlignment="Center"
-              Background="White"
-              BorderBrush="#B9C4D3"
+              Background="{DynamicResource ProductSurface}"
+              BorderBrush="{DynamicResource ProductDisabled}"
               BorderThickness="1.5"
               CornerRadius="5"
             >
@@ -188,7 +216,7 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Medium"
                 FontSize="{DynamicResource FontSize12}"
-                Foreground="White"
+                Foreground="{DynamicResource ProductSurface}"
                 Opacity="0"
                 Text="✓"
               />
@@ -202,14 +230,22 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:checked /template/ Border#PART_CheckBorder">
-        <Setter Property="Background" Value="#7457DA" />
-        <Setter Property="BorderBrush" Value="#7457DA" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      </Style>
+      <Style Selector="^:checked:pointerover /template/ Border#PART_CheckBorder">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:checked:pressed /template/ Border#PART_CheckBorder">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
       </Style>
       <Style Selector="^:checked /template/ TextBlock#PART_CheckMark">
         <Setter Property="Opacity" Value="1" />
       </Style>
       <Style Selector="^:pointerover /template/ Border#PART_CheckBorder">
-        <Setter Property="BorderBrush" Value="#7457DA" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
       </Style>
       <Style Selector="^:disabled">
         <Setter Property="Opacity" Value="0.5" />
@@ -230,21 +266,94 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:checked">
-        <Setter Property="Foreground" Value="{DynamicResource ProductExcellent}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
       </Style>
       <Style Selector="^:pointerover">
-        <Setter Property="Foreground" Value="{DynamicResource ProductExcellent}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
+    </ControlTheme>
+    <ControlTheme
+      x:Key="RunMonitorSectionButtonTheme"
+      TargetType="Button"
+      BasedOn="{StaticResource StimulusFlatButtonTheme}"
+    >
+      <Setter Property="MinWidth" Value="44" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Style Selector="^:pointerover, ^:focus-visible">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
       </Style>
     </ControlTheme>
   </UserControl.Resources>
 
+  <UserControl.Styles>
+    <Style Selector="controls|ExperimentRunActions /template/ Button#PART_PrimaryAction">
+      <Setter Property="CornerRadius" Value="{DynamicResource ProductControlRadius}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-link">
+      <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-label">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize18}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-label.run-monitor-group-title">
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-label.run-monitor-table-heading, TextBlock.run-monitor-label.run-monitor-config-label">
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-label.run-monitor-config-label">
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-value, TextBlock.run-monitor-summary">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-value">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-summary">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-detail">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductRunSettingsText}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.run-monitor-section-title">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize18}" />
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+    </Style>
+  </UserControl.Styles>
+
   <DockPanel>
-    <Border DockPanel.Dock="Top" Margin="24,0,24,8" Padding="10,6" Background="#FFFFE7E3"
+    <Border DockPanel.Dock="Top" Margin="24,0,24,8" Padding="10,6" Background="{DynamicResource ProductDeviceWarningSurface}"
             IsVisible="{Binding HasHistoricalConfigurationWarning}">
       <TextBlock Text="{Binding HistoricalConfigurationWarning}" TextWrapping="Wrap" />
     </Border>
   <Grid Margin="24,0,24,24" ColumnDefinitions="*,16,400">
-    <Border x:Name="WaveformCard" Grid.Column="0" Background="{DynamicResource ProductSurface}" CornerRadius="8" BoxShadow="0 4 12 0 #336885B3">
+    <Border x:Name="WaveformCard" Grid.Column="0" Background="{DynamicResource ProductSurface}" CornerRadius="8" BoxShadow="{DynamicResource ProductCardShadow}">
       <Grid RowDefinitions="Auto,*,86">
         <!-- Figma 301:4780: 48px toolbar with its own rounded background.
              Keep each filter together when a smaller window requires a second row. -->
@@ -414,7 +523,7 @@
         <Border Grid.Row="0" Height="1" VerticalAlignment="Bottom"
                 Background="{DynamicResource ProductStimulusInputBorder}" IsHitTestVisible="False" />
 
-        <Border Grid.Row="1" Margin="16,0,4,1" BorderBrush="#E8EDF4" BorderThickness="0">
+        <Border Grid.Row="1" Margin="16,0,4,1" BorderBrush="{DynamicResource ProductPanelDivider}" BorderThickness="0">
           <controls:WaveformHoverScope HoverState="{Binding WaveformHover}">
             <Grid>
               <ScrollViewer
@@ -548,14 +657,14 @@
               >
                 <TextBlock
                   HorizontalAlignment="Center"
-                  FontSize="32"
-                  Foreground="#B3BDCB"
+                  FontSize="{DynamicResource FontSize32}"
+                  Foreground="{DynamicResource ProductTextMuted}"
                   FontFamily="{DynamicResource Icon-FontFamily}"
                   Text="&#xe634;"
                 />
                 <TextBlock
                   FontSize="{DynamicResource FontSize14}"
-                  Foreground="#9AA7B8"
+                  Foreground="{DynamicResource ProductTextSecondary}"
                   Text="启动采集后将在此显示实时 EEG 波形"
                 />
               </StackPanel>
@@ -564,8 +673,8 @@
                 Padding="14,9"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="#F2FFFFFF"
-                BorderBrush="#D8E5F5"
+                Background="{DynamicResource ProductRunInfoSurface}"
+                BorderBrush="{DynamicResource ProductRunInfoBorder}"
                 BorderThickness="1"
                 CornerRadius="8"
                 IsHitTestVisible="False"
@@ -574,7 +683,7 @@
               >
                 <TextBlock
                   FontSize="{DynamicResource FontSize12}"
-                  Foreground="#64748B"
+                  Foreground="{DynamicResource ProductTextSecondary}"
                   Text="历史波形加载中…"
                 />
               </Border>
@@ -583,8 +692,8 @@
                 Padding="14,9"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="#F2FFFFFF"
-                BorderBrush="#D8E5F5"
+                Background="{DynamicResource ProductRunInfoSurface}"
+                BorderBrush="{DynamicResource ProductRunInfoBorder}"
                 BorderThickness="1"
                 CornerRadius="8"
                 IsHitTestVisible="False"
@@ -593,7 +702,7 @@
               >
                 <TextBlock
                   FontSize="{DynamicResource FontSize12}"
-                  Foreground="#64748B"
+                  Foreground="{DynamicResource ProductTextSecondary}"
                   Text="{Binding HistoricalWaveformErrorText}"
                 />
               </Border>
@@ -621,6 +730,7 @@
 
         <Grid Grid.Row="2" Margin="102,6,16,4" RowDefinitions="48,26">
           <controls:ExperimentPhaseTimeline
+            FontSize="{DynamicResource FontSize12}"
             Maximum="{Binding TimelineMaximum}"
             Progress="{Binding TimelineLivePosition}"
             Segments="{Binding TimelineSegments}"
@@ -643,371 +753,312 @@
       </Grid>
     </Border>
 
-    <Border Grid.Column="2" Background="White" CornerRadius="8" BoxShadow="0 4 12 0 #336885B3">
+    <Border Grid.Column="2" Background="{DynamicResource ProductSurface}" CornerRadius="8" BoxShadow="{DynamicResource ProductCardShadow}">
       <Grid>
-        <Grid Margin="16,14,16,16" IsVisible="{Binding !IsResults}">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="28" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="{Binding StimulusSeparatorHeight}" />
-            <RowDefinition Height="{Binding StimulusTitleHeight}" />
-            <RowDefinition Height="{Binding StimulusDetailsHeight}" />
-            <RowDefinition Height="15" />
-            <RowDefinition Height="34" />
-            <RowDefinition Height="34" />
-            <RowDefinition Height="2*" />
-            <RowDefinition Height="44" />
-          </Grid.RowDefinitions>
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock
-              VerticalAlignment="Center"
-              FontFamily="{DynamicResource AlibabaPuHuiTi}"
-              FontWeight="Medium"
-              FontSize="{DynamicResource FontSize18}"
-              Foreground="#26364E"
-              Text="运行监控"
-            />
-            <StackPanel
-              Grid.Column="1"
-              VerticalAlignment="Center"
-              Orientation="Horizontal"
-              Spacing="4"
-            >
-              <Image
-                Width="14"
-                Height="14"
-                IsVisible="{Binding CommunicationHealthy}"
-                Source="{SvgImage /Assets/Images/experiment-run-communication-healthy.svg}"
-              />
-              <Border
-                Width="14"
-                Height="14"
-                Background="#E65058"
-                CornerRadius="7"
-                IsVisible="{Binding !CommunicationHealthy}"
-              >
-                <TextBlock
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize9}"
-                  Foreground="White"
-                  Text="!"
-                />
-              </Border>
-              <TextBlock
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize11}"
-                Foreground="#38A169"
-                IsVisible="{Binding CommunicationHealthy}"
-                Text="{Binding CommunicationStatusText}"
-              />
-              <TextBlock
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize11}"
-                Foreground="#E65058"
-                IsVisible="{Binding !CommunicationHealthy}"
-                Text="{Binding CommunicationStatusText}"
-              />
-            </StackPanel>
-          </Grid>
-
-          <Grid Grid.Row="1" Margin="0,6,0,0" ColumnDefinitions="*,126" RowDefinitions="Auto,Auto">
-            <Grid Margin="0,2,8,0" RowDefinitions="28,28,28,28,28">
-              <Grid ColumnDefinitions="24,Auto,*">
-                <Image
-                  Width="20"
-                  Height="20"
-                  Source="{SvgImage /Assets/Images/experiment-run-monitor-stage.svg}"
-                />
-                <TextBlock
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
-                  Text="当前阶段："
-                />
-                <TextBlock
-                  Grid.Column="2"
-                  VerticalAlignment="Center"
-                  FontFamily="{DynamicResource AlibabaPuHuiTi}"
-                  FontWeight="Medium"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
-                  Text="{Binding CurrentStageMonitorText}"
-                  TextTrimming="CharacterEllipsis"
-                />
-              </Grid>
-              <Grid
-                Grid.Row="1"
-                ColumnDefinitions="24,Auto,*"
-                IsVisible="{Binding !IsAcquisitionOnly}"
-              >
-                <Image
-                  Width="20"
-                  Height="20"
-                  Source="{SvgImage /Assets/Images/experiment-run-monitor-current.svg}"
-                />
-                <TextBlock
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
-                  Text="{Binding StimulusCurrentLabel}"
-                  Margin="0,0,6,0"
-                />
-                <TextBlock
-                  Grid.Column="2"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
-                  Text="{Binding StimulusCurrentText}"
-                />
-              </Grid>
-              <Grid Grid.Row="2" ColumnDefinitions="24,Auto,*">
-                <Image
-                  Width="20"
-                  Height="20"
-                  Source="{SvgImage /Assets/Images/experiment-run-monitor-impedance.svg}"
-                />
-                <TextBlock
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
-                  Text="阻抗状态："
-                />
-                <TextBlock
-                  Grid.Column="2"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
-                  Text="{Binding AverageImpedanceMonitorText}"
-                />
-              </Grid>
-              <Grid Grid.Row="3" ColumnDefinitions="24,Auto,*">
-                <Image
-                  Width="20"
-                  Height="20"
-                  Source="{SvgImage /Assets/Images/experiment-run-monitor-duration.svg}"
-                />
-                <TextBlock
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
-                  Text="运行时长："
-                />
-                <TextBlock
-                  Grid.Column="2"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
-                  Text="{Binding ElapsedText}"
-                />
-              </Grid>
-              <Grid Grid.Row="4" ColumnDefinitions="24,Auto,*">
-                <Image
-                  Width="20"
-                  Height="20"
-                  Source="{SvgImage /Assets/Images/experiment-run-monitor-exception.svg}"
-                />
-                <TextBlock
-                  Grid.Column="1"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#6B7D99"
-                  Text="异常事件："
-                />
-                <TextBlock
-                  Grid.Column="2"
-                  VerticalAlignment="Center"
-                  FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
-                  Text="{Binding ExceptionSummaryText}"
-                />
-              </Grid>
-            </Grid>
-            <controls:RunStatusIndicator
-              Grid.Column="1"
-              Width="115"
-              Height="115"
-              HorizontalAlignment="Right"
-              VerticalAlignment="Center"
-              Progress="{Binding RunProgress}"
-              State="{Binding CurrentStage}"
-              Text="{Binding StageDisplayText}"
-            />
-            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="3" Margin="0,4,0,0" IsVisible="{Binding !IsRunning}">
-              <TextBlock
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#33445B"
-                Text="{Binding ImpedanceStatusText}"
-                TextWrapping="Wrap"
-              />
-              <TextBlock
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#33445B"
-                Text="{Binding StimulationImpedanceStatusText}"
-                IsVisible="{Binding !IsAcquisitionOnly}"
-                TextWrapping="Wrap"
-              />
-              <TextBlock
-                FontSize="{DynamicResource FontSize11}"
-                Foreground="#7C8BA0"
-                Text="{Binding ImpedanceDetectionTimeText}"
-                TextWrapping="Wrap"
-              />
-            </StackPanel>
-          </Grid>
-
-          <Path
-            Grid.Row="2"
-            IsVisible="{Binding !IsAcquisitionOnly}"
-            Margin="0,7,0,7"
-            Data="M 0,0 L 100,0"
-            Stretch="Fill"
-            Stroke="#CAD5E4"
-            StrokeDashArray="5,4"
-            StrokeThickness="1"
-          />
-          <TextBlock
-            Grid.Row="3"
-            VerticalAlignment="Center"
-            FontFamily="{DynamicResource AlibabaPuHuiTi}"
-            FontWeight="Medium"
-            FontSize="{DynamicResource FontSize16}"
-            Foreground="#26364E"
-            Text="刺激参数配置"
-            IsVisible="{Binding !IsAcquisitionOnly}"
-          />
+        <Grid Margin="16,14,16,16" RowDefinitions="*,44" IsVisible="{Binding !IsResults}">
           <ScrollViewer
-            x:Name="StimulationParametersScroll"
-            IsVisible="{Binding !IsAcquisitionOnly}"
-            Grid.Row="4"
+            x:Name="RunMonitorScroll"
+            Grid.Row="0"
+            Margin="0,0,-10,8"
+            Padding="0,0,10,0"
             HorizontalScrollBarVisibility="Disabled"
             VerticalScrollBarVisibility="Auto"
           >
-            <ItemsControl ItemsSource="{Binding StimulationConfigurationItems}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="pages:ExperimentResultDetailItem">
-                  <Grid MinHeight="22" ColumnDefinitions="108,*" Margin="0,1,8,1">
+            <StackPanel>
+              <TextBlock
+                Margin="0,6,0,0"
+                Classes="run-monitor-section-title"
+                Text="运行监控"
+              />
+
+              <Grid Margin="0,12,0,0" ColumnDefinitions="Auto,*">
+                <StackPanel
+                  MinWidth="209"
+                  MaxWidth="240"
+                  Margin="0,0,8,0"
+                  VerticalAlignment="Center"
+                  Spacing="8"
+                >
+                  <Grid ColumnDefinitions="28,Auto,*">
+                    <Image
+                      Width="20"
+                      Height="20"
+                      HorizontalAlignment="Left"
+                      Source="{SvgImage /Assets/Images/experiment-run-monitor-stage.svg}"
+                    />
+                    <TextBlock Grid.Column="1" Classes="run-monitor-label" Text="当前阶段：" />
                     <TextBlock
-                      VerticalAlignment="Top"
-                      FontSize="{DynamicResource FontSize12}"
-                      Foreground="#7C8BA0"
-                      Text="{Binding Label}"
-                      TextWrapping="Wrap"
+                      Grid.Column="2"
+                      Classes="run-monitor-value"
+                      FontWeight="Medium"
+                      Text="{Binding CurrentStageMonitorText}"
+                    />
+                  </Grid>
+                  <Grid
+                    ColumnDefinitions="28,Auto,*"
+                    IsVisible="{Binding !IsAcquisitionOnly}"
+                  >
+                    <Image
+                      Width="20"
+                      Height="20"
+                      HorizontalAlignment="Left"
+                      Source="{SvgImage /Assets/Images/experiment-run-monitor-current.svg}"
                     />
                     <TextBlock
                       Grid.Column="1"
-                      FontSize="{DynamicResource FontSize12}"
-                      Foreground="#33445B"
-                      Text="{Binding Value}"
-                      TextWrapping="Wrap"
+                      Classes="run-monitor-label"
+                      Text="{Binding StimulusCurrentLabel, StringFormat={}{0}：}"
+                    />
+                    <TextBlock
+                      Grid.Column="2"
+                      Classes="run-monitor-value"
+                      Text="{Binding StimulusCurrentText}"
                     />
                   </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </ScrollViewer>
+                  <Grid ColumnDefinitions="28,Auto,*">
+                    <Image
+                      Width="20"
+                      Height="20"
+                      HorizontalAlignment="Left"
+                      Source="{SvgImage /Assets/Images/experiment-run-monitor-duration.svg}"
+                    />
+                    <TextBlock Grid.Column="1" Classes="run-monitor-label" Text="运行时长：" />
+                    <TextBlock Grid.Column="2" Classes="run-monitor-value" Text="{Binding ElapsedText}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="28,Auto,*">
+                    <Image
+                      Width="20"
+                      Height="20"
+                      HorizontalAlignment="Left"
+                      Source="{SvgImage /Assets/Images/experiment-run-monitor-exception.svg}"
+                    />
+                    <TextBlock Grid.Column="1" Classes="run-monitor-label" Text="异常事件：" />
+                    <TextBlock
+                      Grid.Column="2"
+                      Classes="run-monitor-value"
+                      Text="{Binding ExceptionSummaryText}"
+                    />
+                  </Grid>
+                </StackPanel>
+                <controls:RunStatusIndicator
+                  Grid.Column="1"
+                  Width="120"
+                  Height="120"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Progress="{Binding RunProgress}"
+                  State="{Binding CurrentStage}"
+                  Text="{Binding StageDisplayText}"
+                />
+              </Grid>
 
-          <Path
-            Grid.Row="5"
-            Margin="0,7,0,7"
-            Data="M 0,0 L 100,0"
-            Stretch="Fill"
-            Stroke="#CAD5E4"
-            StrokeDashArray="5,4"
-            StrokeThickness="1"
-          />
-          <Grid Grid.Row="6" ColumnDefinitions="*,Auto">
-            <TextBlock
-              VerticalAlignment="Center"
-              FontFamily="{DynamicResource AlibabaPuHuiTi}"
-              FontWeight="Medium"
-              FontSize="{DynamicResource FontSize16}"
-              Foreground="#26364E"
-              Text="时序控制"
-            />
-            <StackPanel
-              Grid.Column="1"
-              VerticalAlignment="Center"
-              IsVisible="{Binding IsCycleCountVisible}"
-              Orientation="Horizontal"
-              Spacing="7"
-            >
-              <TextBlock
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#718199"
-                Text="循环次数："
-              />
-              <controls:StimulusNumericInput
-                Width="84"
-                Height="32"
-                CornerRadius="5"
-                DecimalPlaces="0"
-                Increment="1"
-                IsEnabled="{Binding IsTimingSetup}"
-                Maximum="200"
-                Minimum="0"
-                Unit="次"
-                Value="{Binding CycleCount, Mode=TwoWay}"
-              />
-            </StackPanel>
-          </Grid>
-          <Border Grid.Row="7" Background="#F4F6F9">
-            <Grid Margin="8,0" ColumnDefinitions="88,166,*">
-              <TextBlock
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#718199"
-                Text="阶段"
-              />
-              <TextBlock
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#718199"
-                Text="时长"
-              />
-              <TextBlock
-                Grid.Column="2"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                FontSize="{DynamicResource FontSize12}"
-                Foreground="#718199"
-                Text="状态"
-              />
-            </Grid>
-          </Border>
+              <StackPanel Spacing="3">
+                <TextBlock
+                  x:Name="WaveformDisplayLag"
+                  Margin="0,4,0,0"
+                  Classes="run-monitor-detail"
+                  IsVisible="{Binding IsWaveformDisplayLagging}"
+                  Text="{Binding WaveformDisplayLagText}"
+                />
+                <TextBlock
+                  x:Name="PacketStatisticsMonitor"
+                  Margin="0,3,0,0"
+                  Classes="run-monitor-detail"
+                  IsVisible="{Binding !!PacketStatisticsMonitorText}"
+                  Text="{Binding PacketStatisticsMonitorText}"
+                />
+              </StackPanel>
 
-          <ScrollViewer Grid.Row="8" Margin="0,8,0,8">
-            <ItemsControl ItemsSource="{Binding Stages}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="pages:ExperimentStageViewModel">
-                  <controls:ExperimentStageControl
-                    Title="{Binding Title}"
-                    Stage="{Binding Stage}"
-                    DurationValue="{Binding DurationValue, Mode=TwoWay}"
-                    Units="{Binding Units}"
-                    DurationMaximumMilliseconds="{Binding DurationMaximumMilliseconds}"
-                    DurationMinimumMilliseconds="{Binding DurationMinimumMilliseconds}"
-                    DurationStepMilliseconds="{Binding DurationStepMilliseconds}"
-                    SelectedUnit="{Binding SelectedUnit, Mode=TwoWay}"
-                    Status="{Binding Status}"
-                    StatusText="{Binding StatusText}"
-                    Progress="{Binding Progress}"
-                    IsDurationEditable="{Binding IsEditable}"
-                    ValidationText="{Binding ValidationText}"
+              <Border
+                x:Name="ImpedanceSectionCard"
+                Margin="0,8,0,0"
+                Padding="12,8"
+                Background="{DynamicResource ProductStimulusTile}"
+                CornerRadius="8"
+              >
+                <StackPanel>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock
+                      Classes="run-monitor-label run-monitor-group-title"
+                      Text="阻抗状态"
+                    />
+                    <Button
+                      x:Name="ImpedanceSectionToggle"
+                      Grid.Column="1"
+                      AutomationProperties.Name="{Binding ImpedanceSectionToggleText, StringFormat=阻抗状态：{0}}"
+                      Command="{Binding ToggleImpedanceSectionCommand}"
+                      Theme="{StaticResource RunMonitorSectionButtonTheme}"
+                    >
+                      <TextBlock Classes="run-monitor-link" Text="{Binding ImpedanceSectionToggleText}" />
+                    </Button>
+                  </Grid>
+                  <StackPanel
+                    x:Name="ImpedanceSectionDetails"
+                    Margin="0,8,0,0"
+                    Spacing="8"
+                    IsVisible="{Binding IsImpedanceSectionExpanded}"
+                  >
+                    <Grid ColumnDefinitions="Auto,*">
+                      <TextBlock Classes="run-monitor-label" VerticalAlignment="Top" Text="采集：" />
+                      <TextBlock
+                        x:Name="ImpedanceAcquisitionValue"
+                        Grid.Column="1"
+                        Classes="run-monitor-summary"
+                        FontFamily="avares://EGGtCSPlatform/Assets/Fonts/alibaba/AlibabaPuHuiTi-3-55-Regular.ttf#Alibaba PuHuiTi 3.0"
+                        Text="{Binding ConfigurationImpedance.AcquisitionValueText}"
+                      />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !IsAcquisitionOnly}">
+                      <TextBlock Classes="run-monitor-label" VerticalAlignment="Top" Text="刺激：" />
+                      <TextBlock
+                        Grid.Column="1"
+                        Classes="run-monitor-summary"
+                        Text="{Binding ConfigurationImpedance.StimulationValueText}"
+                      />
+                    </Grid>
+                    <TextBlock
+                      Classes="run-monitor-detail"
+                      FontFamily="{DynamicResource AlibabaPuHuiTi}"
+                      Foreground="{DynamicResource ProductText}"
+                      Text="{Binding ImpedanceDetectionTimeText}"
+                    />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <StackPanel x:Name="StimulusSection" IsVisible="{Binding !IsAcquisitionOnly}">
+                <Path
+                  x:Name="StimulusSectionDivider"
+                  Height="1"
+                  Margin="0,7,0,7"
+                  Data="M 0,0 L 100,0"
+                  Stretch="Fill"
+                  Stroke="{DynamicResource ProductWaveformGuide}"
+                  StrokeDashArray="5,4"
+                  StrokeThickness="1"
+                />
+                <TextBlock
+                  x:Name="StimulusSectionTitle"
+                  Classes="run-monitor-section-title"
+                  Text="刺激参数配置"
+                />
+                <Grid
+                  x:Name="StimulusSectionDetails"
+                  Margin="0,12,0,0"
+                  ColumnDefinitions="Auto,*"
+                  RowDefinitions="Auto,Auto"
+                  RowSpacing="12"
+                >
+                  <TextBlock
+                    Classes="run-monitor-label run-monitor-config-label"
+                    Text="配置参数："
                   />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                  <TextBlock
+                    Grid.Column="1"
+                    Classes="run-monitor-summary"
+                    Text="{Binding StimulationConfigurationText}"
+                  />
+                  <TextBlock
+                    Grid.Row="1"
+                    Classes="run-monitor-label run-monitor-config-label"
+                    Text="波形参数："
+                  />
+                  <TextBlock
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Classes="run-monitor-summary"
+                    Text="{Binding StimulationWaveformParametersText}"
+                  />
+                </Grid>
+              </StackPanel>
+
+              <Path
+                Height="1"
+                Margin="0,8,0,8"
+                Data="M 0,0 L 100,0"
+                Stretch="Fill"
+                Stroke="{DynamicResource ProductWaveformGuide}"
+                StrokeDashArray="5,4"
+                StrokeThickness="1"
+              />
+              <Grid MinHeight="34" ColumnDefinitions="*,Auto">
+                <TextBlock
+                  Classes="run-monitor-section-title"
+                  Text="时序控制"
+                />
+                <StackPanel
+                  Grid.Column="1"
+                  VerticalAlignment="Center"
+                  IsVisible="{Binding IsCycleCountVisible}"
+                  Orientation="Horizontal"
+                  Spacing="7"
+                >
+                  <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="{DynamicResource FontSize12}"
+                    Foreground="{DynamicResource ProductTextSecondary}"
+                    Text="循环次数："
+                  />
+                  <controls:StimulusNumericInput
+                    Width="84"
+                    Height="32"
+                    CornerRadius="5"
+                    DecimalPlaces="0"
+                    Increment="1"
+                    IsEnabled="{Binding IsTimingSetup}"
+                    Maximum="200"
+                    Minimum="0"
+                    Unit="次"
+                    Value="{Binding CycleCount, Mode=TwoWay}"
+                  />
+                </StackPanel>
+              </Grid>
+              <Border Height="34" Background="{DynamicResource ProductSurfaceSubtle}">
+                <Grid Margin="8,0" ColumnDefinitions="79,152,*">
+                  <TextBlock Classes="run-monitor-label run-monitor-table-heading" Text="阶段" />
+                  <TextBlock Grid.Column="1" Classes="run-monitor-label run-monitor-table-heading" Text="时长" />
+                  <TextBlock
+                    Grid.Column="2"
+                    Classes="run-monitor-label run-monitor-table-heading"
+                    HorizontalAlignment="Center"
+                    Text="状态"
+                  />
+                </Grid>
+              </Border>
+
+              <ItemsControl x:Name="TimingStagesList" Margin="0,8,0,0" ItemsSource="{Binding Stages}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="pages:ExperimentStageViewModel">
+                    <controls:ExperimentStageControl
+                      Title="{Binding Title}"
+                      Stage="{Binding Stage}"
+                      DurationValue="{Binding DurationValue, Mode=TwoWay}"
+                      Units="{Binding Units}"
+                      DurationMaximumMilliseconds="{Binding DurationMaximumMilliseconds}"
+                      DurationMinimumMilliseconds="{Binding DurationMinimumMilliseconds}"
+                      DurationStepMilliseconds="{Binding DurationStepMilliseconds}"
+                      SelectedUnit="{Binding SelectedUnit, Mode=TwoWay}"
+                      Status="{Binding Status}"
+                      StatusText="{Binding StatusText}"
+                      Progress="{Binding Progress}"
+                      IsDurationEditable="{Binding IsEditable}"
+                      ValidationText="{Binding ValidationText}"
+                    />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </ScrollViewer>
 
-          <Grid Grid.Row="9">
+          <Grid x:Name="RunMonitorFooter" Grid.Row="1">
             <controls:ExperimentRunActions
+              VerticalAlignment="Bottom"
+              ButtonHeight="{DynamicResource ProductRoleButtonHeight}"
               IsVisible="{Binding IsStandardFooterVisible}"
               IsEmergencyOnly="{Binding IsEmergencyOnlyFooter}"
               EmergencyCommand="{Binding EmergencyStopCommand}"
@@ -1040,13 +1091,13 @@
         <Grid Margin="16,16" RowDefinitions="*,Auto,Auto,8,32" IsVisible="{Binding IsResults}">
           <ScrollViewer x:Name="ResultDetailsScroll" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
-              <Border Padding="12,10" Background="#FAFBFC" CornerRadius="4">
+              <Border Padding="12,10" Background="{DynamicResource ProductStimulusTile}" CornerRadius="4">
                 <Grid RowDefinitions="24,*">
                   <TextBlock
                     FontFamily="{DynamicResource AlibabaPuHuiTi}"
                     FontWeight="Medium"
                     FontSize="{DynamicResource FontSize13}"
-                    Foreground="#27364D"
+                    Foreground="{DynamicResource ProductTextSectionHeading}"
                     Text="实验概览"
                   />
                   <ItemsControl Grid.Row="1" ItemsSource="{Binding ResultOverviewItems}">
@@ -1056,7 +1107,7 @@
                           <TextBlock
                             VerticalAlignment="Top"
                             FontSize="{DynamicResource FontSize11_5}"
-                            Foreground="#7889A1"
+                            Foreground="{DynamicResource ProductTextHint}"
                             Text="{Binding Label}"
                           />
                           <TextBlock
@@ -1064,7 +1115,7 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             FontSize="{DynamicResource FontSize11_5}"
-                            Foreground="#2F3B4E"
+                            Foreground="{DynamicResource ProductRunDetailText}"
                             Text="{Binding Value}"
                             TextTrimming="CharacterEllipsis"
                           />
@@ -1075,13 +1126,13 @@
                 </Grid>
               </Border>
 
-              <Border Padding="12,9" Background="#FAFBFC" CornerRadius="4">
+              <Border Padding="12,9" Background="{DynamicResource ProductStimulusTile}" CornerRadius="4">
                 <Grid RowDefinitions="24,*">
                   <TextBlock
                     FontFamily="{DynamicResource AlibabaPuHuiTi}"
                     FontWeight="Medium"
                     FontSize="{DynamicResource FontSize13}"
-                    Foreground="#27364D"
+                    Foreground="{DynamicResource ProductTextSectionHeading}"
                     Text="采集配置"
                   />
                   <ItemsControl Grid.Row="1" ItemsSource="{Binding ResultAcquisitionItems}">
@@ -1091,7 +1142,7 @@
                           <TextBlock
                             VerticalAlignment="Top"
                             FontSize="{DynamicResource FontSize11_5}"
-                            Foreground="#7889A1"
+                            Foreground="{DynamicResource ProductTextHint}"
                             Text="{Binding Label}"
                           />
                           <TextBlock
@@ -1099,7 +1150,7 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             FontSize="{DynamicResource FontSize11_5}"
-                            Foreground="#2F3B4E"
+                            Foreground="{DynamicResource ProductRunDetailText}"
                             TextWrapping="Wrap"
                             Text="{Binding Value}"
                             TextTrimming="CharacterEllipsis"
@@ -1114,7 +1165,7 @@
               <Border
                 IsVisible="{Binding !IsAcquisitionOnly}"
                 Padding="12,9"
-                Background="#FAFBFC"
+                Background="{DynamicResource ProductStimulusTile}"
                 CornerRadius="4"
               >
                 <Grid RowDefinitions="24,*">
@@ -1122,7 +1173,7 @@
                     FontFamily="{DynamicResource AlibabaPuHuiTi}"
                     FontWeight="Medium"
                     FontSize="{DynamicResource FontSize13}"
-                    Foreground="#27364D"
+                    Foreground="{DynamicResource ProductTextSectionHeading}"
                     Text="刺激配置"
                   />
                   <ItemsControl Grid.Row="1" ItemsSource="{Binding ResultStimulationItems}">
@@ -1132,7 +1183,7 @@
                           <TextBlock
                             VerticalAlignment="Top"
                             FontSize="{DynamicResource FontSize11}"
-                            Foreground="#7889A1"
+                            Foreground="{DynamicResource ProductTextHint}"
                             Text="{Binding Label}"
                           />
                           <TextBlock
@@ -1140,7 +1191,7 @@
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             FontSize="{DynamicResource FontSize11}"
-                            Foreground="#2F3B4E"
+                            Foreground="{DynamicResource ProductRunDetailText}"
                             Text="{Binding Value}"
                             TextAlignment="Right"
                             TextTrimming="CharacterEllipsis"
@@ -1156,7 +1207,7 @@
                 Margin="0,5"
                 Data="M 0,0 L 100,0"
                 Stretch="Fill"
-                Stroke="#CBD5E3"
+                Stroke="{DynamicResource ProductWaveformGuide}"
                 StrokeDashArray="5,4"
                 StrokeThickness="1"
               />
@@ -1167,7 +1218,7 @@
             Grid.Row="1"
             VerticalAlignment="Center"
             FontSize="{DynamicResource FontSize11_5}"
-            Foreground="#7889A1"
+            Foreground="{DynamicResource ProductTextHint}"
             Text="文件名由程序根据实验参数自动生成，同名时自动追加序号。"
             TextWrapping="Wrap"
           />
@@ -1231,8 +1282,8 @@
       Grid.ColumnSpan="3"
       Margin="12"
       Padding="14"
-      Background="#F8FBFF"
-      BorderBrush="#C5D3E6"
+      Background="{DynamicResource ProductSurfaceSubtle}"
+      BorderBrush="{DynamicResource ProductBorder}"
       BorderThickness="1"
       CornerRadius="10"
       IsVisible="{Binding IsAllChannelsViewOpen}"
@@ -1245,7 +1296,7 @@
             FontFamily="{DynamicResource AlibabaPuHuiTi}"
             FontWeight="Medium"
             FontSize="{DynamicResource FontSize18}"
-            Foreground="#26364E"
+            Foreground="{DynamicResource ProductTextStrong}"
             Text="全部采集导联 · 8×4 视图"
           />
           <Button
