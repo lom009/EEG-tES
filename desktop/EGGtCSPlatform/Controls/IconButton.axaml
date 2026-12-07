@@ -111,7 +111,7 @@
 
     <!-- Button Styles -->
     <Style Selector="^:is(Button)">
-      <Setter Property="FontSize" Value="17"></Setter>
+      <Setter Property="FontSize" Value="{DynamicResource FontSize17}"></Setter>
       <Setter Property="CornerRadius" Value="10"></Setter>
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
       <Setter Property="Padding" Value="9 5.5 9.2 5.5"></Setter>
@@ -123,147 +123,172 @@
 
     <!-- Small button -->
     <Style Selector="^:is(Button).small">
-      <Setter Property="FontSize" Value="14"></Setter>
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}"></Setter>
       <Setter Property="CornerRadius" Value="6"></Setter>
       <Setter Property="Padding" Value="6 2 6 3"></Setter>
     </Style>
 
     <!-- Smaller button -->
     <Style Selector="^:is(Button).smaller">
-      <Setter Property="FontSize" Value="12"></Setter>
+      <Setter Property="FontSize" Value="{DynamicResource FontSize12}"></Setter>
       <Setter Property="CornerRadius" Value="5"></Setter>
       <Setter Property="Padding" Value="3 0 3 2"></Setter>
     </Style>
 
     <!-- Normal button -->
     <Style Selector="^:is(Button):not(CheckBox)">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundSubtle}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource ActiveGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}"></Setter>
     </Style>
 
     <!-- Normal button (hover) -->
     <Style Selector="^:is(Button):not(CheckBox):pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource ActiveHoverGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}"></Setter>
+    </Style>
+
+    <!-- Normal button (pressed) -->
+    <Style Selector="^:is(Button):not(CheckBox):pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
     </Style>
 
     <!-- Normal button (disabled) -->
     <Style Selector="^:is(Button):not(CheckBox):disabled">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource ButtonBackgroundDisabled}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}"></Setter>
     </Style>
 
     <!-- Alert button -->
     <Style Selector="^:is(Button).alert">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource AlertGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlWarning}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlWarning}"></Setter>
     </Style>
 
     <!-- Alert button (hover) -->
     <Style Selector="^:is(Button).alert:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource AlertHoverGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlWarningHover}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlWarningHover}"></Setter>
     </Style>
 
     <!-- Danger button -->
     <Style Selector="^:is(Button).danger">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource DangerGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlDanger}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDanger}"></Setter>
     </Style>
 
     <!-- Danger button (hover) -->
     <Style Selector="^:is(Button).danger:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource DangerHoverGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlDangerHover}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDangerHover}"></Setter>
     </Style>
 
     <!-- Success button -->
     <Style Selector="^:is(Button).success">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource SuccessGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlSuccess}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlSuccess}"></Setter>
     </Style>
 
     <!-- Success button (hover) -->
     <Style Selector="^:is(Button).success:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource SuccessHoverGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlSuccessHover}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlSuccessHover}"></Setter>
     </Style>
 
     <!-- Subtle button -->
     <Style Selector="^:is(Button).subtle">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlTextSecondary}"></Setter>
+      <Setter Property="Background" Value="Transparent"></Setter>
+      <Setter Property="BorderBrush" Value="Transparent"></Setter>
     </Style>
 
     <!-- Subtle button (hover) -->
     <Style Selector="^:is(Button).subtle:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryHoverForeground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}"></Setter>
     </Style>
 
     <!-- Outline button -->
     <Style Selector="^:is(Button).outline">
-      <Setter Property="Foreground" Value="{DynamicResource ActiveGradientText}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource ActiveGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}"></Setter>
 
       <!-- Alert -->
       <Style Selector="^.alert">
-        <Setter Property="BorderBrush" Value="{DynamicResource AlertGradient}"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource AlertGradient}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlWarning}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource ProductControlWarning}"></Setter>
       </Style>
 
       <!-- Danger -->
       <Style Selector="^.danger">
-        <Setter Property="BorderBrush" Value="{DynamicResource DangerGradient}"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource DangerGradient}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDanger}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource ProductControlDanger}"></Setter>
       </Style>
 
       <!-- Success -->
       <Style Selector="^.success">
-        <Setter Property="BorderBrush" Value="{DynamicResource SuccessGradient}"></Setter>
-        <Setter Property="Foreground" Value="{DynamicResource SuccessGradient}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlSuccess}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource ProductControlSuccess}"></Setter>
       </Style>
     </Style>
 
     <!-- Outline button (hover) -->
     <Style Selector="^:is(Button).outline:pointerover">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
-      <Setter Property="Background" Value="{DynamicResource ActiveHoverGradient}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource ActiveHoverGradient}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}"></Setter>
+    </Style>
+
+    <!-- Outline button (pressed) -->
+    <Style Selector="^:is(Button).outline:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
     </Style>
 
     <!-- Outline button (disabled) -->
     <Style Selector="^:is(Button).outline:disabled">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDisabledBorder}"></Setter>
     </Style>
 
     <!-- Outline alert (hover) -->
     <Style Selector="^:is(Button).outline.alert:pointerover">
-      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Foreground" Value="{DynamicResource AlertHoverGradient}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource AlertHoverGradient}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductSurfaceSubtle}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlWarning}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlWarningHover}"></Setter>
     </Style>
 
     <!-- Outline danger (hover) -->
     <Style Selector="^:is(Button).outline.danger:pointerover">
-      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Foreground" Value="{DynamicResource DangerHoverGradient}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource DangerHoverGradient}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductControlErrorSurface}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDanger}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDangerHover}"></Setter>
     </Style>
 
     <!-- Outline success (hover) -->
     <Style Selector="^:is(Button).outline.success:pointerover">
-      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
-      <Setter Property="Foreground" Value="{DynamicResource SuccessHoverGradient}"></Setter>
-      <Setter Property="BorderBrush" Value="{DynamicResource SuccessHoverGradient}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackSuccessSurface}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlSuccess}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlSuccessHover}"></Setter>
     </Style>
 
     <!-- Transparent button (hover) -->
     <Style Selector="^:is(Button).transparent:pointerover">
       <Setter Property="RenderTransform" Value="scale(1.2)"></Setter>
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}"></Setter>
       <Setter Property="Background" Value="Transparent"></Setter>
     </Style>
 
@@ -280,7 +305,7 @@
 
     <!-- Transparent button -->
     <Style Selector="^:is(Button).transparent">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlTextSecondary}"></Setter>
       <Setter Property="Background" Value="Transparent"></Setter>
     </Style>
     <!-- -->
@@ -291,8 +316,9 @@
 
     <!-- Active button -->
     <Style Selector="^:is(Button).active">
-      <Setter Property="Background" Value="{DynamicResource HoverGradient}"></Setter>
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}"></Setter>
     </Style>
 
     <Style Selector="^.icon-outline /template/ Label#IconLabel">

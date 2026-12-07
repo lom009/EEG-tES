@@ -11,8 +11,16 @@
     BasedOn="{StaticResource RunPagePrimaryButtonTheme}"
   >
     <Setter Property="Height" Value="44" />
-    <Setter Property="Background" Value="#E91919" />
+    <Setter Property="Background" Value="{DynamicResource ProductFeedbackError}" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+    <Style Selector="^:pointerover /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackError}" />
+      <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackError}" />
+      <Setter Property="Opacity" Value="0.82" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

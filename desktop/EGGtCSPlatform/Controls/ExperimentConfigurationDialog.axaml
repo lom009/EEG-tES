@@ -18,14 +18,14 @@
           MinHeight="296"
           Padding="24"
           Background="White"
-          BoxShadow="0 18 52 0 #550B1533"
+          BoxShadow="{DynamicResource ProductExperimentConfirmationShadow}"
           CornerRadius="8"
         >
           <Grid RowDefinitions="24,Auto,32" RowSpacing="16">
             <Grid ColumnDefinitions="*,24">
               <TextBlock Text="实验配置二次确认"
                          FontFamily="{DynamicResource AlibabaPuHuiTi}"
-                         FontWeight="Bold" FontSize="18" Foreground="#232B38" />
+                         FontWeight="Bold" FontSize="{DynamicResource FontSize18}" Foreground="{DynamicResource ProductText}" />
               <Button Grid.Column="1" Width="24" Height="24" Padding="0"
                       Command="{TemplateBinding CloseCommand}"
                       Theme="{StaticResource ElectrodePointButtonTheme}">
@@ -43,28 +43,28 @@
                       <StackPanel.Styles>
                         <Style Selector="TextBlock">
                           <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
-                          <Setter Property="FontSize" Value="14" />
-                          <Setter Property="Foreground" Value="#232B38" />
+                          <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+                          <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
                           <Setter Property="TextWrapping" Value="Wrap" />
                         </Style>
                       </StackPanel.Styles>
-                      <TextBlock><Run Foreground="#6B7D99" Text="刺激范式：" /><Run Text="包络-tACS · 单刺激" /></TextBlock>
-                      <TextBlock><Run Foreground="#6B7D99" Text="最大电流：" /><Run Text="{Binding MaximumCurrent}" /></TextBlock>
+                      <TextBlock><Run Foreground="{DynamicResource ProductTextMuted}" Text="刺激范式：" /><Run Text="包络-tACS · 单刺激" /></TextBlock>
+                      <TextBlock><Run Foreground="{DynamicResource ProductTextMuted}" Text="最大电流：" /><Run Text="{Binding MaximumCurrent}" /></TextBlock>
                       <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                        <TextBlock><Run Foreground="#6B7D99" Text="阳极：" /><Run Text="{Binding FixedChannel}" /></TextBlock>
-                        <TextBlock Grid.Column="1"><Run Foreground="#6B7D99" Text="阴极：" /><Run Text="{Binding SelectableChannel}" /></TextBlock>
+                        <TextBlock><Run Foreground="{DynamicResource ProductTextMuted}" Text="阳极：" /><Run Text="{Binding FixedChannel}" /></TextBlock>
+                        <TextBlock Grid.Column="1"><Run Foreground="{DynamicResource ProductTextMuted}" Text="阴极：" /><Run Text="{Binding SelectableChannel}" /></TextBlock>
                       </Grid>
                     </StackPanel>
                   </DataTemplate>
                 </ContentControl.ContentTemplate>
               </ContentControl>
             </Border>
-            <Button Grid.Row="2" Height="32" Background="#3941B6"
+            <Button Grid.Row="2" Height="32" Background="{DynamicResource ProductPrimary}"
                     Command="{TemplateBinding ConfirmCommand}"
                     Theme="{StaticResource ConfirmationButtonTheme}">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/check-double-line.svg}" />
-                <TextBlock Text="确认并进入言语训练" FontSize="14"
+                <TextBlock Text="确认并进入言语训练" FontSize="{DynamicResource FontSize14}"
                            FontFamily="{DynamicResource AlibabaPuHuiTi}" FontWeight="Bold" />
               </StackPanel>
             </Button>
@@ -76,18 +76,18 @@
           Width="800"
           Padding="24"
           Background="{DynamicResource ProductSurface}"
-          BoxShadow="0 18 52 0 #550B1533"
+          BoxShadow="{DynamicResource ProductExperimentConfirmationShadow}"
           CornerRadius="8"
         >
           <Grid RowDefinitions="24,110,92,32" RowSpacing="16">
             <Grid.Styles>
               <Style Selector="TextBlock">
                 <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
-                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
                 <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
               </Style>
               <Style Selector="TextBlock.confirmation-section-title">
-                <Setter Property="FontSize" Value="16" />
+                <Setter Property="FontSize" Value="{DynamicResource FontSize16}" />
                 <Setter Property="FontWeight" Value="Normal" />
                 <Setter Property="VerticalAlignment" Value="Center" />
               </Style>
@@ -105,7 +105,7 @@
               </Style>
             </Grid.Styles>
             <Grid ColumnDefinitions="*,24">
-              <TextBlock FontWeight="SemiBold" FontSize="18" Text="实验配置二次确认"
+              <TextBlock FontWeight="SemiBold" FontSize="{DynamicResource FontSize18}" Text="实验配置二次确认"
                          VerticalAlignment="Center" />
               <Button Grid.Column="1" Width="24" Height="24" Padding="0"
                       Command="{TemplateBinding CloseCommand}"
@@ -192,7 +192,7 @@
               <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
                 <Image x:Name="ConfirmationConfirmIcon" Width="20" Height="20"
                        Source="{SvgImage /Assets/Images/check-double-line.svg}" />
-                <TextBlock FontWeight="SemiBold" FontSize="14" Foreground="White"
+                <TextBlock FontWeight="SemiBold" FontSize="{DynamicResource FontSize14}" Foreground="White"
                            Text="确认参数配置" VerticalAlignment="Center" />
               </StackPanel>
             </Button>

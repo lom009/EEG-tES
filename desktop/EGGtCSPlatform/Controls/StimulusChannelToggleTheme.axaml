@@ -14,10 +14,10 @@
           <Grid>
             <StackPanel x:Name="OffState" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
               <Ellipse Width="16" Height="16" Fill="White" />
-              <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
+              <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource FontSize14}" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
             </StackPanel>
             <StackPanel x:Name="OnState" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2" IsVisible="False">
-              <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
+              <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource FontSize14}" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
               <Ellipse Width="16" Height="16" Fill="White" />
             </StackPanel>
           </Grid>
@@ -25,7 +25,16 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:checked /template/ Border#PillTrack">
-      <Setter Property="Background" Value="{DynamicResource ProductExcellent}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:checked:pointerover /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:checked:pressed /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
     </Style>
     <Style Selector="^:checked /template/ StackPanel#OffState">
       <Setter Property="IsVisible" Value="False" />
@@ -47,10 +56,10 @@
           <Grid>
             <StackPanel x:Name="OffState" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
               <Ellipse Width="16" Height="16" Fill="White" />
-              <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
+              <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource FontSize14}" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
             </StackPanel>
             <StackPanel x:Name="OnState" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2" IsVisible="False">
-              <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
+              <TextBlock VerticalAlignment="Center" FontSize="{DynamicResource FontSize14}" FontWeight="Medium" Foreground="White" Text="{TemplateBinding Content}" />
               <Ellipse Width="16" Height="16" Fill="White" />
             </StackPanel>
           </Grid>
@@ -58,7 +67,16 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:checked /template/ Border#PillTrack">
-      <Setter Property="Background" Value="{DynamicResource ProductExcellent}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:checked:pointerover /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:checked:pressed /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PillTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
     </Style>
     <Style Selector="^:checked /template/ StackPanel#OffState">
       <Setter Property="IsVisible" Value="False" />

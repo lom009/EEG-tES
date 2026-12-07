@@ -25,7 +25,7 @@
     <Setter Property="Height" Value="24" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
-    <!-- Figma 301:4780: selected text, 2px gap, original 20px SVG arrow. -->
+    <!-- Figma 301:4780: selected text, 2px gap, 20px arrow. -->
     <Setter Property="Template">
       <ControlTemplate>
         <Grid ColumnDefinitions="*,20">
@@ -37,15 +37,18 @@
                           VerticalContentAlignment="Center" Content="{TemplateBinding SelectionBoxItem}"
                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
                           Foreground="{TemplateBinding Foreground}" />
-          <Image x:Name="PART_DropDownArrow" Grid.Column="1" Width="20" Height="20"
-                 VerticalAlignment="Center" Source="{SvgImage /Assets/Images/waveform/toolbar-arrow-down-20.svg}" />
+          <Canvas Grid.Column="1" Width="20" Height="20" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Path x:Name="PART_DropDownArrow"
+                  Fill="{DynamicResource ProductPrimary}"
+                  Data="M10 13.3333L5 8.33333H15L10 13.3333Z" />
+          </Canvas>
           <Popup Name="PART_Popup" MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
                  MaxHeight="{TemplateBinding MaxDropDownHeight}" IsLightDismissEnabled="True"
                  IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" Placement="BottomEdgeAlignedLeft"
                  PlacementTarget="{Binding #PART_Background}">
             <Border Margin="0,4,0,0" Padding="0,3" Background="{DynamicResource ProductSurface}"
                     BorderBrush="{DynamicResource ProductStimulusInputBorder}" BorderThickness="1"
-                    BoxShadow="0 8 22 0 #26152538" CornerRadius="8" ClipToBounds="True">
+                    BoxShadow="{DynamicResource ProductRunComboPopupShadow}" CornerRadius="8" ClipToBounds="True">
               <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
               </ScrollViewer>
@@ -54,5 +57,14 @@
         </Grid>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover /template/ Border#PART_Background, ^:focus /template/ Border#PART_Background, ^:dropdownopen /template/ Border#PART_Background">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+    </Style>
+    <Style Selector="^:pressed:not(:disabled) /template/ Border#PART_Background">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Path#PART_DropDownArrow">
+      <Setter Property="Fill" Value="{DynamicResource ProductControlDisabledText}" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

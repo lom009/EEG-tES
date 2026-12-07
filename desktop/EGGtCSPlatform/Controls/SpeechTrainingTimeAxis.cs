@@ -8,6 +8,8 @@ namespace EGGtCSPlatform.Controls;
 /// <summary>Time axis for the actual recording, using the plot's 46/18 DIP insets.</summary>
 public sealed class SpeechTrainingTimeAxis : Control
 {
+    public const int GridColumns = 9;
+
     public static readonly StyledProperty<double> DurationSecondsProperty =
         AvaloniaProperty.Register<SpeechTrainingTimeAxis, double>(nameof(DurationSeconds), 1);
     public double DurationSeconds
@@ -29,17 +31,17 @@ public sealed class SpeechTrainingTimeAxis : Control
             return;
         var pen = new Pen(TickBrush, 1);
         context.DrawLine(pen, new Point(46, 5), new Point(46 + width, 5));
-        for (var i = 0; i <= 8; i++)
+        for (var i = 0; i < GridColumns; i++)
         {
             var label = new FormattedText(
-                (i * DurationSeconds / 8).ToString("0.##", CultureInfo.InvariantCulture),
+                (i * DurationSeconds / GridColumns).ToString("0.##", CultureInfo.InvariantCulture),
                 CultureInfo.InvariantCulture,
                 FlowDirection.LeftToRight,
                 Typeface.Default,
                 11,
                 TickBrush
             );
-            var x = 46 + width * i / 8;
+            var x = 46 + width * i / GridColumns;
             context.DrawLine(pen, new Point(x, 5), new Point(x, 9));
             context.DrawText(label, new Point(x - label.Width / 2, 13));
         }

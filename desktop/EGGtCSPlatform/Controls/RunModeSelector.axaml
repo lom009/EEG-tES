@@ -23,7 +23,7 @@
               Grid.ColumnSpan="2"
               Width="87"
               HorizontalAlignment="Left"
-              Background="#3E42C6"
+              Background="{DynamicResource ProductPrimary}"
               CornerRadius="14"
             >
               <Border.RenderTransform>
@@ -63,14 +63,20 @@
     <Style Selector="^:manual /template/ Button#PART_ManualButton">
       <Setter Property="Foreground" Value="White" />
     </Style>
+    <Style Selector="^:manual /template/ Button#PART_ManualButton:pointerover">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="^:manual /template/ Button#PART_AutomaticButton">
-      <Setter Property="Foreground" Value="#334155" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextSlate}" />
     </Style>
     <Style Selector="^:automatic /template/ Button#PART_ManualButton">
-      <Setter Property="Foreground" Value="#334155" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextSlate}" />
     </Style>
     <Style Selector="^:automatic /template/ Button#PART_AutomaticButton">
       <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="^:automatic /template/ Button#PART_AutomaticButton:pointerover">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

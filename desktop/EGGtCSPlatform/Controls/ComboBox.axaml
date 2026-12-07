@@ -5,7 +5,7 @@
   x:ClassModifier="internal"
 >
   <Design.PreviewWith>
-    <Border Padding="20" Background="#F2F3F5">
+    <Border Padding="20" Background="{DynamicResource ProductControlPreviewSurface}">
       <StackPanel Spacing="10">
         <ComboBox PlaceholderText="Select an item">
           <ComboBoxItem>Item 1</ComboBoxItem>
@@ -123,7 +123,7 @@
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
               Content="&#xe136;"
-              Foreground="{TemplateBinding BorderBrush}"
+              Foreground="{DynamicResource ProductPrimary}"
             />
 
             <Popup
@@ -138,10 +138,10 @@
             >
               <Border
                 x:Name="PopupBorder"
-                Background="#FFFFFF"
-                BorderBrush="#E4E7ED"
+                Background="{DynamicResource ProductSurface}"
+                BorderBrush="{DynamicResource ProductControlDivider}"
                 BorderThickness="1"
-                BoxShadow="0 2 12 0 #1A000000"
+                BoxShadow="{DynamicResource ProductComboPopupShadow}"
                 ClipToBounds="True"
                 Padding="0"
                 HorizontalAlignment="Stretch"
@@ -169,40 +169,53 @@
     <Style Selector="^">
       <Setter Property="Margin" Value="0 0"></Setter>
       <Setter Property="Padding" Value="0 10"></Setter>
-      <Setter Property="BorderBrush" Value="#DCDFE6"></Setter>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}"></Setter>
       <Setter Property="BorderThickness" Value="1"></Setter>
-      <Setter Property="PlaceholderForeground" Value="#A8ABB2"></Setter>
-      <Setter Property="Foreground" Value="#606266"></Setter>
-      <Setter Property="Background" Value="#FFFFFF"></Setter>
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource ProductControlPlaceholderText}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlTextSecondary}"></Setter>
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}"></Setter>
     </Style>
 
     <!--  PointerOver State  -->
     <Style Selector="^:pointerover">
-      <Setter Property="Background" Value="#FFFFFF" />
-      <Setter Property="BorderBrush" Value="#C0C4CC" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+
+    <Style Selector="^:pointerover:not(:error):not(:disabled) /template/ Label#DropDownGlyph">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
 
     <!--  Pressed State  -->
-    <Style Selector="^:pressed">
-      <Setter Property="Background" Value="#FFFFFF" />
+    <Style Selector="^:pressed /template/ Border#Background">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+
+    <Style Selector="^:pressed:not(:error):not(:disabled) /template/ Label#DropDownGlyph">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
 
     <!-- Error State -->
     <Style Selector="^:error">
-      <Setter Property="BorderBrush" Value="#F56C6C" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDanger}" />
     </Style>
 
     <!--  Focus Pressed State  -->
-    <Style Selector="^:focus">
-      <Setter Property="BorderBrush" Value="#409EFF" />
+    <Style Selector="^:focus:not(:error):not(:disabled) /template/ Border#Background, ^:dropdownopen:not(:error):not(:disabled) /template/ Border#Background">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
     </Style>
 
     <!--  Disabled State  -->
     <Style Selector="^:disabled">
-      <Setter Property="Background" Value="#F5F7FA" />
-      <Setter Property="BorderBrush" Value="#E4E7ED" />
-      <Setter Property="Foreground" Value="#C0C4CC" />
-      <Setter Property="PlaceholderForeground" Value="#C0C4CC" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource ProductControlDisabledText}" />
+    </Style>
+
+    <Style Selector="^:disabled /template/ Label#DropDownGlyph">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
 
     <!-- 阻抗列表中的刺激物理通道选择器使用紧凑布局，不影响其他 ComboBox。 -->

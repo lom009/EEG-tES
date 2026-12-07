@@ -55,6 +55,14 @@
                 Foreground="{DynamicResource ProductTextMuted}"
                 IsVisible="{TemplateBinding ShowStimulationChannel}"
               >
+                <ComboBox.Styles>
+                  <Style Selector="ComboBox:pointerover:not(:disabled) /template/ Border#Background">
+                    <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+                  </Style>
+                  <Style Selector="ComboBox:disabled /template/ Border#Background">
+                    <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+                  </Style>
+                </ComboBox.Styles>
                 <ComboBox.ItemTemplate>
                   <DataTemplate x:DataType="pages:StimulationChannelOptionViewModel">
                     <TextBlock Text="{Binding UiLabel}" />
@@ -103,6 +111,9 @@
     <Style Selector="^:selected /template/ Border#ItemSurface">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^ /template/ ComboBox#StimulationChannelSelector:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
     <Style Selector="^:channel-conflict /template/ ComboBox#StimulationChannelSelector">
       <Setter Property="BorderBrush" Value="{DynamicResource ProductBad}" />

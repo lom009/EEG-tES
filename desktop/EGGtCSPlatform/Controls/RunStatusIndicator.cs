@@ -25,6 +25,8 @@ namespace EGGtCSPlatform.Controls;
 [TemplatePart("PART_StatusIcon", typeof(TextBlock))]
 public class RunStatusIndicator : TemplatedControl
 {
+    public RunStatusIndicator() => PseudoClasses.Add(":standby");
+
     public static readonly StyledProperty<ExperimentRunStage> StateProperty =
         AvaloniaProperty.Register<RunStatusIndicator, ExperimentRunStage>(nameof(State));
 
@@ -61,6 +63,7 @@ public class RunStatusIndicator : TemplatedControl
         base.OnPropertyChanged(change);
         if (change.Property != StateProperty)
             return;
+        PseudoClasses.Set(":standby", State == ExperimentRunStage.Standby);
         PseudoClasses.Set(
             ":active",
             State

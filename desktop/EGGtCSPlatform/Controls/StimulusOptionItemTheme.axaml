@@ -39,7 +39,7 @@
     </Setter>
     <Style Selector="^:selected /template/ Border#OptionBorder">
       <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ProductRoleSelected}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
     </Style>
     <Style Selector="^:selected">
       <Setter Property="Foreground" Value="White" />
@@ -58,7 +58,22 @@
       <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="^:pointerover /template/ Border#OptionBorder">
-      <Setter Property="BorderBrush" Value="#7077D9" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:selected:pointerover /template/ Border#OptionBorder">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:pressed:not(:selected) /template/ Border#OptionBorder">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:selected:pressed /template/ Border#OptionBorder">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.55" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

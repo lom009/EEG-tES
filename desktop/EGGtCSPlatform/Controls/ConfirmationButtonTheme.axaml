@@ -8,9 +8,19 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Height" Value="36" />
-    <Setter Property="Background" Value="#4148C5" />
+    <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Foreground" Value="White" />
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurfaceSubtle}" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

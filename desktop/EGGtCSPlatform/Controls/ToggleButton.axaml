@@ -51,7 +51,7 @@
             Padding="3"
             Margin="5"
             BorderThickness="2"
-            BorderBrush="{DynamicResource  ActiveGradient}"
+            BorderBrush="{DynamicResource ProductControlBorder}"
             CornerRadius="6"
             VerticalAlignment="Top"
           >
@@ -63,12 +63,12 @@
               </Transitions>
             </Border.Transitions>
 
-            <!-- White Dot -->
+            <!-- Thumb Dot -->
             <Border
               Width="10"
               Height="10"
               Margin="0 0 20 0"
-              Background="{DynamicResource PrimaryForeground}"
+              Background="{DynamicResource ProductControlTextSecondary}"
               CornerRadius="7"
             >
               <Border.Transitions>
@@ -84,7 +84,7 @@
             FontSize="{DynamicResource FontSize16}"
             Margin="-5 0 0 0"
             VerticalAlignment="Center"
-            Foreground="{DynamicResource PrimaryForeground}"
+            Foreground="{DynamicResource ProductControlText}"
             Text="{TemplateBinding Content}"
             Background="Transparent"
             TextWrapping="Wrap"
@@ -95,6 +95,11 @@
 
     <Style Selector="^:pressed /template/ Border#PART_ToggleButton">
       <Setter Property="RenderTransform" Value="scale(0.97)" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+
+    <Style Selector="^:pressed:checked /template/ Border#PART_ToggleButton">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
 
     <!-- Default style -->
@@ -102,7 +107,7 @@
 
     <!-- Unchecked style -->
     <Style Selector="^:not(:checked) /template/ Border#PART_ToggleButton">
-      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
 
       <Style Selector="^ Border">
         <Setter Property="Opacity" Value="0.7"></Setter>
@@ -111,58 +116,61 @@
 
     <!-- IsChecked style -->
     <Style Selector="^:checked /template/ Border#PART_ToggleButton">
-      <Setter Property="Background" Value="{DynamicResource ActiveGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
 
       <Style Selector="^ Border">
+        <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
         <Setter Property="Margin" Value="20 0 0 0"></Setter>
       </Style>
     </Style>
 
     <!-- Indeterminant style -->
     <Style Selector="^:indeterminate /template/ Border#PART_ToggleButton">
-      <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
 
       <Style Selector="^ Border">
-        <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}"></Setter>
         <Setter Property="Margin" Value="10 0 10 0"></Setter>
       </Style>
     </Style>
 
     <!-- On Hover style -->
     <Style Selector="^:pointerover /template/ Border#PART_ToggleButton">
-      <Setter Property="BorderBrush" Value="{DynamicResource HoverGradient}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
     <Style Selector="^:pointerover:checked /template/ Border#PART_ToggleButton">
-      <Setter Property="Background" Value="{DynamicResource HoverGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
     <Style Selector="^:pointerover:indeterminate /template/ Border#PART_ToggleButton">
-      <Setter Property="Background" Value="{DynamicResource HoverGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
     </Style>
 
     <!-- Disabled style -->
     <Style Selector="^:disabled">
       <Style Selector="^ /template/ Border#PART_ToggleButton">
-        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
-        <Setter Property="Background" Value="Transparent"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}"></Setter>
+        <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}"></Setter>
 
         <Style Selector="^ Border">
-          <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
+          <Setter Property="Background" Value="{DynamicResource ProductControlDisabledText}"></Setter>
         </Style>
       </Style>
 
       <Style Selector="^ /template/ TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
+        <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"></Setter>
         <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
       </Style>
     </Style>
 
     <Style Selector="^:disabled:checked">
       <Style Selector="^ /template/ Border#PART_ToggleButton">
-        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
-        <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductDisabled}"></Setter>
+        <Setter Property="Background" Value="{DynamicResource ProductDisabled}"></Setter>
 
         <Style Selector="^ Border">
-          <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"></Setter>
+          <Setter Property="Background" Value="{DynamicResource ProductSurface}"></Setter>
         </Style>
       </Style>
     </Style>

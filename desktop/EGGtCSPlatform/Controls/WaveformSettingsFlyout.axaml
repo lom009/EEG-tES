@@ -40,14 +40,14 @@
                   FontFamily="{DynamicResource AlibabaPuHuiTi}"
                   FontWeight="Medium"
                   FontSize="{DynamicResource FontSize15}"
-                  Foreground="#26364E"
+                  Foreground="{DynamicResource ProductTextStrong}"
                   Text="波形显示设置"
                 />
                 <Grid ColumnDefinitions="84,*">
                   <TextBlock
                     VerticalAlignment="Center"
                     FontSize="{DynamicResource FontSize13}"
-                    Foreground="#7C8BA0"
+                    Foreground="{DynamicResource ProductWaveformSettingsLabel}"
                     Text="导联布局"
                   />
                   <ComboBox
@@ -65,7 +65,7 @@
                 <Border Height="1" Background="#EEF1F5" />
                 <TextBlock
                   FontSize="{DynamicResource FontSize13}"
-                  Foreground="#7C8BA0"
+                  Foreground="{DynamicResource ProductWaveformSettingsLabel}"
                   Text="异常详情"
                 />
                 <ItemsControl

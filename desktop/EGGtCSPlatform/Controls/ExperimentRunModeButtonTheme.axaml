@@ -12,7 +12,7 @@
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="#34455D" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductRunControlText}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
@@ -27,8 +27,8 @@
         </Border>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:pointerover /template/ Border">
-      <Setter Property="Background" Value="#0A7357DA" />
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
     </Style>
     <Style Selector="^:disabled">
       <Setter Property="Opacity" Value="0.72" />

@@ -11,7 +11,7 @@
     BasedOn="{StaticResource RunPagePrimaryButtonTheme}"
   >
     <Setter Property="Height" Value="32" />
-    <Setter Property="Background" Value="#4146C5" />
+    <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="CornerRadius" Value="5" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
   </ControlTheme>

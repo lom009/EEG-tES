@@ -47,7 +47,7 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:selected /template/ Border#SelectionBackground">
-      <Setter Property="Background" Value="#80FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurfaceTranslucent}" />
       <Setter Property="BorderBrush" Value="White" />
     </Style>
     <Style Selector="^:selected /template/ TextBlock#ModeTitle">
@@ -56,7 +56,7 @@
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="^:pointerover /template/ Border#SelectionBackground">
-      <Setter Property="Background" Value="#F7F8FC" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

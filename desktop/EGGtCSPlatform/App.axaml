@@ -4,18 +4,12 @@
   x:Class="EGGtCSPlatform.App"
   xmlns:local="clr-namespace:EGGtCSPlatform"
   xmlns:vc="clr-namespace:EGGtCSPlatform.ValueConverters"
-  RequestedThemeVariant="Default"
+  RequestedThemeVariant="Light"
 >
-  <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
   <Application.DataTemplates>
     <local:ViewLocator />
   </Application.DataTemplates>
-
-  <Application.Styles>
-    <FluentTheme />
-    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-  </Application.Styles>
 
   <Application.Resources>
     <ResourceDictionary>
@@ -155,6 +149,30 @@
         <MergeResourceInclude Source="/Controls/ExperimentRunActions.axaml"></MergeResourceInclude>
         <MergeResourceInclude Source="/Controls/DateSelectionPicker.axaml" />
       </ResourceDictionary.MergedDictionaries>
+
+      <!-- Fluent accent and interaction resources aligned to ProductPrimary. -->
+      <StaticResource x:Key="SystemAccentColor" ResourceKey="ProductColorPrimary" />
+      <StaticResource x:Key="SystemAccentColorLight1" ResourceKey="ProductColorPrimaryHover" />
+      <StaticResource x:Key="SystemAccentColorLight2" ResourceKey="ProductColorPrimaryLight2" />
+      <StaticResource x:Key="SystemAccentColorLight3" ResourceKey="ProductColorPrimaryLight3" />
+      <StaticResource x:Key="SystemAccentColorDark1" ResourceKey="ProductColorPrimaryPressed" />
+      <StaticResource x:Key="SystemAccentColorDark2" ResourceKey="ProductColorPrimaryDark2" />
+      <StaticResource x:Key="SystemAccentColorDark3" ResourceKey="ProductColorPrimaryDark3" />
+      <StaticResource x:Key="SystemControlHighlightAccentBrush" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="SystemControlFocusVisualPrimaryBrush" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="ProductPrimarySelection" />
+      <StaticResource x:Key="ScrollBarThumbFillPointerOver" ResourceKey="ProductPrimaryHover" />
+      <StaticResource x:Key="ScrollBarThumbFillPressed" ResourceKey="ProductPrimaryPressed" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPointerOver" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="ScrollBarButtonArrowForegroundPressed" ResourceKey="ProductPrimaryPressed" />
+      <StaticResource x:Key="DataGridCellFocusVisualPrimaryBrush" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="DataGridDropLocationIndicatorBackground" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="DataGridColumnHeaderHoveredBackgroundBrush" ResourceKey="ProductPrimarySurface" />
+      <StaticResource x:Key="DataGridColumnHeaderPressedBackgroundBrush" ResourceKey="ProductPrimarySelection" />
+      <StaticResource x:Key="DataGridRowSelectedBackgroundBrush" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" ResourceKey="ProductPrimary" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredBackgroundBrush" ResourceKey="ProductPrimaryHover" />
+      <StaticResource x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" ResourceKey="ProductPrimaryHover" />
     </ResourceDictionary>
 
     <vc:BooleanToBoldFontConverter x:Key="BooleanToBoldFontConverter" />
@@ -233,11 +251,6 @@
 
     <!-- Existing Gradient Stop Colors -->
     <Color x:Key="DefaultGradientStopColor">#333B5A</Color>
-    <Color x:Key="ActiveTextStopColor">#7C59CD</Color>
-    <Color x:Key="ActiveGradientColor1">#6633DD</Color>
-    <Color x:Key="ActiveGradientColor2">#431B9F</Color>
-    <Color x:Key="HoverGradientColor1">#00ffff</Color>
-    <Color x:Key="HoverGradientColor2">#ff00ff</Color>
     <Color x:Key="SuccessGradientColor1">#00ff00</Color>
     <Color x:Key="SuccessGradientColor2">#009900</Color>
     <Color x:Key="SuccessHoverGradientColor1">#44ff44</Color>
@@ -302,26 +315,6 @@
     <LinearGradientBrush x:Key="DefaultGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
       <GradientStop Offset="0" Color="{DynamicResource DefaultGradientStopColor}"></GradientStop>
       <GradientStop Offset="1" Color="{DynamicResource DefaultGradientStopColor}"></GradientStop>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="ActiveGradientText" StartPoint="0%, 0%" EndPoint="100%, 0%">
-      <GradientStop Offset="0" Color="{DynamicResource ActiveTextStopColor}"></GradientStop>
-      <GradientStop Offset="1" Color="{DynamicResource ActiveTextStopColor}"></GradientStop>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="ActiveGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
-      <GradientStop Offset="0" Color="{DynamicResource ActiveGradientColor1}"></GradientStop>
-      <GradientStop Offset="1" Color="{DynamicResource ActiveGradientColor2}"></GradientStop>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="ActiveHoverGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
-      <GradientStop Offset="0" Color="{DynamicResource ActiveGradientColor1}"></GradientStop>
-      <GradientStop Offset="1" Color="{DynamicResource ActiveGradientColor1}"></GradientStop>
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="HoverGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
-      <GradientStop Offset="0" Color="{DynamicResource HoverGradientColor1}"></GradientStop>
-      <GradientStop Offset="1" Color="{DynamicResource HoverGradientColor2}"></GradientStop>
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="SuccessGradient" StartPoint="0%, 0%" EndPoint="100%, 0%">
@@ -409,7 +402,11 @@
     <x:Double x:Key="FontSize28">28</x:Double>
     <x:Double x:Key="FontSize32">32</x:Double>
     <x:Double x:Key="FontSize34">34</x:Double>
+    <x:Double x:Key="FontSize40">40</x:Double>
     <x:Double x:Key="FontSize43">43</x:Double>
+    <x:Double x:Key="FontSize49">49</x:Double>
+    <x:Double x:Key="FontSize52">52</x:Double>
+    <x:Double x:Key="FontSize54">54</x:Double>
 
     <!-- ==================== -->
     <!--   Icon Resources     -->
@@ -428,4 +425,14 @@
     </StreamGeometry>
     <StreamGeometry x:Key="SortIcon">M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z</StreamGeometry>
   </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="{StaticResource ProductColorPrimary}" />
+        <ColorPaletteResources x:Key="Dark" Accent="{StaticResource ProductColorPrimary}" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+  </Application.Styles>
 </Application>

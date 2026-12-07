@@ -18,13 +18,21 @@
             Progress="{TemplateBinding Progress}"
             State="{TemplateBinding State}"
           />
-          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="3">
+          <Image
+            x:Name="PART_StandbyArtwork"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsHitTestVisible="False"
+            Source="{SvgImage /Assets/Images/experiment-run-standby-ring.svg}"
+            Stretch="None"
+          />
+          <StackPanel x:Name="PART_StatusContent" HorizontalAlignment="Center" Spacing="3">
             <TextBlock
               x:Name="PART_StatusIcon"
               HorizontalAlignment="Center"
               FontFamily="{DynamicResource Icon-FontFamily}"
-              FontSize="25"
-              Foreground="#788AA1"
+              FontSize="{DynamicResource FontSize32}"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="&#xe600;"
             />
             <TextBlock
@@ -33,8 +41,9 @@
               HorizontalAlignment="Center"
               FontFamily="{DynamicResource AlibabaPuHuiTi}"
               FontWeight="Medium"
-              FontSize="{DynamicResource FontSize11}"
-              Foreground="#60738B"
+              FontSize="{DynamicResource FontSize14}"
+              LineHeight="{DynamicResource FontSize18}"
+              Foreground="{DynamicResource ProductTextMuted}"
               Text="{TemplateBinding Text}"
               TextAlignment="Center"
               TextWrapping="Wrap"
@@ -43,23 +52,32 @@
         </Grid>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:active /template/ TextBlock#PART_StatusIcon">
-      <Setter Property="Foreground" Value="#36A66F" />
+    <Style Selector="^ /template/ Image#PART_StandbyArtwork">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="^:active /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#36A66F" />
+    <Style Selector="^ /template/ StackPanel#PART_StatusContent">
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="^:completed /template/ TextBlock#PART_StatusIcon">
-      <Setter Property="Foreground" Value="#36A86A" />
+    <Style Selector="^:standby /template/ controls|RunStatusRingSurface,
+                     ^:standby /template/ TextBlock#PART_StatusIcon">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
-    <Style Selector="^:completed /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#36A86A" />
+    <Style Selector="^:standby /template/ Image#PART_StandbyArtwork">
+      <Setter Property="IsVisible" Value="True" />
     </Style>
-    <Style Selector="^:danger /template/ TextBlock#PART_StatusIcon">
-      <Setter Property="Foreground" Value="#E65058" />
+    <Style Selector="^:standby /template/ StackPanel#PART_StatusContent">
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,64.35,0,0" />
     </Style>
-    <Style Selector="^:danger /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#E65058" />
+    <Style Selector="^:active /template/ TextBlock#PART_StatusIcon,
+                     ^:active /template/ TextBlock#PART_StatusText,
+                     ^:completed /template/ TextBlock#PART_StatusIcon,
+                     ^:completed /template/ TextBlock#PART_StatusText">
+      <Setter Property="Foreground" Value="{DynamicResource ProductFeedbackSuccessText}" />
+    </Style>
+    <Style Selector="^:danger /template/ TextBlock#PART_StatusIcon,
+                     ^:danger /template/ TextBlock#PART_StatusText">
+      <Setter Property="Foreground" Value="{DynamicResource ProductFeedbackErrorText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

@@ -10,6 +10,7 @@
     <Setter Property="Width" Value="25.3333" />
     <Setter Property="Height" Value="25.3333" />
     <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Grid Width="25.3333" Height="25.3333">
@@ -22,13 +23,21 @@
             BoxShadow="0 0 3 0 #26051F48"
             CornerRadius="10"
           />
-          <Image
-            Width="25.3333"
-            Height="25.3333"
-            Source="{SvgImage /Assets/Images/stimulus-figma/slider-thumb.svg}"
-          />
+          <Canvas IsHitTestVisible="False">
+            <Path Fill="{TemplateBinding Foreground}"
+                  Data="M10.3947 8.66667C10.7082 8.66684 10.962 8.92141 10.962 9.23503V16.0983C10.962 16.4119 10.7082 16.6665 10.3947 16.6667C10.0809 16.6667 9.82629 16.412 9.82629 16.0983V9.23503C9.82629 8.9213 10.0809 8.66667 10.3947 8.66667ZM12.6671 8.66667C12.9808 8.66667 13.2355 8.92131 13.2355 9.23503V16.0983C13.2355 16.412 12.9808 16.6667 12.6671 16.6667C12.3534 16.6667 12.0988 16.412 12.0988 16.0983V9.23503C12.0988 8.9213 12.3534 8.66667 12.6671 8.66667ZM14.9386 8.66667C15.2523 8.66667 15.507 8.9213 15.507 9.23503V16.0983C15.507 16.412 15.2523 16.6667 14.9386 16.6667C14.6249 16.6666 14.3702 16.412 14.3702 16.0983V9.23503C14.3702 8.92135 14.6249 8.66674 14.9386 8.66667Z" />
+          </Canvas>
         </Grid>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

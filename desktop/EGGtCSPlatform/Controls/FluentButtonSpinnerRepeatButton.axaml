@@ -7,11 +7,14 @@
 >
   <ControlTheme x:Key="FluentButtonSpinnerRepeatButton" TargetType="RepeatButton">
     <Setter Property="MinWidth" Value="34" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="Template">
       <ControlTemplate>
         <ContentPresenter
           x:Name="PART_ContentPresenter"
           Background="{TemplateBinding Background}"
+          Foreground="{TemplateBinding Foreground}"
           BorderBrush="{TemplateBinding BorderBrush}"
           BorderThickness="{TemplateBinding BorderThickness}"
           Content="{TemplateBinding Content}"
@@ -23,16 +26,18 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource RepeatButtonBackgroundPointerOver}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
 
     <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource RepeatButtonBackgroundPressed}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
 
     <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource RepeatButtonBackgroundDisabled}" />
-      <Setter Property="Foreground" Value="{DynamicResource RepeatButtonForegroundDisabled}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

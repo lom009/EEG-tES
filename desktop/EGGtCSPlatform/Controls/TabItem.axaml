@@ -16,8 +16,9 @@
 
   <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
-    <Setter Property="Background" Value="{DynamicResource TabItemHeaderBackgroundUnselected}" />
-    <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlTextSecondary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Margin" Value="0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -34,7 +35,7 @@
           <Grid>
             <Border
               BorderBrush="{TemplateBinding BorderBrush}"
-              BorderThickness="2"
+              BorderThickness="1"
               CornerRadius="10 10 0 0"
             >
               <ContentPresenter
@@ -44,6 +45,7 @@
                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                 Content="{TemplateBinding Header}"
                 ContentTemplate="{TemplateBinding ContentTemplate}"
+                Foreground="{TemplateBinding Foreground}"
               />
             </Border>
           </Grid>
@@ -51,27 +53,39 @@
       </ControlTemplate>
     </Setter>
 
-    <Style Selector="^">
-      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHoverBackground}"></Setter>
-    </Style>
-
     <!--  PointerOver state  -->
     <Style Selector="^:pointerover">
-      <Setter Property="Background" Value="{DynamicResource DefaultGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryBorderSubtle}" />
+    </Style>
+
+    <!--  Pressed state  -->
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
 
     <!--  Selected state  -->
     <!--  We don't use selector to PART_LayoutRoot, so developer can override selected item background with TabStripItem.Background  -->
     <Style Selector="^:selected">
-      <Setter Property="Background" Value="{DynamicResource ActiveGradient}" />
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ActiveGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+
+    <Style Selector="^:selected:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
 
     <!--  Disabled state  -->
     <Style Selector="^:disabled">
-      <Setter Property="Background" Value="{DynamicResource DefaultGradient}" />
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

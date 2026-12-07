@@ -24,12 +24,24 @@
           </Border>
         </ControlTemplate>
       </Setter>
+      <Style Selector="^:pointerover:not(:checked) /template/ Border#TabSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      </Style>
       <Style Selector="^:checked /template/ Border#TabSurface">
         <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
         <Setter Property="BoxShadow" Value="0 4 4 0 #400018CC" />
       </Style>
-      <Style Selector="^:checked">
+      <Style Selector="^:checked:pointerover /template/ Border#TabSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#TabSurface">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
+      <Style Selector="^:checked, ^:pressed">
         <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Opacity" Value="0.55" />
       </Style>
     </ControlTheme>
 
@@ -64,6 +76,9 @@
           </Border>
         </ControlTemplate>
       </Setter>
+      <Style Selector="^:pointerover:not(:checked):not(.red):not(.blue) /template/ Border#RoleSurface">
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
       <Style Selector="^:checked /template/ Path#SelectedCheck">
         <Setter Property="IsVisible" Value="True" />
       </Style>
@@ -107,6 +122,19 @@
       <Setter Property="CornerRadius" Value="{StaticResource ProductControlRadius}" />
       <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}" />
       <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryBorderSubtle}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+      </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="ElectrodePrimaryButtonTheme" TargetType="Button">
@@ -118,6 +146,12 @@
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
       <Style Selector="^:disabled">
         <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
         <Setter Property="Foreground" Value="{DynamicResource ProductSurfaceSubtle}" />

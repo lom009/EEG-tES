@@ -39,7 +39,7 @@
   </ControlTheme>
   <DataTemplate x:Key="HistoryElectrodePointTemplate" x:DataType="pages:ElectrodePointViewModel">
     <Border Height="20" Padding="8,0" Margin="0,0,4,4" Background="{DynamicResource ProductStimulusBorder}" CornerRadius="16">
-      <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSize12}" FontWeight="SemiBold" VerticalAlignment="Center"/>
     </Border>
   </DataTemplate>
   <!-- Figma 248:3704. Scoped themes preserve ComboBox, CheckBox and calendar behavior. -->
@@ -48,7 +48,7 @@
     <Setter Property="Padding" Value="12,6"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="Template">
@@ -70,13 +70,25 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover /template/ Border#ItemSurface">
-      <Setter Property="Background" Value="{DynamicResource ProductTabSurface}"/>
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}"/>
     </Style>
     <Style Selector="^:selected">
       <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}"/>
     </Style>
     <Style Selector="^:selected /template/ Border#ItemSurface">
-      <Setter Property="Background" Value="{DynamicResource ProductTabSurface}"/>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}"/>
+    </Style>
+    <Style Selector="^:selected:pointerover:not(:pressed) /template/ Border#ItemSurface">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}"/>
+    </Style>
+    <Style Selector="^:pressed, ^:selected:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}"/>
+    </Style>
+    <Style Selector="^:pressed /template/ Border#ItemSurface, ^:selected:pressed /template/ Border#ItemSurface">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}"/>
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"/>
     </Style>
   </ControlTheme>
   <ControlTheme x:Key="HistoryComboBoxTheme" TargetType="ComboBox">
@@ -88,7 +100,7 @@
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="Cursor" Value="Hand"/>
@@ -111,15 +123,16 @@
             ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
             Foreground="{TemplateBinding Foreground}"
           />
-          <Image
-            x:Name="DropDownIcon"
+          <Canvas
             Grid.Column="1"
             Width="20"
             Height="20"
             Margin="0,0,8,0"
+            VerticalAlignment="Center"
             IsHitTestVisible="False"
-            Source="{SvgImage /Assets/Images/history/down.svg}"
-          />
+          >
+            <Path x:Name="DropDownIcon" Fill="{DynamicResource ProductPrimary}" Data="M10 10.9758L14.125 6.85083L15.3033 8.03L10 13.3333L4.69667 8.03L5.875 6.85167L10 10.9767V10.9758Z" />
+          </Canvas>
           <Popup
             Name="PART_Popup"
             MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
@@ -146,11 +159,25 @@
         </Grid>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:focus /template/ Border#PART_Background">
+    <Style Selector="^:focus /template/ Border#PART_Background, ^:dropdownopen /template/ Border#PART_Background">
       <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}"/>
     </Style>
-    <Style Selector="^:pointerover /template/ Border#PART_Background">
-      <Setter Property="BorderBrush" Value="{DynamicResource ProductTextMuted}"/>
+    <Style Selector="^:pointerover:not(:focus):not(:dropdownopen) /template/ Border#PART_Background">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}"/>
+    </Style>
+    <Style Selector="^:pressed:not(:disabled) /template/ Border#PART_Background">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}"/>
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"/>
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Background">
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}"/>
+    </Style>
+    <Style Selector="^:disabled /template/ Path#DropDownIcon">
+      <Setter Property="Fill" Value="{DynamicResource ProductControlDisabledText}"/>
     </Style>
   </ControlTheme>
   <ControlTheme
@@ -159,17 +186,11 @@
     BasedOn="{StaticResource HistoryComboBoxTheme}"
   >
     <Setter Property="CornerRadius" Value="2"/>
-    <Style Selector="^ /template/ Image#DropDownIcon">
-      <Setter Property="Source" Value="{SvgImage /Assets/Images/history/page-size.svg}"/>
-      <Setter Property="Width" Value="24"/>
-      <Setter Property="Height" Value="24"/>
-      <Setter Property="Margin" Value="0"/>
-    </Style>
   </ControlTheme>
   <ControlTheme x:Key="HistoryCheckBoxTheme" TargetType="CheckBox">
     <Setter Property="MinHeight" Value="20"/>
     <Setter Property="Padding" Value="0"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template">
@@ -177,6 +198,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
           <Grid Width="16" Height="16">
             <Border
+              x:Name="CheckBoxBorder"
               Background="{DynamicResource ProductSurface}"
               BorderBrush="#BAC4D3"
               BorderThickness="1"
@@ -206,6 +228,13 @@
         </StackPanel>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover /template/ Border#CheckBoxBorder">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}"/>
+    </Style>
+    <Style Selector="^:pressed /template/ Border#CheckBoxBorder">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}"/>
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}"/>
+    </Style>
     <Style Selector="^:checked /template/ Image#CheckedIcon">
       <Setter Property="IsVisible" Value="True"/>
     </Style>
@@ -223,7 +252,7 @@
     <Setter Property="CornerRadius" Value="4"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
     <Setter Property="Template">
       <ControlTemplate>
@@ -257,10 +286,14 @@
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="MinHeight" Value="30"/>
                 <Setter Property="Height" Value="30"/>
-                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
               </Style>
               <Style Selector="TextBox#PART_TextBox /template/ Border:nth-child(2)">
                 <Setter Property="Background" Value="{DynamicResource ProductSurface}"/>
+              </Style>
+              <Style Selector="TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement, TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
               </Style>
             </CalendarDatePicker.Styles>
           </CalendarDatePicker>

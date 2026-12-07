@@ -5,7 +5,7 @@
   x:CompileBindings="False"
 >
   <Design.PreviewWith>
-    <Border Padding="20" Background="#F5F7FA">
+    <Border Padding="20" Background="{DynamicResource ProductTrainingChip}">
       <!-- Add Controls for Previewer Here -->
       <StackPanel Spacing="10">
         <Label>Normal Label</Label>
@@ -24,7 +24,7 @@
   <!-- Template and base states from Avalonia.Themes.Fluent 12.1.1 (MIT); see Fluent.LICENSE.txt. -->
   <ControlTheme x:Key="{x:Type Label}" TargetType="Label">
     <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
-    <Setter Property="Foreground" Value="#303133" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     <Setter Property="Padding" Value="3" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -61,7 +61,7 @@
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
       <Setter Property="Padding" Value="0" />
       <Setter Property="Margin" Value="0 -5 0 0" />
-      <Setter Property="Foreground" Value="#F56C6C" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDanger}" />
     </Style>
     <Style Selector="^.sub2">
       <Setter Property="FontSize" Value="{DynamicResource FontSize11}" />
@@ -69,24 +69,24 @@
       <Setter Property="Margin" Value="0 -5 0 0" />
     </Style>
     <Style Selector="^.success">
-      <Setter Property="Foreground" Value="#67C23A" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlSuccess}" />
     </Style>
     <Style Selector="^.info">
-      <Setter Property="Foreground" Value="#409EFF" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     </Style>
     <Style Selector="^.warning">
-      <Setter Property="Foreground" Value="#E6A23C" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlWarning}" />
     </Style>
     <Style Selector="^.alert, ^.danger, ^.error">
-      <Setter Property="Foreground" Value="#F56C6C" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDanger}" />
     </Style>
     <Style Selector="^:disabled">
-      <Setter Property="Foreground" Value="#C0C4CC" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="^.icon, ^.icon-only">
       <Setter Property="FontFamily" Value="{DynamicResource PhosphorFill}" />
-      <Setter Property="FontSize" Value="19" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize19}" />
       <Setter Property="Padding" Value="0 2.5 -0.4 3" />
       <Setter Property="Margin" Value="0 0 5 0" />
     </Style>
@@ -101,7 +101,7 @@
       </Setter>
       <Setter Property="Foreground" Value="#909399" />
       <Style Selector="^:pointerover">
-        <Setter Property="Foreground" Value="#409EFF" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
       </Style>
     </Style>
     <Style Selector="^.icon-outline">

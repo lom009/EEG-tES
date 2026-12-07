@@ -24,7 +24,7 @@
                 FontFamily="{DynamicResource AlibabaPuHuiTi}"
                 FontWeight="Regular"
                 FontSize="{DynamicResource FontSize14}"
-                Foreground="#232B38"
+                Foreground="{DynamicResource ProductText}"
                 HorizontalAlignment="Center"
                 Text="{TemplateBinding ChannelId}"
               />
@@ -47,6 +47,9 @@
             Margin="38,8,0,8"
             ZIndex="1"
             IsHitTestVisible="False"
+            FontFamily="{DynamicResource AlibabaPuHuiTi}"
+            FontSize="{DynamicResource FontSize11}"
+            Foreground="{DynamicResource ProductTextSlate}"
             ShowUnit="{TemplateBinding ShowAmplitudeUnit}"
             MaximumAmplitude="{TemplateBinding MaximumAmplitude}"
           />
@@ -56,7 +59,7 @@
               ContinuousStimulationOverlay="{TemplateBinding ContinuousStimulationOverlay}"
               ChannelId="{TemplateBinding ChannelId}"
               ClipToBounds="True"
-              GridBrush="#E2E8F2"
+              GridBrush="{DynamicResource ProductStimulusInputBorder}"
               HoverState="{TemplateBinding HoverState}"
               DataAvailableThrough="{TemplateBinding DataAvailableThrough}"
               LiveValue="{TemplateBinding LiveValue}"

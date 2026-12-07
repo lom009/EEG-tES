@@ -15,8 +15,8 @@
       <ControlTemplate>
         <Border
           Padding="{TemplateBinding Padding}"
-          Background="#80FFFFFF"
-          BorderBrush="#FFFFFF"
+          Background="{DynamicResource ProductSurfaceTranslucent}"
+          BorderBrush="{DynamicResource ProductSurface}"
           BorderThickness="1"
           BoxShadow="0 4 12 0 #17AE00B4"
           CornerRadius="8"
@@ -31,20 +31,20 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
               <TextBlock
                 FontSize="{TemplateBinding FontSize}"
-                Foreground="#9536F3"
+                Foreground="{DynamicResource ProductAnode}"
                 Text="{TemplateBinding CurrentLabel}"
                 IsVisible="False"
               />
               <TextBlock
                 FontSize="{TemplateBinding FontSize}"
-                Foreground="#9536F3"
+                Foreground="{DynamicResource ProductAnode}"
                 Text="{TemplateBinding CurrentText}"
               />
             </StackPanel>
             <TextBlock
               HorizontalAlignment="Center"
               FontSize="{TemplateBinding FontSize}"
-              Foreground="#9536F3"
+              Foreground="{DynamicResource ProductAnode}"
               Text="{TemplateBinding StatusText}"
             />
           </StackPanel>

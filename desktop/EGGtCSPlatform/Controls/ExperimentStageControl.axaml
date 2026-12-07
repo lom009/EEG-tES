@@ -6,58 +6,108 @@
   x:CompileBindings="False"
 >
   <ControlTheme
+    x:Key="ExperimentStageUnitComboBoxTheme"
+    TargetType="ComboBox"
+    BasedOn="{StaticResource ExperimentRunCompactComboBoxTheme}"
+  >
+    <Setter Property="Padding" Value="12,6,8,6" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ProductControlRadius}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Style Selector="^.stage-unit-field /template/ ContentControl#PART_SelectedContent">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="{Binding Padding, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+    <Style Selector="^:not(:disabled) /template/ ContentControl#PART_SelectedContent">
+      <Setter Property="MaxWidth" Value="32" />
+    </Style>
+    <Style Selector="^ /template/ Path#PART_DropDownArrow">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme
     x:Key="{x:Type controls:ExperimentStageControl}"
     TargetType="controls:ExperimentStageControl"
   >
-    <Setter Property="MinHeight" Value="48" />
     <Setter Property="Template">
       <ControlTemplate>
         <Grid RowDefinitions="Auto,Auto">
           <Border
             x:Name="PART_StageCard"
-            Padding="8,6"
-            Background="White"
-            BorderBrush="#E8EDF5"
+            Padding="8,7"
+            Background="{DynamicResource ProductSurface}"
+            BorderBrush="{DynamicResource ProductResultTableDivider}"
             BorderThickness="1"
             CornerRadius="5"
           >
             <Grid>
-              <Grid ColumnDefinitions="60,110,82,*" ColumnSpacing="6">
+              <Grid ColumnDefinitions="74,72,72,*" ColumnSpacing="4">
                 <TextBlock
                   VerticalAlignment="Center"
                   FontFamily="{DynamicResource AlibabaPuHuiTi}"
                   FontWeight="Regular"
                   FontSize="{DynamicResource FontSize14}"
-                  Foreground="#232B38"
+                  Foreground="{DynamicResource ProductText}"
                   TextWrapping="NoWrap"
                   Text="{TemplateBinding Title}"
                 />
                 <controls:ExperimentDurationInput
                   x:Name="PART_DurationInput"
                   Grid.Column="1"
+                  Classes="stage-duration-field"
                   Height="32"
-                  Padding="8,0"
-                  Background="White"
-                  BorderBrush="#DDE4EE"
+                  Padding="8,7"
+                  Background="{DynamicResource ProductSurface}"
+                  BorderBrush="{DynamicResource ProductStimulusInputBorder}"
                   BorderThickness="1"
-                  CornerRadius="5"
-                  Foreground="#34455D"
-                  HorizontalContentAlignment="Center"
+                  CornerRadius="{DynamicResource ProductControlRadius}"
+                  Foreground="{DynamicResource ProductText}"
                   IsEnabled="{TemplateBinding IsDurationEditable}"
                   CommittedValue="{Binding DurationValue, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                   MaximumMilliseconds="{TemplateBinding DurationMaximumMilliseconds}"
                   MinimumMilliseconds="{TemplateBinding DurationMinimumMilliseconds}"
+                  ShowButtonSpinner="False"
                   StepMilliseconds="{TemplateBinding DurationStepMilliseconds}"
                   Unit="{TemplateBinding SelectedUnit}"
                   VerticalContentAlignment="Center"
-                />
+                >
+                  <controls:ExperimentDurationInput.Styles>
+                    <Style Selector="controls|ExperimentDurationInput.stage-duration-field /template/ TextBox#PART_TextBox">
+                      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                      <Setter Property="TextAlignment" Value="Left" />
+                      <Setter Property="LineHeight" Value="{DynamicResource FontSize18}" />
+                    </Style>
+                  </controls:ExperimentDurationInput.Styles>
+                </controls:ExperimentDurationInput>
                 <ComboBox
                   x:Name="PART_UnitSelector"
                   Grid.Column="2"
+                  Classes="stage-unit-field"
                   IsEnabled="{TemplateBinding IsDurationEditable}"
                   ItemsSource="{TemplateBinding Units}"
                   SelectedItem="{Binding SelectedUnit, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                  Theme="{StaticResource ExperimentRunCompactComboBoxTheme}"
+                  Theme="{StaticResource ExperimentStageUnitComboBoxTheme}"
+                >
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="pages:DurationUnitOption">
+                      <TextBlock LineHeight="{DynamicResource FontSize20}" Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Image
+                  Grid.Column="2"
+                  Width="20"
+                  Height="20"
+                  Margin="0,0,8,0"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Center"
+                  IsHitTestVisible="False"
+                  IsVisible="{Binding IsEffectivelyEnabled, ElementName=PART_UnitSelector}"
+                  Source="{SvgImage /Assets/Images/history/down.svg}"
                 />
                 <Grid Grid.Column="3">
                   <TextBlock
@@ -65,7 +115,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontSize="{DynamicResource FontSize12}"
-                    Foreground="#8A99AE"
+                    Foreground="{DynamicResource ProductTextSecondary}"
                     Text="{TemplateBinding StatusText}"
                   />
                   <Border
@@ -74,7 +124,7 @@
                     Height="32"
                     Padding="10,0"
                     HorizontalAlignment="Right"
-                    Background="#38A169"
+                    Background="{DynamicResource ProductExcellent}"
                     CornerRadius="5"
                     IsVisible="False"
                   >
@@ -88,7 +138,7 @@
                         FontFamily="{DynamicResource AlibabaPuHuiTi}"
                         FontWeight="Medium"
                         FontSize="{DynamicResource FontSize12}"
-                        Foreground="White"
+                        Foreground="{DynamicResource ProductSurface}"
                         Text="进行中"
                       />
                       <controls:RunLoadingSpinner Width="20" Height="20" />
@@ -105,7 +155,7 @@
             IsVisible="False"
             RadiusX="5"
             RadiusY="5"
-            Stroke="#36A66F"
+            Stroke="{DynamicResource ProductExcellent}"
             StrokeDashArray="4,3"
             StrokeThickness="1"
           />
@@ -113,8 +163,8 @@
             Grid.Row="1"
             Margin="8,2,4,0"
             FontSize="{DynamicResource FontSize11}"
-            Foreground="#D94B4B"
-            IsVisible="{Binding !!ValidationText, RelativeSource={RelativeSource TemplatedParent}}"
+            Foreground="{DynamicResource ProductFeedbackError}"
+            IsVisible="{Binding ValidationText, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
             Text="{TemplateBinding ValidationText}"
             TextTrimming="CharacterEllipsis"
           />
@@ -122,26 +172,26 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:running:acquisition /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="^:running:acquisition /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#36A66F" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductExcellent}" />
     </Style>
     <Style Selector="^:running:stimulation /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="^:running:stimulation /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#36A66F" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductExcellent}" />
     </Style>
     <Style Selector="^:running:blanking /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="^:running:recovery /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="#F0FAF4" />
-      <Setter Property="BorderBrush" Value="#8FD3AA" />
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackSuccessSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductExcellent}" />
     </Style>
     <Style Selector="^:running /template/ Rectangle#PART_RunningOutline">
       <Setter Property="IsVisible" Value="True" />
@@ -153,18 +203,18 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:completed /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#ECF2F8" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusBorder}" />
     </Style>
     <Style Selector="^:completed /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#32A56A" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductExcellent}" />
     </Style>
     <Style Selector="^:stopped /template/ Border#PART_StageCard">
-      <Setter Property="Background" Value="#FFF3F3" />
-      <Setter Property="BorderBrush" Value="#F1A1A1" />
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackErrorSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductFeedbackError}" />
     </Style>
     <Style Selector="^:stopped /template/ TextBlock#PART_StatusText">
-      <Setter Property="Foreground" Value="#E65058" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductFeedbackErrorText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

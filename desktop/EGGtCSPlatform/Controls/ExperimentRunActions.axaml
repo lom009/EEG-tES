@@ -21,16 +21,24 @@
               Theme="{StaticResource RunPageDangerButtonTheme}"
             >
               <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/experiment-run-emergency-stop.svg}" />
+                <Path
+                  Width="20"
+                  Height="20"
+                  VerticalAlignment="Center"
+                  Stretch="None"
+                  Data="M14.5833 2.08333L19.1667 10L14.5833 17.9167H5.41667L0.833333 10L5.41667 2.08333H14.5833ZM13.6225 3.75H6.3775L2.75917 10L6.3775 16.25H13.6225L17.2408 10L13.6225 3.75ZM9.16667 12.5H10.8333V14.1667H9.16667V12.5ZM9.16667 5.83333H10.8333V10.8333H9.16667V5.83333Z"
+                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                />
                 <TextBlock
                   Classes="experimentRunAction"
                   VerticalAlignment="Center"
-                  Foreground="White"
+                  FontWeight="SemiBold"
                   Text="紧急停止"
                 />
               </StackPanel>
             </Button>
             <Button
+              x:Name="PART_PrimaryAction"
               Grid.Column="2"
               Command="{TemplateBinding PrimaryCommand}"
               IsEnabled="{TemplateBinding IsPrimaryEnabled}"
@@ -41,7 +49,7 @@
                 <TextBlock
                   Classes="experimentRunAction"
                   VerticalAlignment="Center"
-                  Foreground="White"
+                  FontWeight="SemiBold"
                   Text="{TemplateBinding PrimaryText}"
                 />
                 <Path
@@ -49,7 +57,7 @@
                   Height="16"
                   VerticalAlignment="Center"
                   Data="M 0,0 L 12,8 L 0,16 Z"
-                  Fill="White"
+                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                   IsVisible="{TemplateBinding ShowStartIcon}"
                 />
               </StackPanel>
@@ -64,8 +72,20 @@
               Theme="{StaticResource RunPageDangerButtonTheme}"
             >
               <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/experiment-run-emergency-stop.svg}" />
-                <TextBlock Classes="experimentRunAction" VerticalAlignment="Center" Foreground="White" Text="紧急停止" />
+                <Path
+                  Width="20"
+                  Height="20"
+                  VerticalAlignment="Center"
+                  Stretch="None"
+                  Data="M14.5833 2.08333L19.1667 10L14.5833 17.9167H5.41667L0.833333 10L5.41667 2.08333H14.5833ZM13.6225 3.75H6.3775L2.75917 10L6.3775 16.25H13.6225L17.2408 10L13.6225 3.75ZM9.16667 12.5H10.8333V14.1667H9.16667V12.5ZM9.16667 5.83333H10.8333V10.8333H9.16667V5.83333Z"
+                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                />
+                <TextBlock
+                  Classes="experimentRunAction"
+                  VerticalAlignment="Center"
+                  FontWeight="SemiBold"
+                  Text="紧急停止"
+                />
               </StackPanel>
             </Button>
           </Grid>
@@ -81,22 +101,22 @@
               <Grid Width="18" Height="18" VerticalAlignment="Center">
                 <Path
                   Data="M 6,1 L 12,1 L 17,6 L 17,12 L 12,17 L 6,17 L 1,12 L 1,6 Z"
-                  Stroke="White"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                   StrokeThickness="1.5"
                 />
                 <TextBlock
                   Classes="experimentRunAction"
                   HorizontalAlignment="Center"
                   VerticalAlignment="Center"
-                  FontSize="11"
-                  Foreground="White"
+                  FontSize="{DynamicResource FontSize11}"
+                  FontWeight="SemiBold"
                   Text="!"
                 />
               </Grid>
               <TextBlock
                 Classes="experimentRunAction"
                 VerticalAlignment="Center"
-                Foreground="White"
+                FontWeight="SemiBold"
                 Text="{TemplateBinding CompletionText}"
               />
             </StackPanel>

@@ -10,11 +10,12 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Height" Value="44" />
     <Setter Property="Padding" Value="16,0" />
-    <Setter Property="Background" Value="#7357DA" />
-    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -27,12 +28,22 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Content="{TemplateBinding Content}"
+            Foreground="{TemplateBinding Foreground}"
           />
         </Border>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextSlate}" />
+    </Style>
     <Style Selector="^:disabled /template/ Border">
-      <Setter Property="Background" Value="#CCD2DC" />
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

@@ -54,6 +54,16 @@ public sealed class ExperimentPhaseTimeline : Control
         double
     >(nameof(ViewEnd), 5d);
 
+    public static readonly StyledProperty<double> FontSizeProperty = AvaloniaProperty.Register<
+        ExperimentPhaseTimeline,
+        double
+    >(nameof(FontSize), 12d);
+
+    static ExperimentPhaseTimeline()
+    {
+        AffectsRender<ExperimentPhaseTimeline>(FontSizeProperty);
+    }
+
     public IReadOnlyList<ExperimentTimelineSegment>? Segments
     {
         get => GetValue(SegmentsProperty);
@@ -84,6 +94,12 @@ public sealed class ExperimentPhaseTimeline : Control
         set => SetValue(ViewEndProperty, value);
     }
 
+    public double FontSize
+    {
+        get => GetValue(FontSizeProperty);
+        set => SetValue(FontSizeProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
@@ -91,13 +107,14 @@ public sealed class ExperimentPhaseTimeline : Control
             return;
 
         const double stageHeight = 24d;
+        var fontSize = ResolveFontSize();
         var maximum = Math.Max(0.001d, Maximum);
         var viewStart = Math.Clamp(ViewStart, 0d, maximum);
         var viewEnd = Math.Clamp(ViewEnd, viewStart, maximum);
         if (viewEnd - viewStart < 0.001d)
             viewEnd = Math.Min(maximum, viewStart + 0.001d);
         context.DrawRectangle(
-            new SolidColorBrush(Color.Parse("#F2F5F9")),
+            ResolveBrush("ProductTrainingChip", Brushes.WhiteSmoke),
             null,
             new Rect(0, 0, Bounds.Width, stageHeight),
             4d,
@@ -127,18 +144,23 @@ public sealed class ExperimentPhaseTimeline : Control
                     3d,
                     3d
                 );
-                var label = CreateText(segment.Label, 12d, Color.Parse(segment.Foreground));
+                var label = CreateText(
+                    segment.Label,
+                    fontSize,
+                    new SolidColorBrush(Color.Parse(segment.Foreground))
+                );
                 if (rect.Width >= 24d)
                 {
+                    var labelY = Math.Max(0d, (stageHeight - label.Height) / 2d);
                     using (context.PushClip(rect.Deflate(2d)))
-                        context.DrawText(label, new Point(rect.Center.X - label.Width / 2d, 5d));
+                        context.DrawText(label, new Point(rect.Center.X - label.Width / 2d, labelY));
                 }
             }
         }
 
         if (Segments is { Count: > 1 } adjacentSegments)
         {
-            var separatorPen = new Pen(Brushes.White, 1.5d);
+            var separatorPen = new Pen(ResolveBrush("ProductSurface", Brushes.White), 1.5d);
             for (var index = 1; index < adjacentSegments.Count; index++)
             {
                 var boundary = adjacentSegments[index].StartSeconds;
@@ -159,13 +181,13 @@ public sealed class ExperimentPhaseTimeline : Control
             var progressX =
                 (Progress - viewStart) / Math.Max(0.001d, viewEnd - viewStart) * Bounds.Width;
             context.DrawLine(
-                new Pen(new SolidColorBrush(Color.Parse("#7357DA")), 2d),
+                new Pen(ResolveBrush("ProductPrimary", Brushes.SlateBlue), 2d),
                 new Point(progressX, 0d),
                 new Point(progressX, stageHeight)
             );
         }
 
-        DrawTimeAxis(context, viewStart, viewEnd, stageHeight + 7d);
+        DrawTimeAxis(context, viewStart, viewEnd, stageHeight + 7d, fontSize);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -185,6 +207,7 @@ public sealed class ExperimentPhaseTimeline : Control
             || change.Property == ProgressProperty
             || change.Property == ViewStartProperty
             || change.Property == ViewEndProperty
+            || change.Property == FontSizeProperty
         )
             InvalidateVisual();
     }
@@ -192,25 +215,32 @@ public sealed class ExperimentPhaseTimeline : Control
     private void OnSegmentsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         InvalidateVisual();
 
-    private void DrawTimeAxis(DrawingContext context, double viewStart, double viewEnd, double top)
+    private void DrawTimeAxis(
+        DrawingContext context,
+        double viewStart,
+        double viewEnd,
+        double top,
+        double fontSize
+    )
     {
-        var axisPen = new Pen(new SolidColorBrush(Color.Parse("#DCE4EF")), 1d);
+        var axisPen = new Pen(ResolveBrush("ProductBorder", Brushes.LightGray), 1d);
+        var labelBrush = ResolveBrush("ProductTextSecondary", Brushes.SlateGray);
         context.DrawLine(axisPen, new Point(0d, top), new Point(Bounds.Width, top));
         var span = Math.Max(0.001d, viewEnd - viewStart);
         var interval = GetNiceInterval(span / Math.Max(2d, Math.Floor(Bounds.Width / 92d)));
         var firstTick = Math.Ceiling(viewStart / interval) * interval;
-        DrawTick(context, viewStart, viewStart, viewEnd, top, axisPen);
+        DrawTick(context, viewStart, viewStart, viewEnd, top, axisPen, fontSize, labelBrush);
+        var startLabel = CreateText(FormatAxisTime(viewStart), fontSize, labelBrush);
+        var endLabel = CreateText(FormatAxisTime(viewEnd), fontSize, labelBrush);
         for (var value = firstTick; value < viewEnd - interval * 0.05d; value += interval)
         {
             var x = (value - viewStart) / span * Bounds.Width;
-            var label = CreateText(FormatAxisTime(value), 12d, Color.Parse("#6B7D99"));
-            var startLabel = CreateText(FormatAxisTime(viewStart), 12d, Color.Parse("#6B7D99"));
-            var endLabel = CreateText(FormatAxisTime(viewEnd), 12d, Color.Parse("#6B7D99"));
+            var label = CreateText(FormatAxisTime(value), fontSize, labelBrush);
             if (x - label.Width / 2 > startLabel.Width + 6
                 && x + label.Width / 2 < Bounds.Width - endLabel.Width - 6)
-                DrawTick(context, value, viewStart, viewEnd, top, axisPen);
+                DrawTick(context, value, viewStart, viewEnd, top, axisPen, fontSize, labelBrush);
         }
-        DrawTick(context, viewEnd, viewStart, viewEnd, top, axisPen);
+        DrawTick(context, viewEnd, viewStart, viewEnd, top, axisPen, fontSize, labelBrush);
     }
 
     private void DrawTick(
@@ -219,12 +249,14 @@ public sealed class ExperimentPhaseTimeline : Control
         double viewStart,
         double viewEnd,
         double top,
-        IPen axisPen
+        IPen axisPen,
+        double fontSize,
+        IBrush labelBrush
     )
     {
         var x = (value - viewStart) / Math.Max(0.001d, viewEnd - viewStart) * Bounds.Width;
         context.DrawLine(axisPen, new Point(x, top), new Point(x, top + 4d));
-        var label = CreateText(FormatAxisTime(value), 12d, Color.Parse("#6B7D99"));
+        var label = CreateText(FormatAxisTime(value), fontSize, labelBrush);
         var labelX = Math.Clamp(x - label.Width / 2d, 0d, Math.Max(0d, Bounds.Width - label.Width));
         context.DrawText(label, new Point(labelX, top + 5d));
     }
@@ -246,18 +278,64 @@ public sealed class ExperimentPhaseTimeline : Control
     private static string FormatAxisTime(double seconds) =>
         ExperimentTimelineFormatter.Format(seconds);
 
-    private static FormattedText CreateText(string value, double size, Color color) =>
+    private double ResolveFontSize()
+    {
+        if (IsSet(FontSizeProperty) && double.IsFinite(FontSize) && FontSize > 0d)
+            return FontSize;
+        if (
+            this.TryFindResource("FontSize12", ActualThemeVariant, out var localResource)
+            && localResource is double localSize
+            && double.IsFinite(localSize)
+            && localSize > 0d
+        )
+            return localSize;
+        if (
+            Application.Current?.TryFindResource("FontSize12", out var appResource) == true
+            && appResource is double appSize
+            && double.IsFinite(appSize)
+            && appSize > 0d
+        )
+            return appSize;
+        return 12d;
+    }
+
+    private IBrush ResolveBrush(string key, IBrush fallback)
+    {
+        if (
+            this.TryFindResource(key, ActualThemeVariant, out var localResource)
+            && localResource is IBrush localBrush
+        )
+            return localBrush;
+        if (
+            Application.Current?.TryFindResource(key, out var appResource) == true
+            && appResource is IBrush appBrush
+        )
+            return appBrush;
+        return fallback;
+    }
+
+    private FontFamily ResolveFontFamily()
+    {
+        if (
+            this.TryFindResource("AlibabaPuHuiTi", ActualThemeVariant, out var localResource)
+            && localResource is FontFamily localFont
+        )
+            return localFont;
+        if (
+            Application.Current?.TryFindResource("AlibabaPuHuiTi", out var appResource) == true
+            && appResource is FontFamily appFont
+        )
+            return appFont;
+        return TimelineFontFamily;
+    }
+
+    private FormattedText CreateText(string value, double size, IBrush foreground) =>
         new(
             value,
             CultureInfo.CurrentCulture,
             FlowDirection.LeftToRight,
-            new Typeface(
-                Application.Current?.FindResource("AlibabaPuHuiTi") as FontFamily
-                    ?? TimelineFontFamily,
-                FontStyle.Normal,
-                FontWeight.Normal
-            ),
+            new Typeface(ResolveFontFamily(), FontStyle.Normal, FontWeight.Normal),
             size,
-            new SolidColorBrush(color)
+            foreground
         );
 }

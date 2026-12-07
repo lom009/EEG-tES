@@ -4,6 +4,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using EGGtCSPlatform.ViewModels.Pages;
 
 namespace EGGtCSPlatform.Controls;
@@ -26,15 +27,15 @@ public sealed class StimulusWaveformControl : Control
 {
     private const double ShamAlternatingActiveSegmentRatio = 0.1d;
     private const double ShamAlternatingRightSegmentStartRatio = 0.9d;
-    private static readonly IBrush GridBrush = new SolidColorBrush(Color.Parse("#E2EAF5"));
-    private static readonly IBrush AxisTextBrush = new SolidColorBrush(Color.Parse("#ACB7C8"));
-    private static readonly IBrush WaveformBrush = new SolidColorBrush(Color.Parse("#913CFF"));
-    private static readonly IPen GridPen = new Pen(GridBrush, 1);
-    private static readonly IPen WaveformPen = new Pen(WaveformBrush, 1.6);
-    private static readonly IPen TransitionPen = new Pen(
-        new SolidColorBrush(Color.Parse("#C99AFF")),
+    private static readonly IImmutableBrush GridBrush = new ImmutableSolidColorBrush(Color.Parse("#E2EAF5"));
+    private static readonly IImmutableBrush AxisTextBrush = new ImmutableSolidColorBrush(Color.Parse("#ACB7C8"));
+    private static readonly IImmutableBrush WaveformBrush = new ImmutableSolidColorBrush(Color.Parse("#913CFF"));
+    private static readonly IPen GridPen = new ImmutablePen(GridBrush, 1);
+    private static readonly IPen WaveformPen = new ImmutablePen(WaveformBrush, 1.6);
+    private static readonly IPen TransitionPen = new ImmutablePen(
+        new ImmutableSolidColorBrush(Color.Parse("#C99AFF")),
         0.8,
-        new DashStyle(new double[] { 2d, 2d }, 0d)
+        new ImmutableDashStyle(new double[] { 2d, 2d }, 0d)
     );
 
     public static readonly StyledProperty<WaveformDescriptor?> DescriptorProperty =

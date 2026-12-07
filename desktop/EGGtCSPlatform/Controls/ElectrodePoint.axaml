@@ -56,17 +56,17 @@
                 <Grid.Clip><EllipseGeometry Rect="0,0,40,40" /></Grid.Clip>
                 <Border Grid.Row="0" Background="{Binding StimulationColor}">
                   <Viewbox Stretch="Uniform" Margin="3,3,3,0" MaxHeight="20">
-                    <TextBlock Text="{Binding UiPositionLabel}" FontSize="11" FontWeight="Bold"
+                    <TextBlock Text="{Binding UiPositionLabel}" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
                                Foreground="{Binding StimulationForeground}" />
                   </Viewbox>
                 </Border>
                 <Border Grid.Row="1" Background="{Binding AcquisitionColor}">
-                  <TextBlock Text="{Binding AcquisitionLabel}" FontSize="11" FontWeight="Bold"
+                  <TextBlock Text="{Binding AcquisitionLabel}" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
                              HorizontalAlignment="Center" VerticalAlignment="Center"
                              Foreground="{Binding AcquisitionForeground}" />
                 </Border>
-                <Border Grid.Row="0" Height="2" Background="#FFFFFF" VerticalAlignment="Bottom">
-                  <Line IsVisible="{Binding ShowSharedDivider}" StartPoint="0,1" EndPoint="40,1" Stroke="#475569" StrokeThickness="1" StrokeDashArray="2,2" />
+                <Border Grid.Row="0" Height="2" Background="{DynamicResource ProductSurface}" VerticalAlignment="Bottom">
+                  <Line IsVisible="{Binding ShowSharedDivider}" StartPoint="0,1" EndPoint="40,1" Stroke="{DynamicResource ProductDividerStrong}" StrokeThickness="1" StrokeDashArray="2,2" />
                 </Border>
               </Grid>
             </Grid>
@@ -90,18 +90,18 @@
       <Setter Property="RenderTransform" Value="rotate(180deg)" />
     </Style>
     <Style Selector="^:stimulus /template/ Border#PointSurface, ^:red-stimulus /template/ Border#PointSurface, ^:blue-stimulus /template/ Border#PointSurface">
-      <Setter Property="Background" Value="#E9EBFF" />
-      <Setter Property="BorderBrush" Value="#3941B6" />
-      <Setter Property="BoxShadow" Value="0 4 8 0 #332F86FF" />
+      <Setter Property="Background" Value="{DynamicResource ProductElectrodeSelectedSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ProductElectrodeSelectedShadow}" />
     </Style>
     <Style Selector="^:acquisition /template/ Border#PointSurface, ^:reference /template/ Border#PointSurface, ^:ground /template/ Border#PointSurface">
-      <Setter Property="Background" Value="#E9EBFF" />
-      <Setter Property="BorderBrush" Value="#3941B6" />
-      <Setter Property="BoxShadow" Value="0 4 8 0 #332F86FF" />
+      <Setter Property="Background" Value="{DynamicResource ProductElectrodeSelectedSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="BoxShadow" Value="{DynamicResource ProductElectrodeSelectedShadow}" />
       <Setter Property="CornerRadius" Value="25" />
     </Style>
     <Style Selector="^:stimulus /template/ TextBlock#PointLabel, ^:red-stimulus /template/ TextBlock#PointLabel, ^:blue-stimulus /template/ TextBlock#PointLabel, ^:acquisition /template/ TextBlock#PointLabel, ^:reference /template/ TextBlock#PointLabel, ^:ground /template/ TextBlock#PointLabel">
-      <Setter Property="Foreground" Value="#3941B6" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     </Style>
     <Style Selector="^:excellent /template/ Border#PointSurface">
       <Setter Property="Background" Value="{DynamicResource ProductExcellent}" />

@@ -22,13 +22,6 @@ namespace EGGtCSPlatform.Controls;
 
 internal sealed class WaveformAmplitudeAxis : Control
 {
-    private static readonly IBrush Foreground = new SolidColorBrush(Color.Parse("#ACB7C8"));
-    private static readonly IPen TickPen = new Pen(Foreground, 1d)
-    {
-        LineCap = PenLineCap.Flat,
-        LineJoin = PenLineJoin.Miter,
-    };
-
     public static readonly StyledProperty<double> MaximumAmplitudeProperty =
         AvaloniaProperty.Register<WaveformAmplitudeAxis, double>(nameof(MaximumAmplitude), 200d);
 
@@ -37,9 +30,28 @@ internal sealed class WaveformAmplitudeAxis : Control
         bool
     >(nameof(ShowUnit));
 
+    public static readonly StyledProperty<double> FontSizeProperty = AvaloniaProperty.Register<
+        WaveformAmplitudeAxis,
+        double
+    >(nameof(FontSize), 11d);
+
+    public static readonly StyledProperty<FontFamily?> FontFamilyProperty =
+        AvaloniaProperty.Register<WaveformAmplitudeAxis, FontFamily?>(nameof(FontFamily));
+
+    public static readonly StyledProperty<IBrush?> ForegroundProperty = AvaloniaProperty.Register<
+        WaveformAmplitudeAxis,
+        IBrush?
+    >(nameof(Foreground));
+
     static WaveformAmplitudeAxis()
     {
-        AffectsRender<WaveformAmplitudeAxis>(MaximumAmplitudeProperty, ShowUnitProperty);
+        AffectsRender<WaveformAmplitudeAxis>(
+            MaximumAmplitudeProperty,
+            ShowUnitProperty,
+            FontSizeProperty,
+            FontFamilyProperty,
+            ForegroundProperty
+        );
     }
 
     public double MaximumAmplitude
@@ -54,11 +66,38 @@ internal sealed class WaveformAmplitudeAxis : Control
         set => SetValue(ShowUnitProperty, value);
     }
 
+    public double FontSize
+    {
+        get => GetValue(FontSizeProperty);
+        set => SetValue(FontSizeProperty, value);
+    }
+
+    public FontFamily? FontFamily
+    {
+        get => GetValue(FontFamilyProperty);
+        set => SetValue(FontFamilyProperty, value);
+    }
+
+    public IBrush? Foreground
+    {
+        get => GetValue(ForegroundProperty);
+        set => SetValue(ForegroundProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         base.Render(context);
         if (Bounds.Width <= 0d || Bounds.Height <= 0d)
             return;
+
+        var foreground = ResolveForeground();
+        var tickPen = new Pen(foreground, 1d)
+        {
+            LineCap = PenLineCap.Flat,
+            LineJoin = PenLineJoin.Miter,
+        };
+        var fontSize = ResolveFontSize();
+        var typeface = new Typeface(ResolveFontFamily());
 
         // Join the boundary ticks and axis in one path so both corners use a true miter join.
         var axis = new StreamGeometry();
@@ -70,7 +109,7 @@ internal sealed class WaveformAmplitudeAxis : Control
             geometry.LineTo(new Point(Bounds.Width + 4d, Bounds.Height));
             geometry.EndFigure(false);
         }
-        context.DrawGeometry(null, TickPen, axis);
+        context.DrawGeometry(null, tickPen, axis);
 
         for (var index = 0; index <= WaveformAmplitudeScale.IntervalCount; index++)
         {
@@ -78,11 +117,14 @@ internal sealed class WaveformAmplitudeAxis : Control
             var text = CreateText(
                 WaveformAmplitudeScale.FormatTick(
                     WaveformAmplitudeScale.GetTickValue(MaximumAmplitude, index)
-                )
+                ),
+                typeface,
+                fontSize,
+                foreground
             );
             if (index > 0 && index < WaveformAmplitudeScale.IntervalCount)
                 context.DrawLine(
-                    TickPen,
+                    tickPen,
                     new Point(Bounds.Width, y),
                     new Point(Bounds.Width + 4d, y)
                 );
@@ -92,7 +134,7 @@ internal sealed class WaveformAmplitudeAxis : Control
         if (!ShowUnit)
             return;
 
-        var unit = CreateText("μV");
+        var unit = CreateText("μV", typeface, fontSize, foreground);
         var centre = new Point(0d, unit.Width / 2d);
         using (context.PushTransform(Matrix.CreateRotation(-Math.PI / 2d, centre)))
             context.DrawText(
@@ -101,13 +143,74 @@ internal sealed class WaveformAmplitudeAxis : Control
             );
     }
 
-    private static FormattedText CreateText(string text) =>
+    private double ResolveFontSize()
+    {
+        if (IsSet(FontSizeProperty) && double.IsFinite(FontSize) && FontSize > 0d)
+            return FontSize;
+        if (
+            this.TryFindResource("FontSize11", ActualThemeVariant, out var localResource)
+            && localResource is double localSize
+            && double.IsFinite(localSize)
+            && localSize > 0d
+        )
+            return localSize;
+        if (
+            Application.Current?.TryFindResource("FontSize11", out var appResource) == true
+            && appResource is double appSize
+            && double.IsFinite(appSize)
+            && appSize > 0d
+        )
+            return appSize;
+        return 11d;
+    }
+
+    private FontFamily ResolveFontFamily()
+    {
+        if (FontFamily is not null)
+            return FontFamily;
+        if (
+            this.TryFindResource("AlibabaPuHuiTi", ActualThemeVariant, out var localResource)
+            && localResource is FontFamily localFont
+        )
+            return localFont;
+        if (
+            Application.Current?.TryFindResource("AlibabaPuHuiTi", out var appResource) == true
+            && appResource is FontFamily appFont
+        )
+            return appFont;
+        return FontFamily.Default;
+    }
+
+    private IBrush ResolveForeground()
+    {
+        if (Foreground is not null)
+            return Foreground;
+        if (
+            this.TryFindResource("ProductTextSlate", ActualThemeVariant, out var localResource)
+            && localResource is IBrush localBrush
+        )
+            return localBrush;
+        if (
+            Application.Current?.TryFindResource("ProductTextSlate", out var appResource)
+                == true
+            && appResource is IBrush appBrush
+        )
+            return appBrush;
+        return Brushes.DarkSlateGray;
+    }
+
+    private static FormattedText CreateText(
+        string text,
+        Typeface typeface,
+        double fontSize,
+        IBrush foreground
+    ) =>
         new(
             text,
             CultureInfo.CurrentCulture,
             FlowDirection.LeftToRight,
-            Typeface.Default,
-            11d,
-            Foreground
+            typeface,
+            fontSize,
+            foreground
         );
 }

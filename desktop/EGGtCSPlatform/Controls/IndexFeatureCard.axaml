@@ -18,7 +18,7 @@
 
   <ControlTheme x:Key="{x:Type controls:IndexFeatureCard}" TargetType="controls:IndexFeatureCard">
     <!-- Reserve enough space for the expanded hover shadow. -->
-    <Setter Property="CardBoxShadow" Value="0 4 12 0 #336885B3" />
+    <Setter Property="CardBoxShadow" Value="{DynamicResource ProductCardShadow}" />
     <Setter Property="Transitions">
       <Transitions>
         <BoxShadowsTransition Property="CardBoxShadow" Duration="0:0:0.22" />
@@ -51,7 +51,7 @@
           <Grid Width="306" Height="470">
             <Border
               Margin="18,12,18,24"
-              Background="#FEFEFE"
+              Background="{DynamicResource ProductFeatureCardSurface}"
               BorderThickness="0"
               CornerRadius="8"
               BoxShadow="{TemplateBinding CardBoxShadow}"
@@ -59,7 +59,7 @@
 
             <Border
               Margin="18,12,18,24"
-              Background="#FEFEFE"
+              Background="{DynamicResource ProductFeatureCardSurface}"
               BorderThickness="0"
               CornerRadius="8"
               ClipToBounds="True"
@@ -81,7 +81,7 @@
                   FontFamily="{DynamicResource AlibabaPuHuiTi}"
                   FontWeight="Normal"
                   FontSize="{DynamicResource FontSize24}"
-                  Foreground="#232B38"
+                  Foreground="{DynamicResource ProductText}"
                   Text="{TemplateBinding Title}"
                   TextAlignment="Center"
                 />

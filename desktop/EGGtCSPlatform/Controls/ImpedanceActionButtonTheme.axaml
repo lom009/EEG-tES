@@ -10,9 +10,39 @@
     <Setter Property="Height" Value="34" />
     <Setter Property="Padding" Value="14,0" />
     <Setter Property="Background" Value="White" />
-    <Setter Property="BorderBrush" Value="#4148C5" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="7" />
-    <Setter Property="Foreground" Value="#4148C5" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter
+          Name="PART_ContentPresenter"
+          Background="{TemplateBinding Background}"
+          BorderBrush="{TemplateBinding BorderBrush}"
+          BorderThickness="{TemplateBinding BorderThickness}"
+          CornerRadius="{TemplateBinding CornerRadius}"
+          Padding="{TemplateBinding Padding}"
+          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+          Foreground="{TemplateBinding Foreground}"
+          Content="{TemplateBinding Content}"
+          ContentTemplate="{TemplateBinding ContentTemplate}"
+        />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+    </Style>
   </ControlTheme>
 </ResourceDictionary>

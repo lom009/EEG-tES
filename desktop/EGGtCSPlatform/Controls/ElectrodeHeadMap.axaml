@@ -18,14 +18,14 @@
             <Line
               StartPoint="179,450"
               EndPoint="717.75,450"
-              Stroke="#ACB7C8"
+              Stroke="{DynamicResource ProductStimulusDisabledText}"
               StrokeDashArray="4,4"
               StrokeThickness="1"
             />
             <Line
               StartPoint="426,99.5"
               EndPoint="426,642"
-              Stroke="#ACB7C8"
+              Stroke="{DynamicResource ProductStimulusDisabledText}"
               StrokeDashArray="4,4"
               StrokeThickness="1"
             />

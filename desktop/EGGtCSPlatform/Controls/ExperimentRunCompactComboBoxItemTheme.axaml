@@ -31,13 +31,22 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover /template/ Border#PART_ItemBackground">
-      <Setter Property="Background" Value="#F1F5FB" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
     </Style>
     <Style Selector="^:selected /template/ Border#PART_ItemBackground">
-      <Setter Property="Background" Value="#EEE9FF" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
     </Style>
     <Style Selector="^:selected">
-      <Setter Property="Foreground" Value="#6446C9" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_ItemBackground, ^:selected:pressed /template/ Border#PART_ItemBackground">
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+    </Style>
+    <Style Selector="^:pressed, ^:selected:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

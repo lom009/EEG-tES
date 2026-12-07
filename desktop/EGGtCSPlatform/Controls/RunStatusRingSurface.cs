@@ -51,7 +51,7 @@ public sealed class RunStatusRingSurface : Control
 
         var center = new Point(Bounds.Width / 2d, Bounds.Height / 2d);
         var radius = size / 2d - 3d;
-        var (accent, track, fill) = GetPalette(State);
+        var (accent, track, fill, innerDash) = GetPalette(State);
         context.DrawEllipse(
             new SolidColorBrush(fill),
             new Pen(new SolidColorBrush(track), 2d),
@@ -62,7 +62,7 @@ public sealed class RunStatusRingSurface : Control
         context.DrawEllipse(
             null,
             new Pen(
-                new SolidColorBrush(Color.Parse("#DDE8E3")),
+                new SolidColorBrush(innerDash),
                 1d,
                 dashStyle: new DashStyle([1d, 3d], 0d)
             ),
@@ -133,19 +133,72 @@ public sealed class RunStatusRingSurface : Control
             InvalidateVisual();
     }
 
-    private static (Color Accent, Color Track, Color Fill) GetPalette(ExperimentRunStage state) =>
-        state switch
+    private (Color Accent, Color Track, Color Fill, Color InnerDash) GetPalette(
+        ExperimentRunStage state
+    )
+    {
+        var border = ResolveColor("ProductColorBorder", "ProductBorder", Colors.LightGray);
+        return state switch
         {
-            ExperimentRunStage.Stopped => (
-                Color.Parse("#E65058"),
-                Color.Parse("#F5C9CC"),
-                Color.Parse("#FFF7F7")
+            ExperimentRunStage.Stopped => BuildStatusPalette(
+                ResolveColor("ProductColorFeedbackError", "ProductFeedbackError", Colors.Crimson),
+                ResolveColor(
+                    "ProductColorFeedbackErrorSurface",
+                    "ProductFeedbackErrorSurface",
+                    Colors.MistyRose
+                ),
+                border
             ),
-            ExperimentRunStage.Standby => (
-                Color.Parse("#788AA1"),
-                Color.Parse("#C9D3DF"),
-                Color.Parse("#FBFCFD")
+            _ => BuildStatusPalette(
+                ResolveColor("ProductColorExcellent", "ProductExcellent", Colors.SeaGreen),
+                ResolveColor(
+                    "ProductColorFeedbackSuccessSurface",
+                    "ProductFeedbackSuccessSurface",
+                    Colors.Honeydew
+                ),
+                border
             ),
-            _ => (Color.Parse("#36A66F"), Color.Parse("#CDE8D9"), Color.Parse("#F9FDFC")),
         };
+    }
+
+    private static (Color Accent, Color Track, Color Fill, Color InnerDash) BuildStatusPalette(
+        Color accent,
+        Color fill,
+        Color innerDash
+    ) => (accent, Color.FromArgb(0x55, accent.R, accent.G, accent.B), fill, innerDash);
+
+    private Color ResolveColor(string colorKey, string brushKey, Color fallback)
+    {
+        if (TryExtractColor(this, colorKey, out var localColor))
+            return localColor;
+        if (TryExtractColor(this, brushKey, out var localBrushColor))
+            return localBrushColor;
+        if (Application.Current is not null)
+        {
+            if (TryExtractColor(Application.Current, colorKey, out var appColor))
+                return appColor;
+            if (TryExtractColor(Application.Current, brushKey, out var appBrushColor))
+                return appBrushColor;
+        }
+        return fallback;
+    }
+
+    private bool TryExtractColor(IResourceHost host, string key, out Color color)
+    {
+        if (host.TryFindResource(key, ActualThemeVariant, out var value))
+        {
+            if (value is Color c)
+            {
+                color = c;
+                return true;
+            }
+            if (value is ISolidColorBrush brush)
+            {
+                color = brush.Color;
+                return true;
+            }
+        }
+        color = default;
+        return false;
+    }
 }

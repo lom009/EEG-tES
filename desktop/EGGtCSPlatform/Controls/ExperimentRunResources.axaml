@@ -5,8 +5,7 @@
   xmlns:pages="clr-namespace:EGGtCSPlatform.ViewModels.Pages"
   x:CompileBindings="False"
 >
-  <SolidColorBrush x:Key="ExperimentDurationDisabledBackground">#ECF2F8</SolidColorBrush>
-  <SolidColorBrush x:Key="ExperimentDurationDisabledBorder">#E2E8F2</SolidColorBrush>
-  <SolidColorBrush x:Key="ExperimentDurationDisabledForeground">#232B38</SolidColorBrush>
-  <SolidColorBrush x:Key="ExperimentDurationDisabledArrow">#6B7D99</SolidColorBrush>
+  <SolidColorBrush x:Key="ExperimentDurationDisabledBackground" Color="{DynamicResource ProductColorStimulusBorder}" />
+  <SolidColorBrush x:Key="ExperimentDurationDisabledBorder" Color="{DynamicResource ProductColorStimulusInputBorder}" />
+  <SolidColorBrush x:Key="ExperimentDurationDisabledForeground" Color="{DynamicResource ProductColorText}" />
 </ResourceDictionary>

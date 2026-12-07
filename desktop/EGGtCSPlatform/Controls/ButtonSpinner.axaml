@@ -47,11 +47,11 @@
   </StreamGeometry>
 
   <ControlTheme x:Key="{x:Type ButtonSpinner}" TargetType="ButtonSpinner">
-    <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     <Setter Property="Padding" Value="10, 0" />
-    <Setter Property="Background" Value="{DynamicResource PrimaryBackground}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource DefaultGradient}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource TextControlBorderThemeThickness}" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="MinHeight" Value="{DynamicResource TextControlThemeMinHeight}" />
     <Setter Property="MinWidth" Value="{DynamicResource TextControlThemeMinWidth}" />
@@ -62,6 +62,7 @@
       <ControlTemplate>
         <DataValidationErrors>
           <Border
+            x:Name="PART_Border"
             Background="{TemplateBinding Background}"
             BorderBrush="{TemplateBinding BorderBrush}"
             BorderThickness="{TemplateBinding BorderThickness}"
@@ -79,6 +80,7 @@
               >
                 <RepeatButton
                   Name="PART_DecreaseButton"
+                  Theme="{StaticResource FluentButtonSpinnerRepeatButton}"
                   IsTabStop="{TemplateBinding IsTabStop}"
                   VerticalAlignment="Stretch"
                   VerticalContentAlignment="Center"
@@ -93,6 +95,7 @@
                 </RepeatButton>
                 <RepeatButton
                   Name="PART_IncreaseButton"
+                  Theme="{StaticResource FluentButtonSpinnerRepeatButton}"
                   IsTabStop="{TemplateBinding IsTabStop}"
                   VerticalAlignment="Stretch"
                   VerticalContentAlignment="Center"
@@ -135,8 +138,21 @@
       </Style>
     </Style>
 
+    <Style Selector="^:pointerover:not(:focus-within):not(:disabled) /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
+    <Style Selector="^:focus-within:not(:disabled) /template/ Border#PART_Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Border#PART_Border">
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+    </Style>
     <Style Selector="^:error">
-      <Setter Property="BorderBrush" Value="{DynamicResource SystemErrorTextColor}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDanger}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

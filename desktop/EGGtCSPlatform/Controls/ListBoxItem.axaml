@@ -37,35 +37,47 @@
     </Setter>
 
     <Style Selector="^">
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     </Style>
 
     <!--  PointerOver state  -->
     <Style Selector="^:pointerover">
-      <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     </Style>
 
     <!--  Pressed state  -->
     <Style Selector="^:pressed">
-      <Setter Property="Background" Value="{DynamicResource HoverGradient}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
 
     <!--  Disabled state  -->
     <Style Selector="^:disabled">
-      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryHoverBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryHoverBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
       <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
     </Style>
 
     <!--  Selected state  -->
     <Style Selector="^:selected">
-      <Setter Property="Background" Value="{DynamicResource ActiveHoverGradient}" />
-      <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      </Style>
+
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      </Style>
 
       <!--  Selected Disabled state  -->
       <Style Selector="^:disabled">
-        <Setter Property="Foreground" Value="{DynamicResource PrimaryBackground}" />
-        <Setter Property="Background" Value="{DynamicResource PrimaryHoverBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+        <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
       </Style>
     </Style>
   </ControlTheme>

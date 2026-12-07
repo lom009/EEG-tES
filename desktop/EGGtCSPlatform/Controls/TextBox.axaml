@@ -5,7 +5,7 @@
   x:CompileBindings="False"
 >
   <Design.PreviewWith>
-    <Border Padding="20" Background="#F2F3F5" Height="200" Width="300">
+    <Border Padding="20" Background="{DynamicResource ProductControlPreviewSurface}" Height="200" Width="300">
       <!-- Add Controls for Previewer Here -->
       <StackPanel Spacing="10">
         <TextBox>Some text box</TextBox>
@@ -149,13 +149,13 @@
     </Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
-    <Setter Property="SelectionBrush" Value="#A0CFFF" />
-    <Setter Property="CaretBrush" Value="#303133" />
-    <Setter Property="PlaceholderForeground" Value="#A8ABB2" />
-    <Setter Property="Foreground" Value="#303133" />
-    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource ProductPrimarySelection}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource ProductPrimary}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource ProductControlPlaceholderText}" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
     <Setter Property="BorderThickness" Value="{DynamicResource PrimaryBorderThickness}" />
-    <Setter Property="BorderBrush" Value="#DCDFE6" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
     <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
     <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
     <Setter Property="MinHeight" Value="{DynamicResource TextControlThemeMinHeight}" />
@@ -360,42 +360,32 @@
       </Setter>
     </Style>
     <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#C0C4CC" />
-      <Setter Property="BorderThickness" Value="{DynamicResource PrimaryBorderThickness}" />
-      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
     </Style>
     <Style Selector="^:pointerover, ^:focus">
-      <Setter Property="Foreground" Value="#303133" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     </Style>
     <Style Selector="^:focus /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#409EFF" />
-      <Setter Property="BorderThickness" Value="{DynamicResource PrimaryBorderThickness}" />
-      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
     </Style>
     <Style Selector="^:invalid /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#F56C6C" />
-      <Setter Property="Background" Value="#FEF0F0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDanger}" />
+      <Setter Property="Background" Value="{DynamicResource ProductControlErrorSurface}" />
     </Style>
     <Style Selector="^:disabled">
-      <Setter Property="Foreground" Value="#C0C4CC" />
-      <Setter Property="PlaceholderForeground" Value="#C0C4CC" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource ProductControlDisabledText}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="^:disabled /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#E4E7ED" />
-      <Setter Property="Background" Value="#F5F7FA" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
     </Style>
     <Style Selector="^[IsReadOnly=true] /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#DCDFE6" />
-      <Setter Property="Background" Value="#F5F7FA" />
-    </Style>
-    <Style Selector="^:focus /template/ Border#PART_BorderElement">
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-    <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

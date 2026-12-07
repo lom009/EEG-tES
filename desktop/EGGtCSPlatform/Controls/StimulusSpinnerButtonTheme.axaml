@@ -11,6 +11,7 @@
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
@@ -24,15 +25,21 @@
         </Border>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryHover}" />
+    </Style>
     <Style Selector="^:pointerover /template/ Border#SpinnerButtonSurface">
-      <Setter Property="Background" Value="#EEF1F8" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
     </Style>
     <Style Selector="^:pressed /template/ Border#SpinnerButtonSurface">
-      <Setter Property="Background" Value="#E1E5F2" />
+      <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
     </Style>
     <Style Selector="^:disabled">
       <Setter Property="Cursor" Value="Arrow" />
-      <Setter Property="Opacity" Value="0.35" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

@@ -4,7 +4,7 @@
   x:ClassModifier="internal"
 >
   <Design.PreviewWith>
-    <Border Padding="20" Background="#F2F3F5" Width="600">
+    <Border Padding="20" Background="{DynamicResource ProductControlPreviewSurface}" Width="600">
       <Grid ColumnDefinitions="*,*">
         <StackPanel Spacing="10">
           <CheckBox />
@@ -36,9 +36,9 @@
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="MinHeight" Value="22" />
-    <Setter Property="Foreground" Value="#606266" />
-    <Setter Property="Background" Value="#FFFFFF" />
-    <Setter Property="BorderBrush" Value="#DCDFE6" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlTextSecondary}" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Grid x:Name="RootGrid" ColumnDefinitions="18,*">
@@ -64,15 +64,20 @@
               </Border.Transitions>
             </Border>
 
-            <Label
+            <Path
               x:Name="CheckGlyph"
+              Width="10"
+              Height="10"
               VerticalAlignment="Center"
               HorizontalAlignment="Center"
-              Content="&#xeba6;"
+              Stretch="Uniform"
+              Stroke="{DynamicResource ProductSurface}"
+              StrokeThickness="1.8"
+              StrokeLineCap="Round"
+              StrokeJoin="Round"
+              Data="M 1.5,5.5 L 4.2,8.2 L 8.8,2.2"
               Opacity="0"
-              FontSize="10"
-              Foreground="#FFFFFF"
-              FontFamily="{DynamicResource PhosphorFill}"
+              IsHitTestVisible="False"
             />
           </Grid>
           <ContentPresenter
@@ -96,18 +101,18 @@
     <!-- Unchecked PointerOver State -->
     <Style Selector="^:pointerover">
       <Style Selector="^ /template/ Border#NormalRectangle">
-        <Setter Property="BorderBrush" Value="#409EFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
       </Style>
     </Style>
 
     <!-- Unchecked Pressed State -->
     <Style Selector="^:pressed">
       <Style Selector="^ /template/ Border#NormalRectangle">
-        <Setter Property="BorderBrush" Value="#337ECC" />
-        <Setter Property="Background" Value="#ECF5FF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
       </Style>
 
-      <Style Selector="^ /template/ Label#CheckGlyph">
+      <Style Selector="^ /template/ Path#CheckGlyph">
         <Setter Property="Opacity" Value="1" />
       </Style>
     </Style>
@@ -115,38 +120,38 @@
     <!-- Unchecked Disabled state -->
     <Style Selector="^:disabled">
       <Style Selector="^ /template/ Border#NormalRectangle">
-        <Setter Property="BorderBrush" Value="#DCDFE6" />
-        <Setter Property="Background" Value="#F5F7FA" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
+        <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
       </Style>
     </Style>
 
     <Style Selector="^:checked">
       <!-- Checked Normal State -->
       <Style Selector="^ /template/ Border#NormalRectangle">
-        <Setter Property="BorderBrush" Value="#409EFF" />
-        <Setter Property="Background" Value="#409EFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       </Style>
 
-      <Style Selector="^ /template/ Label#CheckGlyph">
+      <Style Selector="^ /template/ Path#CheckGlyph">
         <Setter Property="Opacity" Value="1" />
       </Style>
 
       <!-- Checked PointerOver State -->
       <Style Selector="^:pointerover">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="BorderBrush" Value="#66B1FF" />
-          <Setter Property="Background" Value="#66B1FF" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+          <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
         </Style>
       </Style>
 
       <!-- Checked Pressed State -->
       <Style Selector="^:pressed">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="BorderBrush" Value="#337ECC" />
-          <Setter Property="Background" Value="#337ECC" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+          <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
         </Style>
 
-        <Style Selector="^ /template/ Label#CheckGlyph">
+        <Style Selector="^ /template/ Path#CheckGlyph">
           <Setter Property="Opacity" Value="0" />
         </Style>
       </Style>
@@ -154,8 +159,8 @@
       <!-- Checked Disabled State -->
       <Style Selector="^:disabled">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="BorderBrush" Value="#A0CFFF" />
-          <Setter Property="Background" Value="#A0CFFF" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductDisabled}" />
+          <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
         </Style>
       </Style>
     </Style>
@@ -163,55 +168,56 @@
     <Style Selector="^:indeterminate">
       <!-- Indeterminate Normal State -->
       <Style Selector="^ /template/ Border#NormalRectangle">
-        <Setter Property="BorderBrush" Value="#409EFF" />
-        <Setter Property="Background" Value="#409EFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
       </Style>
 
-      <Style Selector="^ /template/ Label#CheckGlyph">
-        <Setter Property="Content" Value="&#xe1ec;" />
+      <Style Selector="^ /template/ Path#CheckGlyph">
+        <Setter Property="Data" Value="M 2,5 L 8,5" />
         <Setter Property="Opacity" Value="1" />
       </Style>
 
       <!-- Indeterminate PointerOver State -->
       <Style Selector="^:pointerover">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="BorderBrush" Value="#66B1FF" />
-          <Setter Property="Background" Value="#66B1FF" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
+          <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
         </Style>
       </Style>
 
       <!-- Indeterminate Pressed State -->
       <Style Selector="^:pressed">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="Background" Value="#337ECC" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryPressed}" />
+          <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
         </Style>
       </Style>
 
       <!-- Indeterminate Disabled State -->
       <Style Selector="^:disabled">
         <Style Selector="^ /template/ Border#NormalRectangle">
-          <Setter Property="BorderBrush" Value="#A0CFFF" />
-          <Setter Property="Background" Value="#A0CFFF" />
+          <Setter Property="BorderBrush" Value="{DynamicResource ProductDisabled}" />
+          <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
         </Style>
       </Style>
     </Style>
 
     <!-- Disabled text -->
     <Style Selector="^:disabled">
-      <Setter Property="Foreground" Value="#C0C4CC"></Setter>
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}"></Setter>
     </Style>
 
     <!-- Three state checkbox pressed states -->
     <Style Selector="^[IsThreeState=True]:pressed">
-      <Style Selector="^:indeterminate /template/ Label#CheckGlyph">
+      <Style Selector="^:indeterminate /template/ Path#CheckGlyph">
         <Setter Property="Opacity" Value="0"></Setter>
       </Style>
-      <Style Selector="^:checked /template/ Label#CheckGlyph">
-        <Setter Property="Content" Value="&#xe1ec;"></Setter>
+      <Style Selector="^:checked /template/ Path#CheckGlyph">
+        <Setter Property="Data" Value="M 2,5 L 8,5"></Setter>
         <Setter Property="Opacity" Value="1"></Setter>
       </Style>
-      <Style Selector="^:unchecked /template/ Label#CheckGlyph">
-        <Setter Property="Content" Value="&#xeba6;"></Setter>
+      <Style Selector="^:unchecked /template/ Path#CheckGlyph">
+        <Setter Property="Data" Value="M 1.5,5.5 L 4.2,8.2 L 8.8,2.2"></Setter>
       </Style>
     </Style>
   </ControlTheme>

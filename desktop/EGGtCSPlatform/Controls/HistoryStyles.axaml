@@ -1,6 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Style Selector="Grid.history-page TextBlock">
-    <Setter Property="FontSize" Value="14"/>
+  <Style Selector="Grid.history-page TextBlock:not(.calendar-text)">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
   </Style>
   <Style Selector="Grid.history-page Button.history-action">
@@ -56,7 +56,7 @@
     <Setter Property="CornerRadius" Value="6"/>
     <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}"/>
     <Setter Property="Background" Value="{DynamicResource ProductSurface}"/>
-    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
     <Setter Property="Foreground" Value="{DynamicResource ProductText}"/>
     <Setter Property="PlaceholderForeground" Value="{DynamicResource ProductStimulusDisabledText}"/>
     <Setter Property="VerticalContentAlignment" Value="Center"/>

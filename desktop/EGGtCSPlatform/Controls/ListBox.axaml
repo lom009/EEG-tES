@@ -5,7 +5,7 @@
   x:CompileBindings="False"
 >
   <Design.PreviewWith>
-    <Border Padding="20" Background="#F2F3F5" Height="200" Width="300">
+    <Border Padding="20" Background="{DynamicResource ProductControlPreviewSurface}" Height="200" Width="300">
       <!-- Add Controls for Previewer Here -->
       <StackPanel Spacing="10">
         <ListBox>
@@ -18,11 +18,11 @@
   </Design.PreviewWith>
   <!-- Template and base states from Avalonia.Themes.Fluent 12.1.1 (MIT); see Fluent.LICENSE.txt. -->
   <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
-    <Setter Property="Foreground" Value="#303133" />
+    <Setter Property="Foreground" Value="{DynamicResource ProductControlText}" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="BorderThickness" Value="{DynamicResource PrimaryBorderThickness}" />
-    <Setter Property="BorderBrush" Value="#DCDFE6" />
-    <Setter Property="Background" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductControlBorder}" />
+    <Setter Property="Background" Value="{DynamicResource ProductSurface}" />
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
     <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
@@ -59,12 +59,12 @@
       </ControlTemplate>
     </Setter>
     <Style Selector="^:pointerover, ^:focus">
-      <Setter Property="BorderBrush" Value="#409EFF" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
     </Style>
     <Style Selector="^:disabled">
-      <Setter Property="Background" Value="#F5F7FA" />
-      <Setter Property="BorderBrush" Value="#E4E7ED" />
-      <Setter Property="Foreground" Value="#C0C4CC" />
+      <Setter Property="Background" Value="{DynamicResource ProductTrainingChip}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDivider}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductControlDisabledText}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="^.draggable">

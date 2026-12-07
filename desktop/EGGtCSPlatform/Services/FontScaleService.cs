@@ -48,7 +48,11 @@ public sealed class FontScaleService : IFontScaleService
         28,
         32,
         34,
+        40,
         43,
+        49,
+        52,
+        54,
     ];
 
     private readonly string _configurationPath;
@@ -192,6 +196,7 @@ public sealed class FontScaleService : IFontScaleService
         var scale = GetScale(preset);
         foreach (var baseSize in BaseFontSizes)
             resources[GetResourceKey(baseSize)] = Math.Round(baseSize * scale, 3);
+        resources["ProductTrainingPlaybackWidth"] = Math.Round(146 * Math.Max(1, scale), 3);
     }
 
     private static string GetResourceKey(double baseSize) =>

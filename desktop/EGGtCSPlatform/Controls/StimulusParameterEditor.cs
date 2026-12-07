@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace EGGtCSPlatform.Controls;
 
@@ -71,13 +72,13 @@ public class StimulusParameterEditor : TemplatedControl
     public static readonly StyledProperty<IBrush?> ActiveTrackBrushProperty =
         AvaloniaProperty.Register<StimulusParameterEditor, IBrush?>(
             nameof(ActiveTrackBrush),
-            new SolidColorBrush(Color.Parse("#3941B6"))
+            new ImmutableSolidColorBrush(Color.Parse("#3941B6"))
         );
 
     public static readonly StyledProperty<IBrush?> InactiveTrackBrushProperty =
         AvaloniaProperty.Register<StimulusParameterEditor, IBrush?>(
             nameof(InactiveTrackBrush),
-            new SolidColorBrush(Color.Parse("#E2E8F2"))
+            new ImmutableSolidColorBrush(Color.Parse("#E2E8F2"))
         );
 
     public static readonly StyledProperty<int> DecimalPlacesProperty = AvaloniaProperty.Register<

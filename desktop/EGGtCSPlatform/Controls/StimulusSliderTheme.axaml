@@ -50,6 +50,9 @@
     <Style Selector="^[IsDirectionReversed=True] /template/ Button#InactiveTrack">
       <Setter Property="controls:SliderTrackAppearance.FillMargin" Value="0,0,-12.66665,0" />
     </Style>
+    <Style Selector="^:disabled /template/ Button#ActiveTrack">
+      <Setter Property="Background" Value="{DynamicResource ProductDisabled}" />
+    </Style>
     <Style Selector="^.compact /template/ Button#ActiveTrack">
       <Setter Property="controls:SliderTrackAppearance.Height" Value="7" />
       <Setter Property="controls:SliderTrackAppearance.CornerRadius" Value="3.5" />

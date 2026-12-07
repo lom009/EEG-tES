@@ -40,26 +40,26 @@
               VerticalAlignment="Top"
               VerticalContentAlignment="Center"
               FontSize="{DynamicResource FontSize16}"
-              Foreground="#364459"
-              CaretBrush="#3941B6"
-              Background="#80FFFFFF"
+              Foreground="{DynamicResource ProductFormValueText}"
+              CaretBrush="{DynamicResource ProductPrimary}"
+              Background="{DynamicResource ProductSurfaceTranslucent}"
               BorderThickness="1"
-              BorderBrush="#E2E8F2"
+              BorderBrush="{DynamicResource ProductStimulusInputBorder}"
               CornerRadius="8"
               PlaceholderText="{TemplateBinding Watermark}"
-              PlaceholderForeground="#ACB7C8"
+              PlaceholderForeground="{DynamicResource ProductStimulusDisabledText}"
               PasswordChar="{TemplateBinding PasswordChar}"
               Text="{Binding InputText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
             >
               <TextBox.Styles>
                 <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-                  <Setter Property="BorderBrush" Value="#8294B2" />
+                  <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
                   <Setter Property="BorderThickness" Value="1" />
-                  <Setter Property="Background" Value="#80FFFFFF" />
+                  <Setter Property="Background" Value="{DynamicResource ProductSurfaceTranslucent}" />
                 </Style>
                 <Style Selector="TextBox:pointerover:not(:focus) /template/ Border#PART_BorderElement">
-                  <Setter Property="BorderBrush" Value="#C4CFDF" />
-                  <Setter Property="Background" Value="#80FFFFFF" />
+                  <Setter Property="BorderBrush" Value="{DynamicResource ProductFormHoverBorder}" />
+                  <Setter Property="Background" Value="{DynamicResource ProductSurfaceTranslucent}" />
                 </Style>
                 <Style Selector="TextBox /template/ TextBlock#PART_Placeholder">
                   <Setter Property="Opacity" Value="1" />

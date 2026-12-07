@@ -9,9 +9,12 @@ namespace EGGtCSPlatform.ValueConverters;
 public sealed class PageContentMarginConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is ElectrodeConfigurationPageViewModel or EnvelopeStimulationPageViewModel or PictureNamingPageViewModel
-            ? default(Thickness)
-            : new Thickness(0, 44, 0, 0);
+        value switch
+        {
+            EnvelopeStimulationPageViewModel => default(Thickness),
+            ElectrodeConfigurationPageViewModel or PictureNamingPageViewModel => new Thickness(0, 3, 0, 0),
+            _ => new Thickness(0, 47, 0, 0),
+        };
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();

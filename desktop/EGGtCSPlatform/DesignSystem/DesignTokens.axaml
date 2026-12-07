@@ -2,12 +2,32 @@
   <!-- Figma Page7. Component code consumes semantic brushes, not raw colors. -->
   <Color x:Key="ProductColorPrimary">#3941B6</Color>
   <SolidColorBrush x:Key="ProductPrimary" Color="{StaticResource ProductColorPrimary}" />
+  <Color x:Key="ProductColorPrimaryHover">#4C54C7</Color>
+  <SolidColorBrush x:Key="ProductPrimaryHover" Color="{StaticResource ProductColorPrimaryHover}" />
+  <Color x:Key="ProductColorPrimaryLight2">#6F76D8</Color>
+  <SolidColorBrush x:Key="ProductPrimaryLight2" Color="{StaticResource ProductColorPrimaryLight2}" />
+  <Color x:Key="ProductColorPrimaryLight3">#9CA1E8</Color>
+  <SolidColorBrush x:Key="ProductPrimaryLight3" Color="{StaticResource ProductColorPrimaryLight3}" />
+  <Color x:Key="ProductColorPrimaryPressed">#3037A5</Color>
+  <SolidColorBrush x:Key="ProductPrimaryPressed" Color="{StaticResource ProductColorPrimaryPressed}" />
+  <Color x:Key="ProductColorPrimaryDark2">#262C8A</Color>
+  <SolidColorBrush x:Key="ProductPrimaryDark2" Color="{StaticResource ProductColorPrimaryDark2}" />
+  <Color x:Key="ProductColorPrimaryDark3">#1D226E</Color>
+  <SolidColorBrush x:Key="ProductPrimaryDark3" Color="{StaticResource ProductColorPrimaryDark3}" />
+  <Color x:Key="ProductColorPrimarySurface">#EEF0FF</Color>
+  <SolidColorBrush x:Key="ProductPrimarySurface" Color="{StaticResource ProductColorPrimarySurface}" />
+  <Color x:Key="ProductColorPrimaryBorderSubtle">#C9CDF2</Color>
+  <SolidColorBrush x:Key="ProductPrimaryBorderSubtle" Color="{StaticResource ProductColorPrimaryBorderSubtle}" />
+  <Color x:Key="ProductColorPrimarySelection">#CCD0F7</Color>
+  <SolidColorBrush x:Key="ProductPrimarySelection" Color="{StaticResource ProductColorPrimarySelection}" />
   <Color x:Key="ProductColorText">#232B38</Color>
   <SolidColorBrush x:Key="ProductText" Color="{StaticResource ProductColorText}" />
   <Color x:Key="ProductColorTextMuted">#6B7D99</Color>
   <SolidColorBrush x:Key="ProductTextMuted" Color="{StaticResource ProductColorTextMuted}" />
   <Color x:Key="ProductColorSurface">#FFFFFF</Color>
   <SolidColorBrush x:Key="ProductSurface" Color="{StaticResource ProductColorSurface}" />
+  <Color x:Key="ProductColorWindowGradientStart">#EDF0F9</Color>
+  <Color x:Key="ProductColorWindowGradientEnd">#F5F5FA</Color>
   <Color x:Key="ProductColorSurfaceSubtle">#F8FAFC</Color>
   <SolidColorBrush x:Key="ProductSurfaceSubtle" Color="{StaticResource ProductColorSurfaceSubtle}" />
   <Color x:Key="ProductColorBorder">#DCE5F1</Color>
@@ -35,6 +55,8 @@
   <SolidColorBrush x:Key="ProductFeedbackError" Color="{StaticResource ProductColorFeedbackError}" />
   <Color x:Key="ProductColorFeedbackErrorSurface">#FDE8E8</Color>
   <SolidColorBrush x:Key="ProductFeedbackErrorSurface" Color="{StaticResource ProductColorFeedbackErrorSurface}" />
+  <SolidColorBrush x:Key="ProductFeedbackErrorText" Color="#B72B33" />
+  <SolidColorBrush x:Key="ProductFeedbackSuccessText" Color="#237246" />
   <Color x:Key="ProductColorFeedbackSuccessSurface">#EBF6EF</Color>
   <SolidColorBrush x:Key="ProductFeedbackSuccessSurface" Color="{StaticResource ProductColorFeedbackSuccessSurface}" />
   <Color x:Key="ProductColorSelected">#2F86FF</Color>
@@ -71,9 +93,99 @@
   <SolidColorBrush x:Key="ProductTrainingAttentionSurface" Color="#21FD5B38" />
   <SolidColorBrush x:Key="ProductTrainingEnd" Color="#D53730" />
   <SolidColorBrush x:Key="ProductTrainingChip" Color="#F5F7FA" />
+  <x:Double x:Key="ProductTrainingPlaybackWidth">146</x:Double>
+
+  <SolidColorBrush x:Key="ProductBatchErrorCount" Color="#E55252" />
+  <SolidColorBrush x:Key="ProductBatchErrorSurface" Color="#FFF6F6" />
+  <SolidColorBrush x:Key="ProductBatchErrorText" Color="#B43D3D" />
+  <SolidColorBrush x:Key="ProductBatchSuccessText" Color="#4F8A63" />
+  <SolidColorBrush x:Key="ProductConnectionErrorText" Color="#C53B3B" />
+  <SolidColorBrush x:Key="ProductConnectionLabel" Color="#65718A" />
+  <SolidColorBrush x:Key="ProductControlBorder" Color="#DCDFE6" />
+  <SolidColorBrush x:Key="ProductControlDanger" Color="#F56C6C" />
+  <SolidColorBrush x:Key="ProductControlDangerHover" Color="#F78989" />
+  <SolidColorBrush x:Key="ProductControlDisabledBorder" Color="#EBEEF5" />
+  <SolidColorBrush x:Key="ProductControlDisabledText" Color="#C0C4CC" />
+  <SolidColorBrush x:Key="ProductControlDivider" Color="#E4E7ED" />
+  <SolidColorBrush x:Key="ProductControlErrorSurface" Color="#FEF0F0" />
+  <SolidColorBrush x:Key="ProductControlPlaceholderText" Color="#A8ABB2" />
+  <SolidColorBrush x:Key="ProductControlPreviewSurface" Color="#F2F3F5" />
+  <SolidColorBrush x:Key="ProductControlSuccess" Color="#67C23A" />
+  <SolidColorBrush x:Key="ProductControlSuccessHover" Color="#85CE61" />
+  <SolidColorBrush x:Key="ProductControlText" Color="#303133" />
+  <SolidColorBrush x:Key="ProductControlTextSecondary" Color="#606266" />
+  <SolidColorBrush x:Key="ProductControlWarning" Color="#E6A23C" />
+  <SolidColorBrush x:Key="ProductControlWarningHover" Color="#EBB563" />
+  <SolidColorBrush x:Key="ProductDebugDivider" Color="#CBD5E1" />
+  <SolidColorBrush x:Key="ProductDeviceOptionText" Color="#8A98AD" />
+  <SolidColorBrush x:Key="ProductDeviceWarningSurface" Color="#FFE7E3" />
+  <SolidColorBrush x:Key="ProductDividerStrong" Color="#475569" />
+  <SolidColorBrush x:Key="ProductElectrodeInstructionText" Color="#8190A8" />
+  <SolidColorBrush x:Key="ProductElectrodeSelectedSurface" Color="#E9EBFF" />
+  <SolidColorBrush x:Key="ProductFeatureCardSurface" Color="#FEFEFE" />
+  <SolidColorBrush x:Key="ProductFeedbackSuccessBadgeSurface" Color="#1A38A169" />
+  <SolidColorBrush x:Key="ProductFormBorder" Color="#D9DEE6" />
+  <Color x:Key="ProductColorFormHoverBorder">#C4CFDF</Color>
+  <SolidColorBrush x:Key="ProductFormHoverBorder" Color="{StaticResource ProductColorFormHoverBorder}" />
+  <Color x:Key="ProductColorFormValueText">#364459</Color>
+  <SolidColorBrush x:Key="ProductFormValueText" Color="{StaticResource ProductColorFormValueText}" />
+  <SolidColorBrush x:Key="ProductInlineErrorText" Color="#D64545" />
+  <SolidColorBrush x:Key="ProductPanelDivider" Color="#E8EDF4" />
+  <SolidColorBrush x:Key="ProductPictureFixationMarker" Color="#8297B6" />
+  <SolidColorBrush x:Key="ProductPictureIncorrectBorder" Color="#E04B4B" />
+  <SolidColorBrush x:Key="ProductResultTableDivider" Color="#E8EDF5" />
+  <SolidColorBrush x:Key="ProductRunAcquisitionActive" Color="#36A66F" />
+  <SolidColorBrush x:Key="ProductRunControlBorder" Color="#DDE3EC" />
+  <SolidColorBrush x:Key="ProductRunControlText" Color="#34455D" />
+  <SolidColorBrush x:Key="ProductRunDetailText" Color="#2F3B4E" />
+  <SolidColorBrush x:Key="ProductRunIncomplete" Color="#E65058" />
+  <SolidColorBrush x:Key="ProductRunInfoBorder" Color="#D8E5F5" />
+  <SolidColorBrush x:Key="ProductRunInfoSurface" Color="#F2FFFFFF" />
+  <SolidColorBrush x:Key="ProductRunSettingsText" Color="#33445B" />
+  <SolidColorBrush x:Key="ProductRunStimulationActive" Color="#36A86A" />
+  <SolidColorBrush x:Key="ProductRunSummaryLabel" Color="#718199" />
+  <SolidColorBrush x:Key="ProductSettingsBackground" Color="#F5F7FB" />
+  <SolidColorBrush x:Key="ProductSimulationControlSurface" Color="#E8ECF4" />
+  <SolidColorBrush x:Key="ProductSimulationTextMuted" Color="#637189" />
+  <SolidColorBrush x:Key="ProductSingleStimulusErrorText" Color="#EE525C" />
+  <SolidColorBrush x:Key="ProductSingleStimulusFieldBorder" Color="#DDE6F2" />
+  <Color x:Key="ProductColorSurfaceTranslucent">#80FFFFFF</Color>
+  <SolidColorBrush x:Key="ProductSurfaceTranslucent" Color="{StaticResource ProductColorSurfaceTranslucent}" />
+  <SolidColorBrush x:Key="ProductTextHint" Color="#7889A1" />
+  <SolidColorBrush x:Key="ProductTextMetadata" Color="#7A8BA8" />
+  <SolidColorBrush x:Key="ProductTextSecondary" Color="#64748B" />
+  <SolidColorBrush x:Key="ProductTextSectionHeading" Color="#27364D" />
+  <SolidColorBrush x:Key="ProductTextSlate" Color="#334155" />
+  <SolidColorBrush x:Key="ProductTextStrong" Color="#26364E" />
+  <SolidColorBrush x:Key="ProductToleranceFieldLabel" Color="#7185A4" />
+  <SolidColorBrush x:Key="ProductToleranceWarning" Color="#FF6949" />
+  <SolidColorBrush x:Key="ProductTrainingChartAxis" Color="#A9BAD4" />
+  <SolidColorBrush x:Key="ProductTrainingChartBorder" Color="#E6EBF4" />
+  <SolidColorBrush x:Key="ProductTrainingPanelBorder" Color="#DFE6F3" />
+  <SolidColorBrush x:Key="ProductTrainingTableDivider" Color="#DFE7F3" />
+  <SolidColorBrush x:Key="ProductTrainingTableHeader" Color="#F4F7FB" />
+  <SolidColorBrush x:Key="ProductTrainingTextMuted" Color="#7C91B1" />
+  <SolidColorBrush x:Key="ProductUtilityControlSurface" Color="#F7F9FC" />
+  <SolidColorBrush x:Key="ProductWaveformGuide" Color="#CAD5E4" />
+  <SolidColorBrush x:Key="ProductWaveformSettingsLabel" Color="#7C8BA0" />
+
+  <BoxShadows x:Key="ProductCalendarPopupShadow">0 8 20 0 #14000000, 0 12 32 4 #0A000000</BoxShadows>
+  <BoxShadows x:Key="ProductCardShadow">0 4 12 0 #336885B3</BoxShadows>
+  <BoxShadows x:Key="ProductComboPopupShadow">0 2 12 0 #1A000000</BoxShadows>
+  <BoxShadows x:Key="ProductDialogShadow">0 8 20 0 #1A000000</BoxShadows>
+  <BoxShadows x:Key="ProductElectrodeSelectedShadow">0 4 8 0 #332F86FF</BoxShadows>
+  <BoxShadows x:Key="ProductExperimentConfirmationShadow">0 18 52 0 #550B1533</BoxShadows>
+  <BoxShadows x:Key="ProductFormPanelShadow">0 4 12 0 #246885B3</BoxShadows>
+  <BoxShadows x:Key="ProductTrainingRunCardShadow">0 4 6 0 #336885B3</BoxShadows>
+  <BoxShadows x:Key="ProductTrainingControlShadow">0 2 8 0 #1F6885B3</BoxShadows>
+  <BoxShadows x:Key="ProductPictureRampShadow">0 4 5 0 #333941B6</BoxShadows>
+  <BoxShadows x:Key="ProductPrimaryPanelShadow">0 4 10 0 #333941B6</BoxShadows>
+  <BoxShadows x:Key="ProductRunComboPopupShadow">0 8 22 0 #26152538</BoxShadows>
+
   <x:Double x:Key="ProductPointFontSize">14</x:Double>
   <x:Double x:Key="ProductPointMultilineFontSize">12</x:Double>
   <x:Double x:Key="ProductPointLineHeight">14</x:Double>
+  <CornerRadius x:Key="ProductCalendarPopupRadius">4</CornerRadius>
   <CornerRadius x:Key="ProductCardRadius">12</CornerRadius>
   <CornerRadius x:Key="ProductControlRadius">6</CornerRadius>
   <Thickness x:Key="ProductPanelPadding">16,20</Thickness>
