@@ -112,10 +112,16 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
             PageHeaderBadgeViewModel.CreateExperimentMode(route.CreationMode),
         ];
         CurrentText = StimulusConfigurationSummaryBuilder.CurrentText(route.StimulusConfiguration);
-        Electrodes = string.Join(
-            "   ",
-            route.StimulusElectrodes.Select(e => $"{e.SiteId} · CH{e.PhysicalChannelId}")
-        );
+        var direction = route.StimulusConfiguration.Direction;
+        var roles = StimulationElectrodeRoleResolver.Resolve(direction);
+        ElectrodeLabels = route.StimulusElectrodes.Select(e =>
+        {
+            var role = e.Role == StimulationChannelRole.FixedActive ? roles.FixedActive : roles.Selectable;
+            return new EnvelopeElectrodeLabel(
+                $"{e.SiteId}·{ElectrodeRoleDisplay.Token(role)}",
+                $"{e.SiteId} · CH{e.PhysicalChannelId}（{ElectrodeRoleDisplay.Label(role)}）"
+            );
+        }).ToArray();
         try
         {
             _session = NewSession();
@@ -648,7 +654,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
     }
 
     public string DelayText => $"{DelayMilliseconds / 1000:0.###} s";
-    public string Electrodes { get; }
+    public IReadOnlyList<EnvelopeElectrodeLabel> ElectrodeLabels { get; }
     public WaveformDescriptor Waveform =>
         StimulusConfigurationSummaryBuilder.Waveform(RouteData.Configuration.StimulusConfiguration);
     public ObservableCollection<SpeechWordViewModel> Words { get; } = [];
@@ -678,13 +684,15 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
     public string CorpusLabel =>
         _session is null
             ? "语料不可用"
-            : $"{SelectedCorpus} · 每表 {ListSize} 句 · 句表 {SentenceList}";
+            : $"{SelectedCorpus} · 句表 {SentenceList}";
     public string SentencePosition =>
         _session is null
             ? "无可用句子"
             : $"第 {_session.SentenceIndex + 1:00} / {_session.SentenceList.Sentences.Count:00} 句";
-    public string PlaybackText =>
-        $"{(_session?.IsLoading == true ? "加载中" : "音频")}   {FormatTime(_session?.Position ?? TimeSpan.Zero)}/{FormatTime(_session?.Duration ?? TimeSpan.Zero)}";
+    public string PlaybackLabel => _session?.IsLoading == true ? "加载中" : "音频";
+    public string PlaybackTime =>
+        $"{FormatTime(_session?.Position ?? TimeSpan.Zero)}/{FormatTime(_session?.Duration ?? TimeSpan.Zero)}";
+    public string PlaybackText => $"{PlaybackLabel}   {PlaybackTime}";
 
     private static string FormatTime(TimeSpan time) =>
         $"{(int)time.TotalMinutes:00}:{time.Seconds:00}";
@@ -732,7 +740,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
         ?? (
             IsEnded ? RoundCompletionText
             : _session?.IsLoading == true ? "正在加载题目音频"
-            : _session?.Started != true ? "选择语料库和句表后按当前设置播放音频"
+            : _session?.Started != true ? "先进行题目音频播放并刺激"
             : IsPlaying ? "播放中，可同步评分；评完可保存并进入下一句"
             : !CanScore ? "播放已中断，请重播本句"
             : "等待回答与评分后，可保存并进入下一句"
@@ -794,7 +802,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
             nameof(IsPlaying), nameof(CanScore), nameof(CanConfigure),
             nameof(CanAdjustStimulation), nameof(CanAdjustSpeechRate), nameof(CanAdjustCarrier),
             nameof(CanGoBack), nameof(CanEndExperiment), nameof(StatusText),
-            nameof(PlaybackText), nameof(TimelineAnimation),
+            nameof(PlaybackLabel), nameof(PlaybackTime), nameof(PlaybackText), nameof(TimelineAnimation),
         })
             OnPropertyChanged(name);
         if (TimelineAnimation is null)
@@ -830,6 +838,7 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
                 }
                 if (animation is null)
                     OnPropertyChanged(nameof(PlaybackProgress));
+                OnPropertyChanged(nameof(PlaybackTime));
                 OnPropertyChanged(nameof(PlaybackText));
             }
         });
@@ -969,6 +978,8 @@ public sealed partial class EnvelopeStimulationPageViewModel : PageViewModel, ID
                 nameof(PlaybackProgress),
                 nameof(TimelineAnimation),
                 nameof(SentencePosition),
+                nameof(PlaybackLabel),
+                nameof(PlaybackTime),
                 nameof(PlaybackText),
                 nameof(RatedText),
                 nameof(CorrectCount),
@@ -1136,7 +1147,7 @@ public sealed class SpeechWordViewModel : ViewModelBase
         {
             true => "#38A169",
             false => "#E53E3E",
-            _ => "#A9BAD4",
+            _ => "#ACB7C8",
         };
     public string CorrectColor => _isCorrect == true ? "#38A169" : "#6B7D99";
     public string WrongColor => _isCorrect == false ? "#E53E3E" : "#6B7D99";
@@ -1162,3 +1173,5 @@ public sealed class SpeechWordViewModel : ViewModelBase
         WrongCommand.NotifyCanExecuteChanged();
     }
 }
+
+public sealed record EnvelopeElectrodeLabel(string Text, string Details);

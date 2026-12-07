@@ -77,6 +77,7 @@ public partial class EnvelopeStimulationPageView : UserControl
         Grid.SetRow(AudioVolumeControls, stacked ? 2 : 0);
         Grid.SetColumn(AudioVolumeControls, stacked ? 0 : 2);
         Grid.SetColumnSpan(AudioVolumeControls, stacked ? 3 : 1);
+        AudioHeader.RowDefinitions[0].Height = stacked ? GridLength.Auto : new GridLength(21);
         AudioHeader.RowDefinitions[1].Height = new GridLength(stacked ? 8 : 0);
         AudioVolumeControls.Width = System.Math.Min(497, e.NewSize.Width);
         AudioVolumeControls.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;

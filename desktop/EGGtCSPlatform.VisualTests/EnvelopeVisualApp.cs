@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Input;
 using Avalonia.Automation;
 using Avalonia.VisualTree;
@@ -117,8 +118,34 @@ public sealed partial class EnvelopeVisualApp : App
             }
             matrix.Children.Add(column);
         }
+        string? GetPendingLayout()
+        {
+            if (matrix.Bounds.Width <= 0 || matrix.Bounds.Height <= 0)
+                return $"滑块矩阵 WrapPanel 布局未就绪（Bounds={matrix.Bounds}）";
+
+            var pendingSlider = sliders.FirstOrDefault(slider =>
+                !slider.GetVisualDescendants()
+                    .OfType<Avalonia.Controls.Primitives.Thumb>()
+                    .Any(thumb => thumb.Bounds.Width > 0));
+            if (pendingSlider is null)
+                return null;
+
+            return $"滑块 Thumb 尚无正宽度（compact={pendingSlider.Classes.Contains("compact")}, "
+                + $"reversed={pendingSlider.IsDirectionReversed}, enabled={pendingSlider.IsEnabled}, value={pendingSlider.Value}）";
+        }
+
         window.Content = matrix;
-        await Task.Delay(100);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(2);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (GetPendingLayout() is null)
+                break;
+
+            await Task.Delay(25);
+        }
+        if (GetPendingLayout() is { } pendingLayout)
+            throw new TimeoutException($"AssertSliderJoins 等待布局 2 秒超时：{pendingLayout}。");
+
         foreach (var slider in sliders)
         {
             var nodes = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(slider).ToArray();
@@ -178,10 +205,11 @@ public sealed partial class EnvelopeVisualApp : App
                     var x = (int)((center.X + (isLeft ? -11.5 : 11.5)) * scale);
                     var y = (int)(center.Y * scale);
                     var offset = (y * size.Width + x) * 4;
-                    var expected = Color.Parse(name == "ActiveTrack" ? "#3941B6" : "#E2E8F2");
-                    if (Math.Abs(bytes[offset] - expected.B) > 20
-                        || Math.Abs(bytes[offset + 1] - expected.G) > 20
-                        || Math.Abs(bytes[offset + 2] - expected.R) > 20)
+                    var (r, g, b, _) = ReadPixel(bytes, offset, bitmap.Format);
+                    var expected = Color.Parse(name == "ActiveTrack" ? (slider.IsEnabled ? "#3941B6" : "#AEB9CC") : "#E2E8F2");
+                    if (Math.Abs(r - expected.R) > 20
+                        || Math.Abs(g - expected.G) > 20
+                        || Math.Abs(b - expected.B) > 20)
                         throw new InvalidOperationException($"滑块接缝像素不连续：{name}, value={slider.Value}, scale={scale}");
                 }
             }
@@ -438,7 +466,7 @@ public sealed partial class EnvelopeVisualApp : App
                     .ToArray();
                 if (selectors.Length != 5)
                     throw new InvalidOperationException("训练设置下拉框缺失。");
-                var expectedCounts = new[] { 3, 4, 5, 5, 2 };
+                var expectedCounts = new[] { 3, 5, 5, 2, 4 };
                 for (var selectorIndex = 0; selectorIndex < selectors.Length; selectorIndex++)
                 {
                     var selector = selectors[selectorIndex];
@@ -1206,7 +1234,8 @@ public sealed partial class EnvelopeVisualApp : App
         AssertAxisInk(
             view,
             axis,
-            Enumerable.Range(0, 9).Select(i => new Point(46 + (axis.Bounds.Width - 64) * i / 8, 8)),
+            Enumerable.Range(0, EGGtCSPlatform.Controls.SpeechTrainingTimeAxis.GridColumns)
+                .Select(i => new Point(46 + (axis.Bounds.Width - 64) * i / EGGtCSPlatform.Controls.SpeechTrainingTimeAxis.GridColumns, 8)),
             "#7288AB"
         );
         AssertAxisInk(view, axis, [new Point(46 + (axis.Bounds.Width - 64) / 16, 5)], "#7288AB");
@@ -1250,7 +1279,7 @@ public sealed partial class EnvelopeVisualApp : App
             if (buttons.Length != 2)
                 throw new InvalidOperationException("评分按钮数量不符。");
             var width = panel.Bounds.Width;
-            var expected = Math.Min(Math.Max(24, width * 0.3), (width - Math.Min(6, width)) / 2);
+            var expected = Math.Min(Math.Max(24, width * 0.3), (width - Math.Min(16, width)) / 2);
             foreach (var button in buttons)
             {
                 var bounds = button.Bounds;
@@ -1320,20 +1349,23 @@ public sealed partial class EnvelopeVisualApp : App
             for (var x = Math.Max(0, (int)point.X); x <= Math.Min(width - 1, (int)point.X + 1); x++)
             {
                 var offset = (y * width + x) * 4;
-                var alpha = bytes[offset + 3];
+                var (pr, pg, pb, alpha) = ReadPixel(bytes, offset, bitmap.Format);
                 if (alpha < 80)
                     continue;
-                // Avalonia's Windows render target is premultiplied BGRA.
-                var b = bytes[offset] * 255.0 / alpha;
-                var g = bytes[offset + 1] * 255.0 / alpha;
-                var r = bytes[offset + 2] * 255.0 / alpha;
+                // RenderTargetBitmap uses platform pixel format (BGRA on Windows, RGBA on macOS).
+                var alphaScale = bitmap.AlphaFormat == AlphaFormat.Unpremul ? 1.0 : 255.0 / alpha;
+                var r = pr * alphaScale;
+                var g = pg * alphaScale;
+                var b = pb * alphaScale;
                 // One-DIP strokes blend with the panel or the purple zero line at fractional pixels.
                 foreach (
                     var background in new[]
                     {
                         Colors.White,
-                        Color.Parse("#F8FAFD"),
+                        Color.Parse("#FAFBFC"),
                         Color.Parse("#9536F3"),
+                        Color.Parse("#FF704D"),
+                        Color.Parse("#78C5FB"),
                     }
                 )
                     for (var coverage = 0.4; coverage <= 1.01; coverage += 0.05)
@@ -1354,6 +1386,21 @@ public sealed partial class EnvelopeVisualApp : App
                 );
             }
         }
+    }
+
+    private static (byte R, byte G, byte B, byte A) ReadPixel(
+        byte[] bytes,
+        int offset,
+        PixelFormat? format
+    )
+    {
+        if (format == PixelFormats.Rgba8888)
+            return (bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+        if (format == PixelFormats.Bgra8888)
+            return (bytes[offset + 2], bytes[offset + 1], bytes[offset], bytes[offset + 3]);
+        throw new NotSupportedException(
+            $"不支持的位图像素格式：{format?.ToString() ?? "null"}。"
+        );
     }
 
     private static void AssertBrush(IBrush? brush, string expected)

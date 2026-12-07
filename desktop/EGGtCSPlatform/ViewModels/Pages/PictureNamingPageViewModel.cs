@@ -48,12 +48,26 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
         CurrentText = StimulusConfigurationSummaryBuilder.CurrentText(route.StimulusConfiguration);
         RampSeconds = route.StimulusConfiguration.RampSeconds;
         RecordSpeech = SpeechAvailable;
-        Electrodes = string.Join("   ", route.StimulusElectrodes.Select(e =>
-            $"{e.SiteId} · CH{e.PhysicalChannelId}（{StimulationElectrodeRoleResolver.GetLabel(route.StimulusConfiguration.Direction, e.Role)}）"));
+        var direction = route.StimulusConfiguration.Direction;
+        var roles = StimulationElectrodeRoleResolver.Resolve(direction);
+        ElectrodeLabels = route.StimulusElectrodes.Select(e =>
+        {
+            var role = e.Role == StimulationChannelRole.FixedActive ? roles.FixedActive : roles.Selectable;
+            var suffix = role switch
+            {
+                ResolvedElectrodeRole.Anode => "·A",
+                ResolvedElectrodeRole.Cathode => "·C",
+                _ => "",
+            };
+            var details = $"{e.SiteId} · CH{e.PhysicalChannelId}（{StimulationElectrodeRoleResolver.GetLabel(direction, e.Role)}）";
+            return new PictureNamingElectrodeLabel(e.SiteId + suffix, details);
+        }).ToArray();
+        Electrodes = string.Join("   ", ElectrodeLabels.Select(e => e.Details));
     }
 
     public override IReadOnlyList<PageHeaderBadgeViewModel> HeaderBadges { get; }
     public string CurrentText { get; }
+    public IReadOnlyList<PictureNamingElectrodeLabel> ElectrodeLabels { get; }
     public string Electrodes { get; }
     public double RampSeconds { get; set; }
     private double _rampRemaining;
@@ -66,7 +80,12 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
     [ObservableProperty] private double _answerSeconds = 2;
     [ObservableProperty] private double _intervalMs = 40;
     [ObservableProperty] private bool _interference;
-    [ObservableProperty] private double _volume = 75;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMuted), nameof(MuteActionText))]
+    private double _volume = 75;
+
+    public bool IsMuted => Volume == 0;
+    public string MuteActionText => IsMuted ? "恢复音量" : "静音";
 
     partial void OnVolumeChanged(double value)
     {
@@ -76,7 +95,7 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
     [RelayCommand]
     private void ToggleMute()
     {
-        if (Volume == 0) Volume = _audibleVolume;
+        if (IsMuted) Volume = _audibleVolume;
         else { _audibleVolume = Volume; Volume = 0; }
     }
 
@@ -172,7 +191,8 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
     public bool ShowPrompt => !ShowIntro && !ShowPicture;
     public string PicturePath => $"avares://EGGtCSPlatform/Assets/Images/picture-naming/{_trials[_index]}.svg";
     public string MaterialName => Materials[Math.Clamp(MaterialIndex, 0, Sets.Length - 1)];
-    public string Progress => $"第 {_index + 1:00} / {_trials.Length:00} 张图";
+    public string PictureNumber => $"{_index + 1:00}";
+    public string PictureTotal => $"/{_trials.Length:00} 张图";
     public int Scored => _scores.Count(x => x is not null);
     public int Correct => _scores.Count(x => x == "正确");
     public int Wrong => _scores.Count(x => x == "错误");
@@ -188,7 +208,7 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
         Phase.Finished => $"已完成 · 无反应 {Unanswered} 题", _ => ""
     };
     public string ActionLabel => _phase == Phase.Finished ? "再来一次训练" :
-        _phase == Phase.Ready ? "开始实验  ▶" : _index == _trials.Length - 1 ? "完成实验" : "下一张";
+        _phase == Phase.Ready ? "开始实验" : _index == _trials.Length - 1 ? "完成实验" : "下一张";
     public bool CanAct => !_disposed && (CanConfigure || (CanScore && CanAdvance));
     public string? AudioError => _audioError;
 
@@ -401,6 +421,8 @@ public sealed partial class PictureNamingPageViewModel : PageViewModel, IDisposa
 }
 
 /// <summary>ReactionMs is the first real word (filler sounds excluded); CorrectOnsetMs is when the target word was said.</summary>
+public sealed record PictureNamingElectrodeLabel(string Text, string Details);
+
 public sealed record NamingTrial(int Number, string Target, string Score, int? ReactionMs, string Note, string Source = "人工判分",
     int? CorrectOnsetMs = null, string? Outcome = null, bool Hesitated = false)
 {

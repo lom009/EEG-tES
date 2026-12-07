@@ -8,7 +8,7 @@
   x:DataType="pages:EnvelopeStimulationPageViewModel"
   FontFamily="{DynamicResource AlibabaPuHuiTi}"
   Foreground="{DynamicResource ProductText}"
-  FontSize="14"
+  FontSize="{DynamicResource FontSize14}"
 >
   <UserControl.Resources>
     <!-- Original 20×20 icon paths from the speech-training design SVG. -->
@@ -24,37 +24,87 @@
   </UserControl.Resources>
   <UserControl.Styles>
     <StyleInclude Source="/Views/Pages/SpeechTrainingStyles.axaml" />
+    <Style Selector="TextBlock.envelope-heading">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize16}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.envelope-settings-heading">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize18}" />
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="ComboBox.speech-field">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:CompileBindings="False">
+          <TextBlock Text="{Binding}" Foreground="{StaticResource ProductText}" FontSize="{DynamicResource FontSize14}" FontWeight="Normal" />
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ComboBox.speech-field /template/ ContentControl#ContentPresenter">
+      <Setter Property="Padding" Value="12,0,0,0" />
+    </Style>
+    <Style Selector="ComboBox.speech-field /template/ Label#DropDownGlyph">
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="Button.envelope-batch">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,4" />
+    </Style>
+    <Style Selector="Button.envelope-batch:disabled">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductStimulusDisabledText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductControlDisabledBorder}" />
+    </Style>
+    <Style Selector="Button.speech-score">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
+    </Style>
+    <Style Selector="Button.envelope-batch Image.batch-disabled-icon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.envelope-batch:disabled Image.batch-disabled-icon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.envelope-batch:disabled Image.batch-enabled-icon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
   </UserControl.Styles>
-  <Grid Margin="24,0,24,24">
+  <Grid Margin="24,0,24,19">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="2.45*" />
+      <ColumnDefinition Width="2.44*" />
       <ColumnDefinition Width="16" />
-      <ColumnDefinition Width="*" MinWidth="340" />
+      <ColumnDefinition Width="*" MinWidth="340" MaxWidth="400" />
     </Grid.ColumnDefinitions>
     <!-- Keep the audio area below the header while the right panel uses the full page height. -->
-    <ScrollViewer x:Name="TrainingScroll" Margin="0,44,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <Border Classes="card" MinHeight="700">
-        <Grid RowDefinitions="Auto,14,350,16,Auto,12,Auto,12,*,10,Auto">
+    <ScrollViewer x:Name="TrainingScroll" Margin="0,45,0,5" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <Border Classes="card" MinHeight="746" Padding="24,24,24,19" BoxShadow="{DynamicResource ProductTrainingRunCardShadow}">
+        <Grid RowDefinitions="Auto,16,366,16,Auto,16,Auto,16,*,16,Auto">
           <Grid x:Name="AudioHeader" ColumnDefinitions="*,16,Auto" RowDefinitions="Auto,0,Auto" SizeChanged="OnAudioHeaderSizeChanged">
             <WrapPanel VerticalAlignment="Center">
-              <TextBlock Classes="heading" Text="音频执行" Margin="0,0,12,0" />
-              <Border Background="{DynamicResource ProductStimulusTile}" CornerRadius="12" Padding="9,3">
-                <TextBlock Text="ⓘ  题目音频可重复播放" FontSize="12" />
+              <TextBlock Classes="envelope-heading" Text="音频执行" Margin="0,0,8,0" />
+              <Border Background="{DynamicResource ProductTrainingChip}" CornerRadius="20" MinHeight="21" Padding="8,0">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/audio-hint.svg}" />
+                  <TextBlock Text="可重复题目音频播放" FontSize="{DynamicResource FontSize12}" FontWeight="Medium" />
+                </StackPanel>
               </Border>
             </WrapPanel>
-            <Grid x:Name="AudioVolumeControls" Grid.Column="2" Width="497" ColumnDefinitions="*,16,146" VerticalAlignment="Center">
-              <Border x:Name="VolumeCapsule" Height="32" Background="#F5F7FA" CornerRadius="16" Padding="16,4">
-                <Grid ColumnDefinitions="20,9,Auto,4,*,4,Auto">
+            <Grid x:Name="AudioVolumeControls" Grid.Column="2" Width="497" ColumnDefinitions="*,16,Auto" VerticalAlignment="Center">
+              <Border x:Name="VolumeCapsule" Height="32" Background="{DynamicResource ProductTrainingChip}" CornerRadius="16" Padding="16,4">
+                <Grid ColumnDefinitions="49,9,Auto,4,*,4,Auto">
                   <Button x:Name="MuteVolumeButton" Theme="{StaticResource StimulusFlatButtonTheme}"
-                          Width="20" Height="24" MinWidth="0" MinHeight="0" Padding="0"
+                          Width="49" Height="24" MinWidth="0" MinHeight="0" Padding="0"
                           Background="Transparent" BorderThickness="0" Command="{Binding ToggleMuteCommand}"
                           ToolTip.Tip="{Binding MuteActionText}" AutomationProperties.Name="{Binding MuteActionText}">
-                    <Grid>
-                      <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/volume-mute.svg}" IsVisible="{Binding IsMuted}" />
-                      <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/volume-speaker.svg}" IsVisible="{Binding !IsMuted}" />
-                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/volume-off.svg}" />
+                      <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/volume-on.svg}" IsVisible="{Binding !IsMuted}" />
+                    </StackPanel>
                   </Button>
-                  <TextBlock Grid.Column="2" Text="0" Classes="muted" FontSize="12" />
+                  <TextBlock Grid.Column="2" Text="0" Classes="muted" FontSize="{DynamicResource FontSize12}" />
                   <Slider
                     x:Name="VolumeSlider"
                     Classes="compact"
@@ -75,30 +125,35 @@
                     AutomationProperties.Name="音量"
                     VerticalAlignment="Center"
                   />
-                  <TextBlock Grid.Column="6" Text="100" Classes="muted" FontSize="12" />
+                  <TextBlock Grid.Column="6" Text="100" Classes="muted" FontSize="{DynamicResource FontSize14}" />
                 </Grid>
               </Border>
-              <Border x:Name="PlaybackTimeBadge" Grid.Column="2" Height="32" Background="#F5F7FA" CornerRadius="16" Padding="14,6">
-                <TextBlock Text="{Binding PlaybackText}" FontSize="13" />
+              <Border x:Name="PlaybackTimeBadge" Grid.Column="2" Width="{DynamicResource ProductTrainingPlaybackWidth}" MinHeight="32" VerticalAlignment="Center" Background="{DynamicResource ProductTrainingChip}" CornerRadius="16" Padding="16,0">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding PlaybackLabel}" FontSize="{DynamicResource FontSize12}" FontWeight="Medium" />
+                  <TextBlock Grid.Column="1" Text="{Binding PlaybackTime}" FontSize="{DynamicResource FontSize14}" />
+                </Grid>
               </Border>
             </Grid>
           </Grid>
           <Grid Grid.Row="2" x:Name="SpeechWaveformPanel">
-            <Grid Margin="1" RowDefinitions="*,*,38">
+            <Grid Margin="1" RowDefinitions="162,165,*">
               <!-- Grid and axes stay visible; only cached curve layers are revealed. -->
               <Border x:Name="VoiceZoomRegion" Background="White" CornerRadius="11,11,0,0" PointerWheelChanged="OnVoiceWheelChanged">
-                <Grid Margin="14,0,2,0" ColumnDefinitions="22,*">
-                  <TextBlock Text="语&#10;音&#10;包&#10;络" FontSize="12" LineHeight="22" />
+                <Grid Margin="0,6,0,0" ColumnDefinitions="21,*">
+                  <TextBlock Text="语&#10;音&#10;包&#10;络" Margin="16,0,-8,0" FontSize="{DynamicResource FontSize12}" LineHeight="{DynamicResource FontSize20}" />
                   <Grid Grid.Column="1">
                     <TextBlock
                       Text="Amplitude"
-                      Foreground="#A9BAD4"
-                      FontSize="10"
-                      Margin="0,5,0,0"
+                      Foreground="{DynamicResource ProductTrainingChartAxis}"
+                      FontSize="{DynamicResource FontSize10}"
+                      Margin="-8,0,0,0"
                       VerticalAlignment="Top"
                     />
                     <Grid Margin="46,24,18,12" ColumnDefinitions="0,*">
-                      <controls:WaveformPlotSurface x:Name="VoiceGrid" Grid.Column="1" GridColumns="8" GridRows="4" IsHitTestVisible="False" />
+                      <controls:WaveformPlotSurface x:Name="VoiceGrid" Grid.Column="1"
+                          GridColumns="{x:Static controls:SpeechTrainingTimeAxis.GridColumns}" GridRows="4"
+                          GridBrush="{DynamicResource ProductStimulusInputBorder}" IsHitTestVisible="False" />
                       <controls:SpeechWaveformReveal Grid.Column="1"
                           RealtimeEnabled="{Binding EnvelopeWaveformRealtimeEnabled}"
                           Progress="{Binding PlaybackProgress}" TimelineAnimation="{Binding TimelineAnimation}">
@@ -143,14 +198,14 @@
                 x:Name="StimulusZoomRegion"
                 PointerWheelChanged="OnStimulusWheelChanged"
                 Grid.Row="1"
-                Background="#F8FAFD"
-                BorderBrush="#E6EBF4"
+                Background="{DynamicResource ProductStimulusTile}"
+                BorderBrush="{DynamicResource ProductTrainingChartBorder}"
                 BorderThickness="0,1,0,0"
               >
-                <Grid Margin="14,0,2,0" ColumnDefinitions="22,*">
-                  <TextBlock Text="刺&#10;激&#10;预&#10;览" FontSize="12" LineHeight="22" />
+                <Grid Margin="0,4,0,4" ColumnDefinitions="21,*">
+                  <TextBlock Text="刺&#10;激&#10;波&#10;形" Margin="16,0,-8,0" FontSize="{DynamicResource FontSize12}" LineHeight="{DynamicResource FontSize20}" />
                   <controls:WaveformPlotSurface Grid.Column="1" Margin="46,24,18,12"
-                      GridColumns="8" GridRows="4" GridBrush="#E2E8F2" IsHitTestVisible="False" />
+                      GridColumns="{x:Static controls:SpeechTrainingTimeAxis.GridColumns}" GridRows="4" GridBrush="{DynamicResource ProductStimulusInputBorder}" IsHitTestVisible="False" />
                   <controls:SpeechWaveformReveal Grid.Column="1" Margin="46,24,18,12"
                       RealtimeEnabled="{Binding EnvelopeWaveformRealtimeEnabled}"
                       Progress="{Binding PlaybackProgress}" TimelineAnimation="{Binding TimelineAnimation}">
@@ -183,7 +238,7 @@
                 Grid.Row="2"
                 Background="White"
                 CornerRadius="0,0,11,11"
-                BorderBrush="#E6EBF4"
+                BorderBrush="{DynamicResource ProductTrainingChartBorder}"
                 BorderThickness="0,1,0,0"
               >
                 <Grid>
@@ -191,19 +246,19 @@
                     Text="时间(s)"
                     Margin="14,0,0,0"
                     HorizontalAlignment="Left"
-                    Foreground="#A9BAD4"
-                    FontSize="10"
+                    Foreground="{DynamicResource ProductTrainingChartAxis}"
+                    FontSize="{DynamicResource FontSize10}"
                   />
                   <controls:SpeechTrainingTimeAxis
                     x:Name="SpeechTimeAxis"
                     DurationSeconds="{Binding DisplayDurationSeconds}"
-                    Margin="36,0,2,0"
+                    Margin="21,0,0,0"
                   />
                 </Grid>
               </Border>
               <controls:SpeechTrainingPlayhead
                 Grid.RowSpan="2"
-                Margin="82,24,20,12"
+                Margin="67,30,18,16"
                 Progress="{Binding PlaybackProgress}"
                 TimelineAnimation="{Binding TimelineAnimation}"
                 IsVisible="{Binding ShowPlaybackPlayhead}"
@@ -211,83 +266,90 @@
               />
             </Grid>
             <Border
-              BorderBrush="#DCE5F4"
+              BorderBrush="{DynamicResource ProductStimulusInputBorder}"
+              BoxShadow="{DynamicResource ProductTrainingControlShadow}"
               BorderThickness="1"
               CornerRadius="12"
               IsHitTestVisible="False"
             />
           </Grid>
-          <Grid Grid.Row="4" ColumnDefinitions="Auto,12,*,Auto">
-            <TextBlock Classes="heading" Text="言语训练" />
-            <WrapPanel Grid.Column="2" Orientation="Horizontal">
-              <Border Background="{DynamicResource ProductStimulusTile}" CornerRadius="12" Padding="8,3" Margin="0,0,10,4">
-                <TextBlock Text="{Binding CorpusLabel}" FontSize="11" />
+          <Grid Grid.Row="4" ColumnDefinitions="Auto,16,*,Auto" MinHeight="24">
+            <TextBlock Classes="envelope-heading" Text="言语训练" />
+            <WrapPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+              <Border Background="{DynamicResource ProductTrainingChip}" CornerRadius="20" MinHeight="21" Padding="8,0" Margin="0,0,16,0">
+                <TextBlock Text="{Binding CorpusLabel}" FontSize="{DynamicResource FontSize12}" FontWeight="Medium" />
               </Border>
-              <Border Background="{DynamicResource ProductTrainingAttentionSurface}" CornerRadius="12" Padding="8,3" Margin="0,0,0,4">
-                <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource ProductTrainingAttention}" FontSize="12" />
+              <Border Background="{DynamicResource ProductTrainingAttentionSurface}" CornerRadius="21" Padding="8,0">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/training-status.svg}" />
+                  <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource ProductTrainingAttention}" FontSize="{DynamicResource FontSize14}" />
+                </StackPanel>
               </Border>
             </WrapPanel>
             <TextBlock Grid.Column="3" Text="{Binding SentencePosition}" Margin="6,0,0,0" />
           </Grid>
-          <UniformGrid Grid.Row="6" Columns="4">
-            <Border Background="{DynamicResource ProductStimulusTile}" Padding="10" Margin="0,0,8,0">
-              <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/flag.svg}" /><TextBlock Text="已评" Classes="muted" />
+          <UniformGrid Grid.Row="6" Columns="4" ColumnSpacing="16" MinHeight="40">
+            <Border Background="{DynamicResource ProductStimulusTile}" Padding="8">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/flag.svg}" />
+                <TextBlock Text="已评" Foreground="{DynamicResource ProductTextMuted}" Margin="0,0,8,0" />
                 <TextBlock Text="{Binding RatedText}" />
               </StackPanel>
             </Border>
-            <Border Background="{DynamicResource ProductStimulusTile}" Padding="10" Margin="0,0,8,0">
-              <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/correct-action.svg}" /><TextBlock Text="正确" Classes="muted" />
+            <Border Background="{DynamicResource ProductStimulusTile}" Padding="8">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/correct-action.svg}" />
+                <TextBlock Text="正确" Foreground="{DynamicResource ProductTextMuted}" Margin="0,0,8,0" />
                 <TextBlock Text="{Binding CorrectCount}" Foreground="{DynamicResource ProductExcellent}" />
               </StackPanel>
             </Border>
-            <Border Background="{DynamicResource ProductStimulusTile}" Padding="10" Margin="0,0,8,0">
-              <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/wrong-action.svg}" /><TextBlock Text="错误" Classes="muted" />
+            <Border Background="{DynamicResource ProductStimulusTile}" Padding="8">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/metric-close.svg}" />
+                <TextBlock Text="错误" Foreground="{DynamicResource ProductTextMuted}" Margin="0,0,8,0" />
                 <TextBlock Text="{Binding WrongCount}" Foreground="{DynamicResource ProductFeedbackError}" />
               </StackPanel>
             </Border>
-            <Border Background="{DynamicResource ProductStimulusTile}" Padding="10">
-              <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
-                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/pie.svg}" /><TextBlock Text="正确率" Classes="muted" />
+            <Border Background="{DynamicResource ProductStimulusTile}" Padding="8">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Width="18" Height="18" Source="{SvgImage /Assets/Images/envelope-training/pie.svg}" />
+                <TextBlock Text="正确率" Foreground="{DynamicResource ProductTextMuted}" Margin="0,0,8,0" />
                 <TextBlock Text="{Binding AccuracyText}" />
               </StackPanel>
             </Border>
           </UniformGrid>
-          <ItemsControl Grid.Row="8" ItemsSource="{Binding Words}" MinHeight="140">
+          <ItemsControl Grid.Row="8" ItemsSource="{Binding Words}" MinHeight="140" ClipToBounds="False">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
-                <UniformGrid Rows="1" />
+                <UniformGrid Rows="1" ColumnSpacing="16" />
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="pages:SpeechWordViewModel">
                 <Border
-                  Margin="3,3,10,7"
-                  Background="White"
-                  CornerRadius="9"
-                  BorderBrush="#E3E7F3"
-                  BorderThickness="1"
-                  BoxShadow="0 4 10 0 #333941B6"
-                  Padding="6,16,6,14"
+                  Background="{DynamicResource ProductSurface}"
+                  CornerRadius="8"
+                  BoxShadow="{DynamicResource ProductPictureRampShadow}"
+                  Padding="6,24,6,16"
                 >
                   <Grid RowDefinitions="*,Auto">
                     <Border
                       BorderBrush="{Binding Accent}"
                       BorderThickness="0,2,0,0"
-                      CornerRadius="8"
-                      Margin="-6,-16,-6,0"
+                      CornerRadius="8,8,0,0"
+                      Margin="-6,-24,-6,0"
                       VerticalAlignment="Top"
-                      Height="5"
+                      Height="8"
+                      IsHitTestVisible="False"
                     />
                     <TextBlock
                       Text="{Binding Text}"
-                      FontSize="24"
+                      FontSize="{DynamicResource FontSize20}"
+                      Foreground="Black"
                       FontWeight="SemiBold"
                       HorizontalAlignment="Center"
                     />
-                    <controls:SpeechScoreButtonsPanel Grid.Row="1" Margin="0,14,0,0">
+                    <controls:SpeechScoreButtonsPanel Grid.Row="1" Margin="0,16,0,0">
                       <Button
                         Classes="speech-score"
                         Command="{Binding WrongCommand}"
@@ -295,7 +357,7 @@
                         ToolTip.Tip="错误"
                       >
                         <Viewbox Stretch="Uniform">
-                          <Grid Width="40" Height="40">
+                          <Grid Width="32" Height="32">
                             <Image Classes="scoreDisabled" Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/wrong.svg}" />
                             <Grid Classes="scoreEnabled">
                               <Image Width="16" Height="16" IsVisible="{Binding !IsIncorrectScore}" Source="{SvgImage /Assets/Images/envelope-training/wrong-enabled.svg}" />
@@ -311,7 +373,7 @@
                         ToolTip.Tip="正确"
                       >
                         <Viewbox Stretch="Uniform">
-                          <Grid Width="40" Height="40">
+                          <Grid Width="32" Height="32">
                             <Image Classes="scoreDisabled" Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/correct.svg}" />
                             <Grid Classes="scoreEnabled">
                               <Image Width="16" Height="16" IsVisible="{Binding !IsCorrectScore}" Source="{SvgImage /Assets/Images/envelope-training/correct-enabled.svg}" />
@@ -349,7 +411,7 @@
               <TextBlock
                 Text="{Binding ResponseStatus}"
                 Classes="muted"
-                FontSize="12"
+                FontSize="{DynamicResource FontSize12}"
                 TextWrapping="Wrap"
               />
             </StackPanel>
@@ -357,47 +419,74 @@
               Grid.Column="1"
               Orientation="Horizontal"
               HorizontalAlignment="Right"
-              Spacing="12"
+              Spacing="16"
             >
-              <Button Content="✓  全对" Command="{Binding AllCorrectCommand}" />
-              <Button Content="×  全错" Command="{Binding AllWrongCommand}" />
-              <Button Content="⟲  重置" Command="{Binding ResetCommand}" />
+              <Button Classes="envelope-batch" Command="{Binding AllCorrectCommand}" AutomationProperties.Name="全对">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Image Classes="batch-disabled-icon" Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/batch-check.svg}" />
+                  <Image Classes="batch-enabled-icon" Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/correct-action.svg}" />
+                  <TextBlock Text="全对" />
+                </StackPanel>
+              </Button>
+              <Button Classes="envelope-batch" Command="{Binding AllWrongCommand}" AutomationProperties.Name="全错">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Image Classes="batch-disabled-icon" Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/batch-close.svg}" />
+                  <Image Classes="batch-enabled-icon" Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/metric-close.svg}" />
+                  <TextBlock Text="全错" />
+                </StackPanel>
+              </Button>
+              <Button Classes="envelope-batch" Command="{Binding ResetCommand}" AutomationProperties.Name="重置">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/batch-reset.svg}" />
+                  <TextBlock Text="重置" />
+                </StackPanel>
+              </Button>
             </StackPanel>
           </Grid>
         </Grid>
       </Border>
     </ScrollViewer>
-    <Border x:Name="TrainingSettingsPanel" Grid.Column="2" Classes="card" Padding="16,20,16,20">
-      <Grid RowDefinitions="Auto,18,*,Auto">
+    <Border x:Name="TrainingSettingsPanel" Grid.Column="2" Classes="card" Padding="16,20" BoxShadow="{DynamicResource ProductTrainingRunCardShadow}">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
         <StackPanel Spacing="12">
-          <TextBlock Classes="heading" Text="包络-tACS 刺激方案" />
-          <Border Classes="soft">
-            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,10,Auto">
-              <TextBlock Text="最大电流：" Classes="muted" />
-              <TextBlock Grid.Column="1" Text="{Binding CurrentText}" />
-              <TextBlock Grid.Row="2" Text="点位：" Classes="muted" />
-              <TextBlock
-                Grid.Row="2"
-                Grid.Column="1"
-                Text="{Binding Electrodes}"
-                TextWrapping="Wrap"
-                FontSize="12"
-              />
-            </Grid>
+          <TextBlock Classes="envelope-settings-heading" Text="包络-tACS 刺激方案" />
+          <Border Background="{DynamicResource ProductStimulusTile}" CornerRadius="8" Padding="16,8">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="最大电流:" Foreground="{DynamicResource ProductTextMuted}" LineHeight="{DynamicResource FontSize18}" />
+                <TextBlock Text="{Binding CurrentText}" LineHeight="{DynamicResource FontSize18}" />
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="4,2">
+                <TextBlock Text="点位：" Foreground="{DynamicResource ProductTextMuted}" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding ElectrodeLabels}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemSpacing="8" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="pages:EnvelopeElectrodeLabel">
+                      <Border MinHeight="20" Background="{DynamicResource ProductTrainingChip}" CornerRadius="45"
+                              Padding="6,0" ToolTip.Tip="{Binding Details}" AutomationProperties.Name="{Binding Details}">
+                        <TextBlock Text="{Binding Text}" FontSize="{DynamicResource FontSize12}" FontWeight="Bold" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </StackPanel>
           </Border>
         </StackPanel>
         <ScrollViewer
           x:Name="TrainingSettingsScroll"
-          Grid.Row="2"
+          Grid.Row="1"
           HorizontalScrollBarVisibility="Disabled"
           VerticalScrollBarVisibility="Auto"
           IsScrollChainingEnabled="False"
         >
-          <StackPanel Spacing="18" Margin="0,0,12,0">
-            <Border Height="1" Background="#D8DFEA" />
-            <TextBlock Classes="heading" Text="训练设置" />
-            <StackPanel x:Name="CorpusSettingsSection" Spacing="10">
-              <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,12,Auto,12,Auto">
+          <StackPanel Spacing="16">
+            <Image Height="1" Margin="0,0,0,-1" Stretch="Fill" Source="{SvgImage /Assets/Images/envelope-training/settings-divider.svg}" />
+            <TextBlock Classes="envelope-settings-heading" Text="训练设置" />
+            <StackPanel x:Name="CorpusSettingsSection" Spacing="16">
+              <Grid ColumnDefinitions="72,*" RowDefinitions="Auto,16,Auto">
                 <TextBlock Text="语料库" />
                 <ComboBox
                   Classes="speech-field"
@@ -407,28 +496,18 @@
                   ItemsSource="{Binding CorpusOptions}"
                   SelectedItem="{Binding SelectedCorpus}"
                 />
-                <TextBlock Grid.Row="2" Text="每表句数" />
+                <TextBlock Grid.Row="2" Text="句表号" />
                 <ComboBox
-                  x:Name="ListSizeSelector"
                   Classes="speech-field"
+                  IsEnabled="{Binding CanConfigure}"
                   Grid.Row="2"
-                  Grid.Column="1"
-                  IsEnabled="{Binding CanConfigure}"
-                  ItemsSource="{Binding ListSizeOptions}"
-                  SelectedItem="{Binding ListSize}"
-                />
-                <TextBlock Grid.Row="4" Text="句表号" />
-                <ComboBox
-                  Classes="speech-field"
-                  IsEnabled="{Binding CanConfigure}"
-                  Grid.Row="4"
                   Grid.Column="1"
                   ItemsSource="{Binding SentenceListOptions}"
                   SelectedItem="{Binding SentenceList}"
                 />
               </Grid>
               <Grid ColumnDefinitions="72,*">
-                <TextBlock Text="测试模式" />
+                <TextBlock Text="语速配置" />
                 <ComboBox
                   Classes="speech-field"
                   IsEnabled="{Binding CanConfigure}"
@@ -466,20 +545,20 @@
                 </Grid>
               </StackPanel>
             </StackPanel>
-            <StackPanel x:Name="ModeSettingsSection" Spacing="10">
+            <StackPanel x:Name="ModeSettingsSection" Spacing="16">
               <Grid ColumnDefinitions="72,*">
                 <TextBlock Text="{Binding RateLabel}" />
                 <TextBlock Grid.Column="1" Text="{Binding RirConditionText}" IsVisible="{Binding IsRirMode}" TextWrapping="Wrap" />
                 <TextBlock Grid.Column="1" x:Name="SnrInfo" Text="{Binding SnrText}" IsVisible="{Binding IsSnrMode}" TextWrapping="Wrap" />
                 <TextBlock Grid.Column="1" x:Name="AdaptiveRateInfo" Text="{Binding AdaptiveRateText}" IsVisible="{Binding IsAdaptiveMode}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 <Grid Grid.Column="1" ColumnDefinitions="Auto,4,*,4,Auto,12,72" IsVisible="{Binding IsFixedMode}">
-                  <TextBlock Text="0" Classes="muted" FontSize="12" />
+                  <TextBlock Text="0" Classes="muted" FontSize="{DynamicResource FontSize12}" />
                   <Slider IsEnabled="{Binding CanAdjustSpeechRate}" x:Name="SpeechRateSlider" Grid.Column="2"
                           Minimum="0" Maximum="5" TickFrequency="1" SmallChange="1" LargeChange="1"
                           IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}"
                           Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
                           Value="{Binding SpeechRate, Mode=TwoWay}" AutomationProperties.Name="语速" />
-                  <TextBlock Grid.Column="4" Text="5" Classes="muted" FontSize="12" />
+                  <TextBlock Grid.Column="4" Text="5" Classes="muted" FontSize="{DynamicResource FontSize12}" />
                   <controls:StimulusNumericInput IsEnabled="{Binding CanAdjustSpeechRate}" x:Name="SpeechRateInput" Grid.Column="6"
                       Height="32" Padding="8,0" CornerRadius="6" ShowButtonSpinner="False"
                       Minimum="0" Maximum="5" Increment="1" DecimalPlaces="0" Unit="字/s"
@@ -487,17 +566,17 @@
                       AutomationProperties.Name="语速数值" />
                 </Grid>
               </Grid>
-              <StackPanel x:Name="DelaySettingsSection" Spacing="10">
+              <StackPanel x:Name="DelaySettingsSection" Spacing="16">
                 <Grid ColumnDefinitions="72,*">
                   <TextBlock Text="延时" />
                   <Grid Grid.Column="1" ColumnDefinitions="Auto,4,*,4,Auto,12,72">
-                    <TextBlock Text="0" Classes="muted" FontSize="12" />
+                    <TextBlock Text="0" Classes="muted" FontSize="{DynamicResource FontSize12}" />
                     <Slider IsEnabled="{Binding CanAdjustStimulation}" x:Name="DelaySlider" Grid.Column="2"
                             Minimum="0" Maximum="300" TickFrequency="1" SmallChange="1" LargeChange="1"
                             IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}"
                             Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
                             Value="{Binding DelayMilliseconds, Mode=TwoWay}" AutomationProperties.Name="延时" />
-                    <TextBlock Grid.Column="4" Text="300" Classes="muted" FontSize="12" />
+                    <TextBlock Grid.Column="4" Text="300" Classes="muted" FontSize="{DynamicResource FontSize12}" />
                     <controls:StimulusNumericInput IsEnabled="{Binding CanAdjustStimulation}" x:Name="DelayInput" Grid.Column="6"
                         Height="32" Padding="8,0" CornerRadius="6" ShowButtonSpinner="False"
                         Minimum="0" Maximum="300" Increment="1" DecimalPlaces="0" Unit="ms"
@@ -517,16 +596,36 @@
               </StackPanel>
               <views:SpeechRirSettingsView IsVisible="{Binding IsRirMode}" />
             </StackPanel>
+            <Grid ColumnDefinitions="72,*">
+              <TextBlock Text="每表句数" />
+              <ComboBox
+                x:Name="ListSizeSelector"
+                Classes="speech-field"
+                Grid.Column="1"
+                IsEnabled="{Binding CanConfigure}"
+                ItemsSource="{Binding ListSizeOptions}"
+                SelectedItem="{Binding ListSize}"
+              />
+            </Grid>
           </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="3" Spacing="14" Margin="0,32,0,0">
+        <StackPanel Grid.Row="2" Spacing="14">
           <Button
+            x:Name="StartTrainingButton"
             Classes="start"
-            Content="开始播放音频并刺激  ▶"
+            MinHeight="32"
+            Padding="12,4,8,4"
+            CornerRadius="6"
             HorizontalAlignment="Stretch"
             IsVisible="{Binding CanConfigure}"
             Command="{Binding StartCommand}"
-          />
+            AutomationProperties.Name="开始播放音频并刺激"
+          >
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="开始播放音频并刺激" FontWeight="SemiBold" Foreground="{DynamicResource ProductSurface}" />
+              <Image Width="24" Height="24" Source="{SvgImage /Assets/Images/envelope-training/start-play.svg}" />
+            </StackPanel>
+          </Button>
           <Grid ColumnDefinitions="*,16,*" IsVisible="{Binding ShowRunActions}">
             <Button
               x:Name="ReplayButton"
@@ -546,7 +645,7 @@
               Command="{Binding SaveNextCommand}"
             />
           </Grid>
-          <TextBlock Text="{Binding RoundCompletionText}" IsVisible="{Binding IsEnded}" Foreground="#31A46A" FontSize="12" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding RoundCompletionText}" IsVisible="{Binding IsEnded}" Foreground="#31A46A" FontSize="{DynamicResource FontSize12}" TextWrapping="Wrap"/>
           <Grid ColumnDefinitions="*,12,*" IsVisible="{Binding IsEnded}">
             <Button Content="重播" IsEnabled="False" HorizontalAlignment="Stretch"/>
             <Button Grid.Column="2" x:Name="AgainTrainingButton" Content="⟳  再来一次训练" Background="#32A269" Foreground="White"
@@ -554,6 +653,7 @@
           </Grid>
           <Button
             x:Name="EndTrainingButton"
+            IsVisible="{Binding !CanConfigure}"
             Classes="danger speech-action"
             Content="结束实验"
             Tag="{StaticResource SpeechEndIcon}"

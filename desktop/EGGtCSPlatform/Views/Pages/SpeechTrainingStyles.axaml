@@ -6,21 +6,21 @@
   <Style Selector="TextBlock">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="FontFamily" Value="{DynamicResource AlibabaPuHuiTi}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
   </Style>
   <Style Selector="TextBlock.heading">
-    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize17}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
   </Style>
   <Style Selector="Border.card">
     <Setter Property="Background" Value="White" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="24" />
-    <Setter Property="BoxShadow" Value="0 4 12 0 #336885B3" />
+    <Setter Property="BoxShadow" Value="{DynamicResource ProductCardShadow}" />
   </Style>
   <Style Selector="Border.soft">
     <Setter Property="Background" Value="{DynamicResource ProductStimulusTile}" />
@@ -34,7 +34,7 @@
     <Setter Property="BorderBrush" Value="#E0E7F4" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="5" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.speech-score">
@@ -48,6 +48,14 @@
     <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.primary:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.primary:pressed">
+    <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.start">
     <Setter Property="Background" Value="{DynamicResource ProductExcellent}" />
@@ -65,18 +73,18 @@
   <Style Selector="NumericUpDown /template/ TextBox">
     <Setter Property="Background" Value="White" />
     <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
-    <Setter Property="BorderBrush" Value="#DFE6F3" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductTrainingPanelBorder}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize14}" />
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="MinHeight" Value="36" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="BorderBrush" Value="#DFE6F3" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize13}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductTrainingPanelBorder}" />
     <Setter Property="CornerRadius" Value="5" />
   </Style>
   <Style Selector="ComboBox:disabled">
-    <Setter Property="Background" Value="#EDF2F8" />
+    <Setter Property="Background" Value="{DynamicResource ProductTabSurface}" />
   </Style>
   <!-- Scoped to the training fields/actions; the results page retains its existing styles. -->
   <Style Selector="Button.speech-action">
@@ -126,9 +134,17 @@
     <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
     <Setter Property="Foreground" Value="White" />
   </Style>
+  <Style Selector="Button.speech-action.primary:not(:disabled):pointerover">
+    <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.speech-action.primary:not(:disabled):pressed">
+    <Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}" />
+    <Setter Property="Foreground" Value="White" />
+  </Style>
   <Style Selector="Button.speech-action:disabled">
-    <Setter Property="Background" Value="#ACB7C8" />
-    <Setter Property="BorderBrush" Value="#ACB7C8" />
+    <Setter Property="Background" Value="{DynamicResource ProductStimulusDisabledText}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusDisabledText}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Opacity" Value="1" />
@@ -139,12 +155,12 @@
     <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
     <Setter Property="ItemTemplate">
       <DataTemplate x:CompileBindings="False">
-        <TextBlock Text="{Binding}" Foreground="{StaticResource ProductText}" FontSize="13" />
+        <TextBlock Text="{Binding}" Foreground="{StaticResource ProductText}" FontSize="{DynamicResource FontSize13}" />
       </DataTemplate>
     </Setter>
   </Style>
   <Style Selector="ComboBox.speech-field:disabled">
-    <Setter Property="Background" Value="#ECF2F8" />
+    <Setter Property="Background" Value="{DynamicResource ProductStimulusBorder}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
     <Setter Property="Foreground" Value="{DynamicResource ProductText}" />
     <Setter Property="Opacity" Value="1" />
@@ -210,7 +226,7 @@
     </Setter>
   </Style>
   <Style Selector="NumericUpDown.speech-field:disabled">
-    <Setter Property="Background" Value="#ECF2F8" />
+    <Setter Property="Background" Value="{DynamicResource ProductStimulusBorder}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
@@ -220,8 +236,11 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
+  <Style Selector="NumericUpDown.speech-field:focus-within:not(:disabled) /template/ TextBox#PART_TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+  </Style>
   <Style Selector="NumericUpDown.speech-field:disabled /template/ TextBox#PART_TextBox /template/ Border#PART_BorderElement">
-    <Setter Property="Background" Value="#ECF2F8" />
+    <Setter Property="Background" Value="{DynamicResource ProductStimulusBorder}" />
     <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}" />
   </Style>
   <Style Selector="Button.speech-action:disabled /template/ TextBlock">

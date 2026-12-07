@@ -6,11 +6,11 @@
    <Grid ColumnDefinitions="22,8,*,24">
     <Image Source="{SvgImage /Assets/Images/Dialog/risk.svg}" Width="20" Height="20" />
     <TextBlock Grid.Column="2" Text="结束本次实验？" FontWeight="SemiBold" VerticalAlignment="Center"/>
-    <Button Grid.Column="3" Content="×" Command="{Binding DismissCommand}" Padding="0" Background="Transparent" BorderThickness="0" FontSize="22"/>
+    <Button Grid.Column="3" Content="×" Command="{Binding DismissCommand}" Padding="0" Background="Transparent" BorderThickness="0" FontSize="{DynamicResource FontSize22}"/>
    </Grid>
    <TextBlock Grid.Row="2" Text="{Binding Message}" TextWrapping="Wrap" LineHeight="24"/>
    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-    <Button Content="中断训练" Command="{Binding EndTrainingCommand}" Background="#3941B6" Foreground="White" CornerRadius="6" Padding="12,8"/>
+    <Button Content="中断训练" Command="{Binding EndTrainingCommand}" Background="{DynamicResource ProductPrimary}" Foreground="White" CornerRadius="6" Padding="12,8"/>
     <Button Content="结束实验" Command="{Binding EndExperimentCommand}" Background="#E51C23" Foreground="White" CornerRadius="6" Padding="12,8"/>
    </StackPanel>
   </Grid>

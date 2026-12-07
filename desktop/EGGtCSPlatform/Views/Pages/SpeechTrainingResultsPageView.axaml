@@ -7,12 +7,12 @@
   x:DataType="pages:SpeechTrainingResultsPageViewModel"
   FontFamily="{DynamicResource AlibabaPuHuiTi}"
   Foreground="{DynamicResource ProductText}"
-  FontSize="14"
+  FontSize="{DynamicResource FontSize14}"
 >
   <UserControl.Resources>
     <ControlTheme x:Key="ResultDetailsToggleTheme" TargetType="ToggleButton">
-      <Setter Property="Background" Value="#ECF2F8" />
-      <Setter Property="Foreground" Value="#5145CD" />
+      <Setter Property="Background" Value="{DynamicResource ProductStimulusBorder}" />
+      <Setter Property="Foreground" Value="{DynamicResource ProductPrimary}" />
       <Setter Property="Padding" Value="6,5" />
       <Setter Property="Template">
         <ControlTemplate>
@@ -21,8 +21,20 @@
           </Border>
         </ControlTemplate>
       </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySurface}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimarySelection}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductPrimaryPressed}" />
+      </Style>
       <Style Selector="^:checked">
-        <Setter Property="Background" Value="#E1DFFF" />
+        <Setter Property="Background" Value="{DynamicResource ProductPrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
+      </Style>
+      <Style Selector="^:checked:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}" />
+        <Setter Property="Foreground" Value="{DynamicResource ProductSurface}" />
       </Style>
     </ControlTheme>
   </UserControl.Resources>
@@ -84,7 +96,7 @@
                   Grid.Column="1"
                   Text="{Binding StartedAtText}"
                   HorizontalAlignment="Right"
-                  FontSize="13"
+                  FontSize="{DynamicResource FontSize13}"
                 />
                 <TextBlock Grid.Row="4" Text="被试ID" Classes="muted" />
                 <TextBlock
@@ -128,7 +140,7 @@
                   Text="{Binding Electrodes}"
                   HorizontalAlignment="Right"
                   TextWrapping="Wrap"
-                  FontSize="12"
+                  FontSize="{DynamicResource FontSize12}"
                 />
               </Grid>
             </StackPanel>
@@ -163,7 +175,7 @@
                   Text="{Binding ModeText}"
                   HorizontalAlignment="Right"
                   TextWrapping="Wrap"
-                  FontSize="13"
+                  FontSize="{DynamicResource FontSize13}"
                 />
                 <TextBlock Grid.Row="12" Text="载体" Classes="muted" />
                 <TextBlock
@@ -213,7 +225,7 @@
               Grid.Column="1"
               Classes="muted"
               Text="演示结果 · 仅本次会话有效"
-              FontSize="12"
+              FontSize="{DynamicResource FontSize12}"
             />
           </Grid>
           <UniformGrid Grid.Row="2" Columns="4">
@@ -223,7 +235,7 @@
                   <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/envelope-training/result-completed.svg}" />
                   <TextBlock Text="已完成句数" Classes="muted" />
                 </StackPanel>
-                <TextBlock Text="{Binding CompletedText}" FontSize="18" />
+                <TextBlock Text="{Binding CompletedText}" FontSize="{DynamicResource FontSize18}" />
               </StackPanel>
             </Border>
             <Border Classes="soft" Margin="0,0,12,0">
@@ -232,7 +244,7 @@
                   <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/envelope-training/result-scored.svg}" />
                   <TextBlock Text="已评分字数" Classes="muted" />
                 </StackPanel>
-                <TextBlock Text="{Binding RatedCount}" FontSize="18" />
+                <TextBlock Text="{Binding RatedCount}" FontSize="{DynamicResource FontSize18}" />
               </StackPanel>
             </Border>
             <Border Classes="soft" Margin="0,0,12,0">
@@ -241,7 +253,7 @@
                   <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/envelope-training/result-correct.svg}" />
                   <TextBlock Text="正确字数" Classes="muted" />
                 </StackPanel>
-                <TextBlock Text="{Binding CorrectCount}" FontSize="18" />
+                <TextBlock Text="{Binding CorrectCount}" FontSize="{DynamicResource FontSize18}" />
               </StackPanel>
             </Border>
             <Border Classes="soft">
@@ -250,7 +262,7 @@
                   <Image Width="20" Height="20" VerticalAlignment="Center" Source="{SvgImage /Assets/Images/envelope-training/result-accuracy.svg}" />
                   <TextBlock Text="总正确率" Classes="muted" />
                 </StackPanel>
-                <TextBlock Text="{Binding AccuracyText}" FontSize="18" />
+                <TextBlock Text="{Binding AccuracyText}" FontSize="{DynamicResource FontSize18}" />
               </StackPanel>
             </Border>
           </UniformGrid>
@@ -278,7 +290,7 @@
                 <TextBlock Text="混合载体" IsVisible="{Binding IsMixedCarrier}" TextWrapping="Wrap" />
                 <StackPanel IsVisible="{Binding HasAdaptiveValue}" Spacing="6">
                   <TextBlock Text="{Binding AdaptiveLabel}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding AdaptiveValue}" FontSize="20" />
+                  <TextBlock Text="{Binding AdaptiveValue}" FontSize="{DynamicResource FontSize20}" />
                 </StackPanel>
               </StackPanel>
             </Border>
@@ -296,7 +308,7 @@
             <ItemsControl ItemsSource="{Binding Results}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:SpeechSentenceResult">
-                  <Border BorderBrush="#E8EDF5" BorderThickness="0,0,0,1" Padding="16,12">
+                  <Border BorderBrush="{DynamicResource ProductResultTableDivider}" BorderThickness="0,0,0,1" Padding="16,12">
                     <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="0.55*,1.5*,1.2*,0.8*,1.15*,1.4*,0.9*">
                       <TextBlock Text="{Binding NumberText}" />

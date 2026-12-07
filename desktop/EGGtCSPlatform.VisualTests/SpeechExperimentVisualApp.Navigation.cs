@@ -71,7 +71,12 @@ public sealed partial class SpeechExperimentVisualApp
                     .Where(v => v is EnvelopeStimulationPageView or ElectrodeConfigurationPageView
                         or StimulusConfigurationPageView))
                 {
-                    var inset = view is StimulusConfigurationPageView ? 44 : 0;
+                    var inset = view switch
+                    {
+                        EnvelopeStimulationPageView => 0,
+                        ElectrodeConfigurationPageView => 3,
+                        _ => 47,
+                    };
                     var y = view.TranslatePoint(default, host)!.Value.Y;
                     if (Math.Abs(y - inset) > 1 || Math.Abs(view.Bounds.Height - (hostBounds.Height - inset)) > 1)
                         throw new InvalidOperationException($"{label}/{phase}: {view.GetType().Name} jumped: y={y}, size={view.Bounds.Size}.");
@@ -81,9 +86,9 @@ public sealed partial class SpeechExperimentVisualApp
                     var audio = speech.FindControl<ScrollViewer>("TrainingScroll")!;
                     var panelY = panel.TranslatePoint(default, host)!.Value.Y;
                     var audioY = audio.TranslatePoint(default, host)!.Value.Y;
-                    if (Math.Abs(panelY) > 1 || Math.Abs(audioY - 44) > 1
-                        || Math.Abs(panel.Bounds.Bottom - audio.Bounds.Bottom) > 1
-                        || Math.Abs(audio.Bounds.Height - (hostBounds.Height - 68)) > 1)
+                    if (Math.Abs(panelY) > 1 || Math.Abs(audioY - 45) > 1
+                        || Math.Abs(panel.Bounds.Bottom - audio.Bounds.Bottom - 5) > 1
+                        || Math.Abs(audio.Bounds.Height - (hostBounds.Height - 69)) > 1)
                         throw new InvalidOperationException($"{label}/{phase}: training panel geometry changed.");
                 }
                 samples.Add($"{label}/{phase}: host={host.Bounds}");
@@ -98,10 +103,10 @@ public sealed partial class SpeechExperimentVisualApp
             await Task.Delay(50);
             if (settings.Extent.Height > settings.Viewport.Height + 1 && settings.Offset.Y <= 0)
                 throw new InvalidOperationException("Training settings cannot scroll.");
-            var end = speechView.FindControl<Button>("EndTrainingButton")!;
-            var endY = end.TranslatePoint(default, content)!.Value.Y;
-            if (endY < 0 || endY + end.Bounds.Height > content.Bounds.Height)
-                throw new InvalidOperationException("Training end button is clipped.");
+            var start = speechView.FindControl<Button>("StartTrainingButton")!;
+            var startY = start.TranslatePoint(default, content)!.Value.Y;
+            if (!start.IsEffectivelyVisible || startY < 0 || startY + start.Bounds.Height > content.Bounds.Height)
+                throw new InvalidOperationException("Training start button is clipped.");
             VerifyNavigationButtons();
             Capture(content, output, $"speech-navigation-{label}");
             settings.Offset = default;

@@ -8,59 +8,137 @@
   </ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
   <UserControl.Styles>
     <StyleInclude Source="/Views/Pages/SpeechTrainingStyles.axaml"/>
-    <Style Selector="Border.metric"><Setter Property="Background" Value="#F8FAFC"/><Setter Property="Padding" Value="3,9"/></Style>
-    <Style Selector="StackPanel.metric"><Setter Property="Orientation" Value="Horizontal"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Spacing" Value="6"/></Style>
+    <Style Selector="Border.run-card">
+      <Setter Property="BoxShadow" Value="{DynamicResource ProductTrainingRunCardShadow}"/>
+    </Style>
+    <Style Selector="Border.metric">
+      <Setter Property="Background" Value="{DynamicResource ProductStimulusTile}"/>
+      <Setter Property="MinHeight" Value="40"/>
+    </Style>
+    <Style Selector="StackPanel.metric">
+      <Setter Property="Orientation" Value="Horizontal"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Spacing" Value="8"/>
+    </Style>
+    <Style Selector="StackPanel.metric > TextBlock.muted">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+    <Style Selector="TextBlock.sidebar-heading">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize18}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LineHeight" Value="{DynamicResource FontSize20}"/>
+    </Style>
+    <Style Selector="TextBlock.setting-limit">
+      <Setter Property="FontSize" Value="{DynamicResource FontSize12}"/>
+      <Setter Property="Foreground" Value="{DynamicResource ProductTextMuted}"/>
+    </Style>
+    <Style Selector="Border.setting-value">
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Padding" Value="7,0"/>
+      <Setter Property="Background" Value="{DynamicResource ProductSurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductStimulusInputBorder}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource ProductControlRadius}"/>
+    </Style>
+    <Style Selector="ComboBox.picture-setting">
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontSize" Value="{DynamicResource FontSize14}"/>
+      <Setter Property="ItemTemplate">
+        <DataTemplate x:CompileBindings="False">
+          <TextBlock Text="{Binding}" Foreground="{DynamicResource ProductText}"/>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ComboBox.picture-setting /template/ ContentControl#ContentPresenter">
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="Slider.picture-slider /template/ Thumb:not(:disabled):not(:pointerover):not(:pressed)">
+      <Setter Property="Foreground" Value="{DynamicResource ProductStimulusDisabledText}"/>
+    </Style>
     <Style Selector="ToggleButton.interference">
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Name="Track" Background="#AAB7CA" CornerRadius="14" Padding="4" Width="58" Height="28">
-            <Grid><Ellipse Name="Thumb" Width="20" Height="20" Fill="White" HorizontalAlignment="Left"/>
-              <TextBlock Name="SwitchLabel" Text="关" Foreground="White" FontSize="12" HorizontalAlignment="Right" Margin="4,0"/></Grid>
+          <Border Name="Track" Background="{DynamicResource ProductStimulusDisabledText}" CornerRadius="24"
+                  Padding="8,4,12,4" Width="58" Height="28">
+            <Grid>
+              <Ellipse Name="Thumb" Width="20" Height="20" Fill="{DynamicResource ProductSurface}" HorizontalAlignment="Left"/>
+              <TextBlock Name="SwitchLabel" Text="关" Foreground="{DynamicResource ProductSurface}"
+                         FontWeight="Medium" HorizontalAlignment="Right"/>
+            </Grid>
           </Border>
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="ToggleButton.interference:checked /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource ProductPrimary}"/></Style>
+    <Style Selector="ToggleButton.interference:checked /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource ProductPrimary}"/><Setter Property="Padding" Value="12,4,8,4"/></Style>
     <Style Selector="ToggleButton.interference:checked /template/ Ellipse#Thumb"><Setter Property="HorizontalAlignment" Value="Right"/></Style>
     <Style Selector="ToggleButton.interference:checked /template/ TextBlock#SwitchLabel"><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="Text" Value="开"/></Style>
+    <Style Selector="ToggleButton.interference:checked:pointerover /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource ProductPrimaryHover}"/></Style>
+    <Style Selector="ToggleButton.interference:checked:pressed /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource ProductPrimaryPressed}"/></Style>
+    <Style Selector="ToggleButton.interference:disabled /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource ProductDisabled}"/></Style>
     <Style Selector="ToggleButton.interference:disabled"><Setter Property="Opacity" Value="0.55"/></Style>
-    <Style Selector="Button.selected"><Setter Property="BorderBrush" Value="#38A169"/><Setter Property="Foreground" Value="#237246"/></Style>
-    <Style Selector="Button.wrong"><Setter Property="BorderBrush" Value="#E04B4B"/><Setter Property="Foreground" Value="#B72B33"/></Style>
-    <Style Selector="Button#AdvanceButton:disabled"><Setter Property="Background" Value="#ADB9CB"/><Setter Property="Opacity" Value="1"/><Setter Property="Foreground" Value="White"/></Style>
-    <Style Selector="TextBlock.value"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-    <Style Selector="Border.correct"><Setter Property="BorderBrush" Value="#38A169"/></Style>
-    <Style Selector="Border.wrong"><Setter Property="BorderBrush" Value="#E04B4B"/></Style>
+    <Style Selector="Button.selected"><Setter Property="BorderBrush" Value="{DynamicResource ProductExcellent}"/><Setter Property="Foreground" Value="#237246"/></Style>
+    <Style Selector="Button.wrong"><Setter Property="BorderBrush" Value="{DynamicResource ProductPictureIncorrectBorder}"/><Setter Property="Foreground" Value="#B72B33"/></Style>
+    <Style Selector="Button#AdvanceButton:disabled">
+      <Setter Property="Background" Value="{DynamicResource ProductStimulusDisabledText}"/>
+      <Setter Property="Opacity" Value="1"/>
+      <Setter Property="Foreground" Value="{DynamicResource ProductSurface}"/>
+    </Style>
+    <Style Selector="TextBlock.value"><Setter Property="FontSize" Value="{DynamicResource FontSize18}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Border.correct"><Setter Property="BorderBrush" Value="{DynamicResource ProductExcellent}"/></Style>
+    <Style Selector="Border.wrong"><Setter Property="BorderBrush" Value="{DynamicResource ProductPictureIncorrectBorder}"/></Style>
   </UserControl.Styles>
   <Grid>
-  <Grid IsVisible="{Binding !IsDetail}" Margin="24,0,24,24" ColumnDefinitions="2.45*,16,*">
-    <Border Classes="card" Margin="0,44,0,0">
-      <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Classes="heading" Text="图片呈现"/>
-            <Border CornerRadius="14" Background="#F5F7FA" Padding="8,3" VerticalAlignment="Center"><TextBlock Classes="muted" Text="{Binding Status}"/></Border>
+  <Grid IsVisible="{Binding !IsDetail}" Margin="24,0,24,0" ColumnDefinitions="*,16,400">
+    <Border Classes="card run-card" Margin="0,42,0,24">
+      <Grid RowDefinitions="21,*,24,Auto,Auto" RowSpacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="图片呈现" FontSize="{DynamicResource FontSize16}" FontWeight="SemiBold"/>
+            <Border CornerRadius="20" Background="{DynamicResource ProductTrainingChip}" Padding="8,2" MinHeight="21">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Image Source="{SvgImage /Assets/Images/envelope-training/warning.svg}" Width="16" Height="16"/>
+                <TextBlock Text="{Binding Status}" FontSize="{DynamicResource FontSize12}" FontWeight="Medium"/>
+              </StackPanel>
+            </Border>
           </StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12"><Border CornerRadius="16" Background="#F5F7FA" Padding="8,0">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Button Command="{Binding ToggleMuteCommand}" Background="Transparent" BorderThickness="0" Padding="2" ToolTip.Tip="静音或恢复干扰声音">
-                <StackPanel Orientation="Horizontal" Spacing="5"><Image Source="{SvgImage /Assets/Images/envelope-training/volume-mute.svg}" Width="18"/><Image Source="{SvgImage /Assets/Images/envelope-training/volume-speaker.svg}" Width="18"/></StackPanel>
+          <Border Grid.Column="1" Height="32" VerticalAlignment="Center" CornerRadius="26"
+                  Background="{DynamicResource ProductTrainingChip}" Padding="16,0">
+            <Grid ColumnDefinitions="20,9,Auto,4,204,4,Auto">
+              <Button Theme="{StaticResource StimulusFlatButtonTheme}" Command="{Binding ToggleMuteCommand}"
+                      Width="20" Height="24" MinWidth="0" MinHeight="0" Padding="0"
+                      Background="Transparent" BorderThickness="0"
+                      ToolTip.Tip="{Binding MuteActionText}" AutomationProperties.Name="{Binding MuteActionText}">
+                <Grid>
+                  <Image Source="{SvgImage /Assets/Images/envelope-training/volume-mute.svg}" Width="20" Height="20" IsVisible="{Binding IsMuted}"/>
+                  <Image Source="{SvgImage /Assets/Images/envelope-training/volume-speaker.svg}" Width="20" Height="20" IsVisible="{Binding !IsMuted}"/>
+                </Grid>
               </Button>
-              <TextBlock Classes="muted" Text="0"/>
-              <Slider Width="130" Theme="{StaticResource StimulusSliderTheme}" Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}" Maximum="100" Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="干扰音量"/>
-              <TextBlock Classes="muted" Text="100"/>
-            </StackPanel>
+              <TextBlock Grid.Column="2" Classes="setting-limit" Text="0"/>
+              <Slider Grid.Column="4" Classes="compact picture-slider" Theme="{StaticResource StimulusSliderTheme}"
+                      Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
+                      Maximum="100" Value="{Binding Volume, Mode=TwoWay}" AutomationProperties.Name="干扰音量"/>
+              <TextBlock Grid.Column="6" Foreground="{DynamicResource ProductTextMuted}" Text="100"/>
+            </Grid>
           </Border>
-          <Border IsVisible="{Binding IsFixation}" Background="#F5F7FA" CornerRadius="16" Padding="10,4"><TextBlock Text="{Binding AudioPosition, StringFormat='音频　{0}'}"/></Border></StackPanel>
         </Grid>
-        <Border Grid.Row="1" BorderBrush="#DFE6F3" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
-          <Grid>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" IsVisible="{Binding ShowIntroArt}">
-              <Image Width="120" Height="114" Source="{SvgImage /Assets/Images/picture-naming/speaking.svg}"/>
-              <StackPanel Spacing="8" VerticalAlignment="Center">
-                <TextBlock Classes="heading" Text="{Binding IntroTitle}"/>
-                <TextBlock Classes="muted" Text="看到图片后，请尽快、准确地说出名称。"/>
+        <Border Grid.Row="1" BorderBrush="{DynamicResource ProductStimulusInputBorder}" BorderThickness="1"
+                CornerRadius="{DynamicResource ProductCardRadius}" BoxShadow="{DynamicResource ProductTrainingControlShadow}">
+          <Grid ClipToBounds="True">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24" IsVisible="{Binding ShowIntroArt}">
+              <Image Width="120" Height="113.684" Source="{SvgImage /Assets/Images/picture-naming/speaking.svg}"/>
+              <StackPanel Width="252" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="{Binding IntroTitle}" Foreground="Black" FontWeight="Medium"
+                           FontSize="{DynamicResource FontSize20}" LineHeight="{DynamicResource FontSize22}"/>
+                <TextBlock Text="看到图片后，请尽快、准确地说出名称。" TextWrapping="Wrap"
+                           Foreground="{DynamicResource ProductTextMuted}" LineHeight="{DynamicResource FontSize22}"/>
               </StackPanel>
             </StackPanel>
+            <Border IsVisible="{Binding IsFixation}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="8" Background="{DynamicResource ProductTrainingChip}" CornerRadius="16" Padding="10,4">
+              <TextBlock Text="{Binding AudioPosition, StringFormat='音频　{0}'}"/>
+            </Border>
             <StackPanel x:Name="PictureStimulus" IsVisible="{Binding ShowPicture}" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
               <Grid Width="190" Height="190">
                 <Image Source="/Assets/Images/picture-naming/apple.png" IsVisible="{Binding ShowApple}"/>
@@ -70,49 +148,86 @@
               
             </StackPanel>
             <Grid IsVisible="{Binding ShowDistractors}" Width="670" Height="210" MaxWidth="670" VerticalAlignment="Center" HorizontalAlignment="Center" ColumnDefinitions="*,210,*" RowDefinitions="*,*">
-              <TextBlock Text="{Binding Distractors[0]}" FontSize="52" Foreground="#8B9098" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(-16deg)"/>
-              <TextBlock Grid.Column="2" Text="{Binding Distractors[1]}" FontSize="54" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(-16deg)"/>
-              <TextBlock Grid.Row="1" Text="{Binding Distractors[2]}" FontSize="52" Foreground="#555C67" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(16deg)"/>
-              <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Distractors[3]}" FontSize="54" Foreground="#777E89" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(22deg)"/>
+              <TextBlock Text="{Binding Distractors[0]}" FontSize="{DynamicResource FontSize52}" Foreground="#8B9098" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(-16deg)"/>
+              <TextBlock Grid.Column="2" Text="{Binding Distractors[1]}" FontSize="{DynamicResource FontSize54}" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(-16deg)"/>
+              <TextBlock Grid.Row="1" Text="{Binding Distractors[2]}" FontSize="{DynamicResource FontSize52}" Foreground="#555C67" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(16deg)"/>
+              <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Distractors[3]}" FontSize="{DynamicResource FontSize54}" Foreground="#777E89" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransform="rotate(22deg)"/>
             </Grid>
             <Grid IsVisible="{Binding IsFixation}">
-              <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="67" Height="67"><Rectangle Width="2" Fill="#8297B6"/><Rectangle Height="2" Fill="#8297B6"/></Grid>
+              <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="67" Height="67"><Rectangle Width="2" Fill="{DynamicResource ProductPictureFixationMarker}"/><Rectangle Height="2" Fill="{DynamicResource ProductPictureFixationMarker}"/></Grid>
               <TextBlock Classes="muted" VerticalAlignment="Bottom" Margin="0,18" HorizontalAlignment="Center" Text="请注视屏幕中心点"/>
             </Grid>
           </Grid>
         </Border>
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <TextBlock Classes="heading" Text="图片命名"/>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12"><TextBlock Classes="muted" Text="{Binding MaterialName}"/>
-          <Border Background="#FFF0ED" CornerRadius="12" Padding="8,3" IsVisible="{Binding ShowCard}"><TextBlock Text="{Binding Instruction}" Foreground="#B94232" FontSize="12"/></Border></StackPanel>
-          <TextBlock Grid.Column="2" Text="{Binding Progress}"/>
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <TextBlock Text="图片命名" FontSize="{DynamicResource FontSize16}" FontWeight="SemiBold"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <Border Background="{DynamicResource ProductTrainingChip}" CornerRadius="20" MinHeight="21" Padding="8,2">
+              <TextBlock Text="{Binding MaterialName}" FontSize="{DynamicResource FontSize12}" FontWeight="Medium"/>
+            </Border>
+            <Border Background="#FFF0ED" CornerRadius="12" Padding="8,3" IsVisible="{Binding ShowCard}">
+              <TextBlock Text="{Binding Instruction}" Foreground="#B94232" FontSize="{DynamicResource FontSize12}"/>
+            </Border>
+          </StackPanel>
+          <TextBlock Grid.Column="2">
+            <Run Text="第 "/><Run Text="{Binding PictureNumber}" Foreground="{DynamicResource ProductExcellent}"/><Run Text="{Binding PictureTotal}"/>
+          </TextBlock>
         </Grid>
-        <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-          <Border Grid.Column="0" Classes="metric"><StackPanel Classes="metric"><Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/flag.svg}"/><TextBlock Classes="muted" Text="已评"/><TextBlock Text="{Binding CountText}"/></StackPanel></Border>
-          <Border Grid.Column="1" Classes="metric"><StackPanel Classes="metric"><Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/correct.svg}"/><TextBlock Classes="muted" Text="正确"/><TextBlock Foreground="#009B59" Text="{Binding Correct}"/></StackPanel></Border>
-          <Border Grid.Column="2" Classes="metric"><StackPanel Classes="metric"><Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/wrong.svg}"/><TextBlock Classes="muted" Text="错误"/><TextBlock Foreground="#DD3748" Text="{Binding Wrong}"/></StackPanel></Border>
-          <Border Grid.Column="3" Classes="metric"><StackPanel Classes="metric"><Image Width="16" Height="16" Source="{SvgImage /Assets/Images/envelope-training/pie.svg}"/><TextBlock Classes="muted" Text="正确率"/><TextBlock Text="{Binding Accuracy}"/></StackPanel></Border>
+        <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+          <Border Grid.Column="0" Classes="metric">
+            <StackPanel Classes="metric">
+              <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/flag.svg}"/>
+              <TextBlock Classes="muted" Text="已评"/>
+              <TextBlock Text="{Binding CountText}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="metric">
+            <StackPanel Classes="metric">
+              <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/picture-naming/metric-correct.svg}"/>
+              <TextBlock Classes="muted" Text="正确"/>
+              <TextBlock Text="{Binding Correct}" Foreground="{DynamicResource ProductExcellent}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="metric">
+            <StackPanel Classes="metric">
+              <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/picture-naming/metric-wrong.svg}"/>
+              <TextBlock Classes="muted" Text="错误"/>
+              <TextBlock Text="{Binding Wrong}" Foreground="{DynamicResource ProductFeedbackError}"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="3" Classes="metric">
+            <StackPanel Classes="metric">
+              <Image Width="20" Height="20" Source="{SvgImage /Assets/Images/envelope-training/pie.svg}"/>
+              <TextBlock Classes="muted" Text="正确率"/>
+              <TextBlock Text="{Binding Accuracy}"/>
+            </StackPanel>
+          </Border>
         </Grid>
-        <Border Name="RampCard" Grid.Row="4" IsVisible="{Binding ShowRampCard}" Background="White" BorderBrush="#E2E8F2" BorderThickness="0,2,0,0" CornerRadius="8" BoxShadow="0 4 5 0 #333941B6" Padding="40,16">
-          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="40">
-            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-              <Border Background="#F5F7FA" CornerRadius="4" Padding="4" VerticalAlignment="Center">
-                <Image Width="24" Height="24" Source="{SvgImage /Assets/Images/picture-naming/ramp-timer.svg}"/>
-              </Border>
-              <StackPanel Spacing="12" VerticalAlignment="Center">
-                <TextBlock Text="{Binding RampTitle}" FontSize="20" FontWeight="Medium" Foreground="#232B38"/>
-                <TextBlock Text="{Binding RampHint}" FontSize="14" LineHeight="18" Foreground="#6B7D99"/>
-                <ProgressBar Name="RampProgress" IsVisible="{Binding IsRamping}" Minimum="0" Maximum="100" Value="{Binding RampProgress}" Height="6" MinWidth="360" CornerRadius="3" Background="#E2E8F2" Foreground="#3941B6"/>
+        <Border Name="RampCard" Grid.Row="4" IsVisible="{Binding ShowRampCard}"
+                Background="{DynamicResource ProductSurface}" CornerRadius="8" BoxShadow="{DynamicResource ProductPictureRampShadow}">
+          <Border BorderBrush="{DynamicResource ProductStimulusInputBorder}" BorderThickness="0,2,0,0" CornerRadius="8" Padding="40,16">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="40">
+              <Grid ColumnDefinitions="32,*" ColumnSpacing="16" VerticalAlignment="Center">
+                <Border Background="{DynamicResource ProductTrainingChip}" CornerRadius="4" Padding="4" VerticalAlignment="Center">
+                  <Image Width="24" Height="24" Source="{SvgImage /Assets/Images/picture-naming/ramp-timer.svg}"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding RampTitle}" FontSize="{DynamicResource FontSize20}" FontWeight="Medium" Foreground="{DynamicResource ProductText}"/>
+                  <TextBlock Text="{Binding RampHint}" TextWrapping="Wrap" LineHeight="{DynamicResource FontSize18}" Foreground="{DynamicResource ProductTextMuted}"/>
+                  <ProgressBar Name="RampProgress" IsVisible="{Binding IsRamping}" Minimum="0" Maximum="100" Value="{Binding RampProgress}"
+                               Height="6" MaxWidth="360" HorizontalAlignment="Stretch" CornerRadius="3"
+                               Background="{DynamicResource ProductStimulusInputBorder}" Foreground="{DynamicResource ProductPrimary}"/>
+                </StackPanel>
+              </Grid>
+              <Image Grid.Column="1" Width="1" Height="106" Stretch="Fill" Source="{SvgImage /Assets/Images/picture-naming/ramp-divider.svg}"/>
+              <StackPanel Grid.Column="2" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Name="RampLabel" Text="{Binding RampLabel}" FontSize="{DynamicResource FontSize14}" LineHeight="{DynamicResource FontSize18}" Foreground="{DynamicResource ProductText}" HorizontalAlignment="Center"/>
+                <TextBlock HorizontalAlignment="Center" FontWeight="Medium" Foreground="{DynamicResource ProductText}">
+                  <Run Text="{Binding RampText}" FontSize="{DynamicResource FontSize24}" Foreground="{DynamicResource ProductPrimary}"/><Run Text=" s" FontSize="{DynamicResource FontSize20}"/>
+                </TextBlock>
               </StackPanel>
-            </StackPanel>
-            <Image Grid.Column="1" Width="1" Height="106" Stretch="Fill" Source="{SvgImage /Assets/Images/picture-naming/ramp-divider.svg}"/>
-            <StackPanel Grid.Column="2" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-              <TextBlock Name="RampLabel" Text="{Binding RampLabel}" FontSize="14" LineHeight="18" Foreground="#232B38" HorizontalAlignment="Center"/>
-              <TextBlock HorizontalAlignment="Center" FontWeight="Medium" Foreground="#232B38">
-                <Run Text="{Binding RampText}" FontSize="24" Foreground="#3941B6"/><Run Text=" s" FontSize="20"/>
-              </TextBlock>
-            </StackPanel>
-          </Grid>
+            </Grid>
+          </Border>
         </Border>
         <Border Grid.Row="4" IsVisible="{Binding ShowCard}" BorderBrush="#D9E1EF" BorderThickness="1" CornerRadius="8" BoxShadow="0 2 6 0 #226885B3">
           <Border BorderThickness="0,3,0,0" Classes.correct="{Binding IsCorrect}" Classes.wrong="{Binding IsWrong}" CornerRadius="8" Padding="20,16">
@@ -133,41 +248,111 @@
         </Border>
       </Grid>
     </Border>
-    <Border Grid.Column="2" Classes="card" Padding="16">
-      <Grid RowDefinitions="*,Auto" RowSpacing="12">
+    <Border Grid.Column="2" Classes="card run-card" Padding="16,20" Margin="0,0,0,19">
+      <Grid RowDefinitions="*,Auto" RowSpacing="16">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-          <StackPanel Spacing="12">
-            <TextBlock Classes="heading" Text="tDCS 刺激方案"/>
-            <Border Classes="soft">
-              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                <TextBlock Classes="muted" Text="最大电流"/><TextBlock Grid.Column="1" Text="{Binding CurrentText}"/>
-                <TextBlock Grid.Row="1" Classes="muted" Text="点位"/><TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Electrodes}" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="2" Classes="muted" Text="运行状态"/><TextBlock Grid.Column="1" Grid.Row="2" Text="{Binding DeviceStatus}"/>
-              </Grid>
-            </Border>
-            <Separator/>
-            <TextBlock Classes="heading" Text="训练设置"/>
-            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="14" IsEnabled="{Binding CanConfigure}">
-              <TextBlock Text="图片材料"/><ComboBox Name="MaterialsBox" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Materials}" SelectedIndex="{Binding MaterialIndex, Mode=TwoWay}"/>
-              <TextBlock Grid.Row="1" Text="呈现顺序"/><ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Orders}" SelectedIndex="{Binding OrderIndex, Mode=TwoWay}"/>
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="sidebar-heading" Text="tDCS 刺激方案"/>
+              <Border Background="{DynamicResource ProductStimulusTile}" CornerRadius="8" Padding="16,8">
+                <StackPanel Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Foreground="{DynamicResource ProductTextMuted}" LineHeight="{DynamicResource FontSize18}" Text="最大电流:"/>
+                    <TextBlock LineHeight="{DynamicResource FontSize18}" Text="{Binding CurrentText}"/>
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="4,2">
+                    <TextBlock Foreground="{DynamicResource ProductTextMuted}" Text="点位："/>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding ElectrodeLabels}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemSpacing="8"/></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="pages:PictureNamingElectrodeLabel">
+                          <Border MinHeight="20" Background="{DynamicResource ProductTrainingChip}" CornerRadius="45"
+                                  Padding="6,0" ToolTip.Tip="{Binding Details}" AutomationProperties.Name="{Binding Details}">
+                            <TextBlock Text="{Binding Text}" FontSize="{DynamicResource FontSize12}" FontWeight="Bold"/>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Grid>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Foreground="{DynamicResource ProductTextMuted}" LineHeight="{DynamicResource FontSize18}" Text="运行状态:"/>
+                    <TextBlock LineHeight="{DynamicResource FontSize18}" Text="{Binding DeviceStatus}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <Image Height="1" Stretch="Fill" Source="{SvgImage /Assets/Images/picture-naming/settings-divider.svg}"/>
+            <TextBlock Classes="sidebar-heading" Text="训练设置"/>
+            <Grid ColumnDefinitions="Auto,16,Auto,4,*,4,Auto,12,72" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="16" IsEnabled="{Binding CanConfigure}">
+              <TextBlock MinWidth="56" Text="图片材料"/>
+              <ComboBox Name="MaterialsBox" Classes="speech-field picture-setting" Grid.Column="2" Grid.ColumnSpan="7"
+                        ItemsSource="{Binding Materials}" SelectedIndex="{Binding MaterialIndex, Mode=TwoWay}"/>
+              <TextBlock Grid.Row="1" Text="呈现顺序"/>
+              <ComboBox Grid.Row="1" Classes="speech-field picture-setting" Grid.Column="2" Grid.ColumnSpan="7"
+                        ItemsSource="{Binding Orders}" SelectedIndex="{Binding OrderIndex, Mode=TwoWay}"/>
               <TextBlock Grid.Row="2" Text="注视点"/>
-              <Slider Grid.Row="2" Grid.Column="1" Maximum="5" TickFrequency="0.5" IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}" Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}" Value="{Binding FixationSeconds, Mode=TwoWay}" AutomationProperties.Name="注视点"/>
-              <TextBlock Grid.Row="2" Grid.Column="2" MinWidth="42" Text="{Binding FixationSeconds, StringFormat='{}{0} 秒'}"/>
+              <TextBlock Grid.Row="2" Grid.Column="2" Classes="setting-limit" Text="{Binding #FixationSlider.Minimum}"/>
+              <Slider Name="FixationSlider" Classes="picture-slider" Grid.Row="2" Grid.Column="4" Maximum="5" TickFrequency="0.5"
+                      IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}"
+                      Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
+                      Value="{Binding FixationSeconds, Mode=TwoWay}" AutomationProperties.Name="注视点"/>
+              <TextBlock Grid.Row="2" Grid.Column="6" Foreground="{DynamicResource ProductTextMuted}" Text="{Binding #FixationSlider.Maximum}"/>
+              <Border Grid.Row="2" Grid.Column="8" Classes="setting-value">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBlock Text="{Binding FixationSeconds}"/>
+                  <TextBlock Grid.Column="1" Classes="setting-limit" Text="s"/>
+                </Grid>
+              </Border>
               <TextBlock Grid.Row="3" Text="回答窗口"/>
-              <Slider Grid.Row="3" Grid.Column="1" Maximum="5" TickFrequency="0.5" IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}" Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}" Value="{Binding AnswerSeconds, Mode=TwoWay}" AutomationProperties.Name="回答窗口"/>
-              <TextBlock Grid.Row="3" Grid.Column="2" MinWidth="42" Text="{Binding AnswerSeconds, StringFormat='{}{0} 秒'}"/>
+              <TextBlock Grid.Row="3" Grid.Column="2" Classes="setting-limit" Text="{Binding #AnswerSlider.Minimum}"/>
+              <Slider Name="AnswerSlider" Classes="picture-slider" Grid.Row="3" Grid.Column="4" Maximum="5" TickFrequency="0.5"
+                      IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}"
+                      Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
+                      Value="{Binding AnswerSeconds, Mode=TwoWay}" AutomationProperties.Name="回答窗口"/>
+              <TextBlock Grid.Row="3" Grid.Column="6" Foreground="{DynamicResource ProductTextMuted}" Text="{Binding #AnswerSlider.Maximum}"/>
+              <Border Grid.Row="3" Grid.Column="8" Classes="setting-value">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBlock Text="{Binding AnswerSeconds}"/>
+                  <TextBlock Grid.Column="1" Classes="setting-limit" Text="s"/>
+                </Grid>
+              </Border>
               <TextBlock Grid.Row="4" Text="试次间隔"/>
-              <Slider Grid.Row="4" Grid.Column="1" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}" Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}" Value="{Binding IntervalMs, Mode=TwoWay}" AutomationProperties.Name="试次间隔"/>
-              <TextBlock Grid.Row="4" Grid.Column="2" MinWidth="42" Text="{Binding IntervalMs, StringFormat='{}{0} ms'}"/>
-              <TextBlock Grid.Row="5" Text="干扰模式"/><ToggleButton Name="InterferenceToggle" Classes="interference" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Left" AutomationProperties.Name="干扰模式" IsChecked="{Binding Interference, Mode=TwoWay}" ToolTip.Tip="回答窗口内播放背景人声"/>
+              <TextBlock Grid.Row="4" Grid.Column="2" Classes="setting-limit" Text="{Binding #IntervalSlider.Minimum}"/>
+              <Slider Name="IntervalSlider" Classes="picture-slider" Grid.Row="4" Grid.Column="4" Maximum="300" TickFrequency="10"
+                      IsSnapToTickEnabled="True" Theme="{StaticResource StimulusSliderTheme}"
+                      Foreground="{DynamicResource ProductPrimary}" Background="{DynamicResource ProductStimulusInputBorder}"
+                      Value="{Binding IntervalMs, Mode=TwoWay}" AutomationProperties.Name="试次间隔"/>
+              <TextBlock Grid.Row="4" Grid.Column="6" Foreground="{DynamicResource ProductTextMuted}" Text="{Binding #IntervalSlider.Maximum}"/>
+              <Border Grid.Row="4" Grid.Column="8" Classes="setting-value">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBlock Text="{Binding IntervalMs}"/>
+                  <TextBlock Grid.Column="1" Classes="setting-limit" Text="ms"/>
+                </Grid>
+              </Border>
+              <TextBlock Grid.Row="5" Text="干扰模式"/>
+              <ToggleButton Name="InterferenceToggle" Classes="interference" Grid.Row="5" Grid.Column="2" Grid.ColumnSpan="7"
+                            HorizontalAlignment="Left" AutomationProperties.Name="干扰模式" IsChecked="{Binding Interference, Mode=TwoWay}"
+                            ToolTip.Tip="回答窗口内播放背景人声"/>
             </Grid>
-            <CheckBox Content="本地语音识别" IsVisible="{Binding SpeechAvailable}" IsEnabled="{Binding CanConfigure}" IsChecked="{Binding RecordSpeech, Mode=TwoWay}"/>
+            <CheckBox Content="本地语音识别" IsVisible="{Binding SpeechAvailable}" IsEnabled="{Binding CanConfigure}"
+                      IsChecked="{Binding RecordSpeech, Mode=TwoWay}"/>
             <TextBlock Text="{Binding AudioError}" TextWrapping="Wrap" Foreground="{DynamicResource ProductTrainingEnd}"/>
           </StackPanel>
         </ScrollViewer>
         <StackPanel Grid.Row="1" Spacing="8">
           <TextBlock Classes="muted" IsVisible="{Binding IsFinished}" Foreground="#279D61" Text="✓ 本轮已结束，可结束实验或再来一次训练"/>
-          <Button Name="AdvanceButton" Classes.start="{Binding CanRestartOrStart}" Classes.primary="{Binding !CanRestartOrStart}" HorizontalAlignment="Stretch" IsEnabled="{Binding CanAct}" Content="{Binding ActionLabel}" Command="{Binding AdvanceCommand}"/>
+          <Button Name="AdvanceButton" Classes.start="{Binding CanRestartOrStart}" Classes.primary="{Binding !CanRestartOrStart}"
+                  HorizontalAlignment="Stretch" MinHeight="32" Padding="12,4,8,4" CornerRadius="{DynamicResource ProductControlRadius}"
+                  IsEnabled="{Binding CanAct}" Command="{Binding AdvanceCommand}" AutomationProperties.Name="{Binding ActionLabel}">
+            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding ActionLabel}" FontWeight="SemiBold"/>
+              <Image Width="24" Height="24" IsVisible="{Binding ShowIntro}"
+                     Source="{SvgImage /Assets/Images/picture-naming/start-play.svg}"/>
+            </StackPanel>
+          </Button>
           <Button Classes="danger" IsVisible="{Binding InExperiment}" Content="结束实验" HorizontalAlignment="Stretch" Command="{Binding EndCommand}"/>
         </StackPanel>
       </Grid>
@@ -209,9 +394,9 @@
           <Border Grid.Column="2" Classes="soft"><StackPanel><TextBlock Classes="muted" Text="平均命名反应时"/><TextBlock Classes="value" Text="{Binding SelectedRound.MeanReaction}"/></StackPanel></Border>
           <Border Grid.Column="3" Classes="soft"><StackPanel><TextBlock Classes="muted" Text="命名正确率"/><TextBlock Classes="value" Text="{Binding SelectedRound.Accuracy}"/></StackPanel></Border></Grid>
           <TextBlock Grid.Row="2" Classes="heading" Text="逐题结果"/>
-          <Border Grid.Row="3" Background="#F4F7FB" Padding="16,12"><Grid ColumnDefinitions=".7*,*,*,*,*,1.5*,40"><TextBlock Classes="muted" Text="序号"/><TextBlock Grid.Column="1" Classes="muted" Text="目标内容"/><TextBlock Grid.Column="2" Classes="muted" Text="命名结果"/><TextBlock Grid.Column="3" Classes="muted" Text="首次回答"/><TextBlock Grid.Column="4" Classes="muted" Text="首次说对"/><TextBlock Grid.Column="5" Classes="muted" Text="评分来源"/></Grid></Border>
+          <Border Grid.Row="3" Background="{DynamicResource ProductTrainingTableHeader}" Padding="16,12"><Grid ColumnDefinitions=".7*,*,*,*,*,1.5*,40"><TextBlock Classes="muted" Text="序号"/><TextBlock Grid.Column="1" Classes="muted" Text="目标内容"/><TextBlock Grid.Column="2" Classes="muted" Text="命名结果"/><TextBlock Grid.Column="3" Classes="muted" Text="首次回答"/><TextBlock Grid.Column="4" Classes="muted" Text="首次说对"/><TextBlock Grid.Column="5" Classes="muted" Text="评分来源"/></Grid></Border>
           <ScrollViewer Grid.Row="4"><ItemsControl ItemsSource="{Binding SelectedRound.Rows}"><ItemsControl.ItemTemplate><DataTemplate x:DataType="pages:NamingTrial">
-            <Border BorderBrush="#DFE7F3" BorderThickness="0,0,0,1" Padding="16,6"><StackPanel Spacing="6"><Grid ColumnDefinitions=".7*,*,*,*,*,1.5*,40"><TextBlock Text="{Binding Number, StringFormat='{}{0:00}'}"/><TextBlock Grid.Column="1" Text="{Binding Target}"/><TextBlock Grid.Column="2" Text="{Binding Score}"/><TextBlock Grid.Column="3" Text="{Binding Reaction}"/><TextBlock Grid.Column="4" Text="{Binding CorrectReaction}"/><TextBlock Grid.Column="5" Text="{Binding Source}" TextWrapping="Wrap"/>
+            <Border BorderBrush="{DynamicResource ProductTrainingTableDivider}" BorderThickness="0,0,0,1" Padding="16,6"><StackPanel Spacing="6"><Grid ColumnDefinitions=".7*,*,*,*,*,1.5*,40"><TextBlock Text="{Binding Number, StringFormat='{}{0:00}'}"/><TextBlock Grid.Column="1" Text="{Binding Target}"/><TextBlock Grid.Column="2" Text="{Binding Score}"/><TextBlock Grid.Column="3" Text="{Binding Reaction}"/><TextBlock Grid.Column="4" Text="{Binding CorrectReaction}"/><TextBlock Grid.Column="5" Text="{Binding Source}" TextWrapping="Wrap"/>
             <ToggleButton Grid.Column="6" Theme="{StaticResource SpeechSentenceDetail}" x:Name="TrialDetails" ToolTip.Tip="查看本题评分依据"/></Grid><Border Classes="soft" IsVisible="{Binding IsChecked, ElementName=TrialDetails}"><TextBlock Text="{Binding Note}" TextWrapping="Wrap"/></Border></StackPanel></Border>
           </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
         </Grid></TabItem>
