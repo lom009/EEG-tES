@@ -428,7 +428,11 @@ public sealed class SingleStimulusVisualApp : App
         public Task StartStimulationAsync(
             StimulationRunRequest request,
             CancellationToken cancellationToken = default
-        ) => Completion.Task.WaitAsync(cancellationToken);
+        )
+        {
+            request.OnStimulationStarted?.Invoke();
+            return Completion.Task.WaitAsync(cancellationToken);
+        }
 
         public Task StartAcquisitionAsync(
             AcquisitionRunRequest request,

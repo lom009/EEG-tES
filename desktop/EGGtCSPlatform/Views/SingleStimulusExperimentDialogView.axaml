@@ -55,6 +55,7 @@
           Descriptor="{Binding Waveform}"
           CurrentText="{Binding CurrentText}"
           StatusText="{Binding StatusText}"
+          IsAnimated="{Binding IsDeliveringStimulation}"
         />
       </Border>
       <Grid Margin="0,24,0,0" Height="32" ColumnDefinitions="Auto,8,72,4,72,*,Auto">

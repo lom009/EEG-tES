@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -19,8 +20,22 @@ namespace EGGtCSPlatform.Tests;
 [Collection("HeadlessUi")]
 public sealed class HdChannelAllocationHeadlessTests
 {
+    private sealed class HeadlessHostApp : App
+    {
+        public static Lazy<HeadlessUnitTestSession> SharedSession { get; } = new(() =>
+            HeadlessUnitTestSession.StartNew(typeof(HeadlessHostApp))
+        );
+
+        public static AppBuilder BuildAvaloniaApp() =>
+            AppBuilder
+                .Configure<HeadlessHostApp>()
+                .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true });
+
+        public override void OnFrameworkInitializationCompleted() { }
+    }
+
     private static void OnUi(Action body) =>
-        HeadlessStyleApp.SharedSession.Value.Dispatch(body, CancellationToken.None)
+        HeadlessHostApp.SharedSession.Value.Dispatch(body, CancellationToken.None)
             .GetAwaiter()
             .GetResult();
 
