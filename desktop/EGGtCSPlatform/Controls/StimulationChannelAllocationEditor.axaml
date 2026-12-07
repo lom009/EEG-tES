@@ -81,6 +81,7 @@
                     Label="{Binding DisplayName}"
                     Current="{Binding Current, Mode=TwoWay}"
                     CurrentIncrement="{Binding CurrentIncrement}"
+                    HasSafetyLimitWarning="{Binding HasExceededGroupSafetyLimit}"
                     MaximumCurrent="{Binding MaximumCurrent}"
                     MinimumCurrent="{Binding MinimumCurrent}"
                     IsChannelEnabled="{Binding Enabled, Mode=TwoWay}"

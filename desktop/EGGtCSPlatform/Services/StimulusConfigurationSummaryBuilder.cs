@@ -14,12 +14,12 @@ public static class StimulusConfigurationSummaryBuilder
     public static WaveformDescriptor Waveform(
         ExperimentStimulusConfigurationSnapshot configuration
     ) =>
-        new(
+        WaveformDescriptor.Create(
             configuration.Kind,
             configuration.ArrayMode,
             configuration.Direction,
             configuration.ShamMode,
-            ExperimentRunRouteDataDefaults.GetTotalCurrent(configuration),
+            configuration.Targets.Select(target => target.PeakCurrent),
             configuration.RampSeconds,
             configuration.Frequency,
             configuration.DutyPercent,

@@ -38,6 +38,9 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
     private Guid _runId;
     private bool _prepared;
     private bool _stopRequested;
+    private bool _awaitingStimulation;
+    private bool _stimulationConfirmedActive;
+    private bool _isDeliveringStimulation;
     private bool _disposed;
     private DateTimeOffset _startedAt;
     private TimeSpan _plannedDuration;
@@ -136,6 +139,7 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
         && Duration.GetDuration() is not null
         && !_disposed;
     public bool CanEmergencyStop => !IsReadOnly && !IsStopping && (IsRunning || StopUnconfirmed);
+    public bool IsDeliveringStimulation => _isDeliveringStimulation;
     public override bool AllowOverlayDismiss => CanClose;
     public WaveformDescriptor Waveform =>
         StimulusConfigurationSummaryBuilder.Waveform(Route.StimulusConfiguration);
@@ -169,6 +173,8 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
             return;
         _stopRequested = false;
         _prepared = false;
+        _awaitingStimulation = false;
+        _stimulationConfirmedActive = false;
         _runId = Guid.NewGuid();
         _startedAt = default;
         _cancellation?.Dispose();
@@ -270,20 +276,32 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
             StatusText = $"{StimulusParameterPolicy.ModeName(s.Kind, s.ShamMode)}刺激中";
             State = SingleStimulusRunState.Running;
             operationRequested = true;
-            await _runs.StartStimulationAsync(
-                new StimulationRunRequest(
-                    duration,
-                    ExperimentRunRouteDataDefaults.GetTotalCurrent(s),
-                    TimeSpan.Zero,
-                    [],
-                    Route.SampleRateHz,
-                    s,
-                    Route.StimulusElectrodes,
-                    Route.DeviceId,
-                    RecordingId: _runId
-                ),
-                runToken
-            );
+            var runId = _runId;
+            _awaitingStimulation = true;
+            try
+            {
+                await _runs.StartStimulationAsync(
+                    new StimulationRunRequest(
+                        duration,
+                        ExperimentRunRouteDataDefaults.GetTotalCurrent(s),
+                        TimeSpan.Zero,
+                        [],
+                        Route.SampleRateHz,
+                        s,
+                        Route.StimulusElectrodes,
+                        Route.DeviceId,
+                        RecordingId: _runId,
+                        OnStimulationStarted: () => ConfirmStimulationStarted(runId)
+                    ),
+                    runToken
+                );
+            }
+            finally
+            {
+                _awaitingStimulation = false;
+                _stimulationConfirmedActive = false;
+                UpdateDeliveringStimulation();
+            }
             runToken.ThrowIfCancellationRequested();
             Elapsed = duration;
             if (_prepared)
@@ -350,9 +368,11 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
         if (!CanEmergencyStop)
             return;
         ErrorText = string.Empty;
+        _stopRequested = true;
+        _stimulationConfirmedActive = false;
         IsStopping = true;
         State = SingleStimulusRunState.Stopping;
-        _stopRequested = true;
+        UpdateDeliveringStimulation();
         _cancellation?.Cancel();
         StatusText = "停止中";
         var interruption = RequestInterruptionAsync();
@@ -489,8 +509,46 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
         NotifyState();
     }
 
+    private void ConfirmStimulationStarted(Guid runId)
+    {
+        void Apply()
+        {
+            if (
+                _disposed
+                || _stopRequested
+                || !_awaitingStimulation
+                || runId != _runId
+                || State != SingleStimulusRunState.Running
+                || IsStopping
+                || StopUnconfirmed
+            )
+                return;
+            _stimulationConfirmedActive = true;
+            UpdateDeliveringStimulation();
+        }
+
+        if (_uiContext is null || ReferenceEquals(_uiContext, SynchronizationContext.Current))
+            Apply();
+        else
+            _uiContext.Post(_ => Apply(), null);
+    }
+
+    private void UpdateDeliveringStimulation()
+    {
+        var delivering =
+            _stimulationConfirmedActive
+            && _awaitingStimulation
+            && !_disposed
+            && !_stopRequested
+            && !IsStopping
+            && !StopUnconfirmed
+            && State == SingleStimulusRunState.Running;
+        SetProperty(ref _isDeliveringStimulation, delivering, nameof(IsDeliveringStimulation));
+    }
+
     private void NotifyState()
     {
+        UpdateDeliveringStimulation();
         OnPropertyChanged(nameof(CanClose));
         OnPropertyChanged(nameof(CanEdit));
         OnPropertyChanged(nameof(CanStart));
@@ -533,6 +591,9 @@ public partial class SingleStimulusExperimentDialogViewModel : DialogViewModel, 
         if (_disposed)
             return;
         _disposed = true;
+        _awaitingStimulation = false;
+        _stimulationConfirmedActive = false;
+        UpdateDeliveringStimulation();
         _runs.TelemetryReceived -= OnTelemetry;
         Duration.PropertyChanged -= OnDurationChanged;
         _cancellation?.Cancel();

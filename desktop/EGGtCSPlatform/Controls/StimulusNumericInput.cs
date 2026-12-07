@@ -33,10 +33,21 @@ public class StimulusNumericInput : StepNumericUpDown
         bool
     >(nameof(AllowNegative));
 
+    public static readonly StyledProperty<bool> IsErrorProperty = AvaloniaProperty.Register<
+        StimulusNumericInput,
+        bool
+    >(nameof(IsError));
+
     public bool AllowNegative
     {
         get => GetValue(AllowNegativeProperty);
         set => SetValue(AllowNegativeProperty, value);
+    }
+
+    public bool IsError
+    {
+        get => GetValue(IsErrorProperty);
+        set => SetValue(IsErrorProperty, value);
     }
 
     private TextBox? _textBox;
@@ -95,6 +106,9 @@ public class StimulusNumericInput : StepNumericUpDown
 
             UpdateFormatString(places);
         }
+
+        if (change.Property == IsErrorProperty)
+            PseudoClasses.Set(":error", change.GetNewValue<bool>());
 
         if (
             change.Property == ValueProperty

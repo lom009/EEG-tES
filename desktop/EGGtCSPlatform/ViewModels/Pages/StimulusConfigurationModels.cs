@@ -155,6 +155,9 @@ internal static class StimulusCurrentMath
 
     public static bool AreEqual(double left, double right) =>
         Math.Abs(left - right) <= BalanceTolerance;
+
+    public static bool IsGreaterThan(double left, double right) =>
+        left > right + BalanceTolerance;
 }
 
 public sealed class StimulusOptionViewModel(string label, object value) : ObservableObject
@@ -204,6 +207,7 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
     private bool _enabled;
     private bool _canSelectMore = true;
     private bool _isSelectedFixed;
+    private bool _isGroupSafetyLimitExceeded;
     private double _current;
 
     public StimulationPhysicalChannelViewModel(
@@ -252,6 +256,8 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
                 return;
             OnPropertyChanged(nameof(CanEditCurrent));
             OnPropertyChanged(nameof(IsToggleEnabled));
+            if (IsSelectableChannel && _isGroupSafetyLimitExceeded)
+                OnPropertyChanged(nameof(HasExceededGroupSafetyLimit));
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -269,6 +275,9 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
     public double MaximumCurrent => _currentPolicy.MaximumMilliAmps;
 
     public double CurrentIncrement => _currentPolicy.StepMilliAmps;
+
+    public bool HasExceededGroupSafetyLimit =>
+        IsSelectableChannel && Enabled && _isGroupSafetyLimitExceeded;
 
     public string RoleText =>
         IsFixedActiveCandidate
@@ -302,6 +311,8 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
             return;
         OnPropertyChanged(nameof(CanEditCurrent));
         OnPropertyChanged(nameof(IsToggleEnabled));
+        if (IsSelectableChannel && _isGroupSafetyLimitExceeded)
+            OnPropertyChanged(nameof(HasExceededGroupSafetyLimit));
     }
 
     internal void SetCanSelectMore(bool canSelectMore)
@@ -310,6 +321,14 @@ public sealed class StimulationPhysicalChannelViewModel : ObservableObject
             return;
         _canSelectMore = canSelectMore;
         OnPropertyChanged(nameof(IsToggleEnabled));
+    }
+
+    internal void SetGroupSafetyLimitExceeded(bool exceeded)
+    {
+        var previous = HasExceededGroupSafetyLimit;
+        _isGroupSafetyLimitExceeded = exceeded;
+        if (HasExceededGroupSafetyLimit != previous)
+            OnPropertyChanged(nameof(HasExceededGroupSafetyLimit));
     }
 
     internal void SetCurrentSilently(double current) =>
@@ -443,6 +462,10 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
     public bool IsBalanced =>
         ArrayMode == StimulusArrayMode.DualChannel
         || StimulusCurrentMath.AreEqual(SelectableCurrentTotal, PeakCurrent);
+
+    public bool IsSelectableCurrentExceedingPeak =>
+        ArrayMode != StimulusArrayMode.DualChannel
+        && StimulusCurrentMath.IsGreaterThan(SelectableCurrentTotal, PeakCurrent);
 
     public bool CanDistributeSelectableCurrents =>
         ArrayMode == StimulusArrayMode.DualChannel
@@ -595,12 +618,17 @@ public sealed class StimulusTargetConfigurationViewModel : ObservableObject
 
     private void NotifyValidationChanged()
     {
+        var isSelectableCurrentExceedingPeak = IsSelectableCurrentExceedingPeak;
+        foreach (var channel in Channels)
+            channel.SetGroupSafetyLimitExceeded(isSelectableCurrentExceedingPeak);
+
         OnPropertyChanged(nameof(SelectedFixedChannel));
         OnPropertyChanged(nameof(SelectedFixedPhysicalChannelId));
         OnPropertyChanged(nameof(EnabledSelectableChannels));
         OnPropertyChanged(nameof(EnabledSelectableChannelCount));
         OnPropertyChanged(nameof(SelectableCurrentTotal));
         OnPropertyChanged(nameof(IsBalanced));
+        OnPropertyChanged(nameof(IsSelectableCurrentExceedingPeak));
         OnPropertyChanged(nameof(CanDistributeSelectableCurrents));
         OnPropertyChanged(nameof(HasRequiredChannelSelection));
         OnPropertyChanged(nameof(IsValid));
@@ -923,10 +951,10 @@ public sealed class StimulusModeConfigurationViewModel : ObservableObject
     public double SelectableCurrentTotal => Targets.FirstOrDefault()?.SelectableCurrentTotal ?? 0d;
 
     public bool IsPeakAboveSelectableTotal =>
-        Current > SelectableCurrentTotal + StimulusCurrentMath.BalanceTolerance;
+        StimulusCurrentMath.IsGreaterThan(Current, SelectableCurrentTotal);
 
     public bool IsPeakBelowSelectableTotal =>
-        Current < SelectableCurrentTotal - StimulusCurrentMath.BalanceTolerance;
+        StimulusCurrentMath.IsGreaterThan(SelectableCurrentTotal, Current);
 
     public int RequiredSelectableChannelCount =>
         ArrayMode == StimulusArrayMode.Hd || ArrayMode == StimulusArrayMode.MultiTarget
@@ -1019,17 +1047,12 @@ public sealed class StimulusModeConfigurationViewModel : ObservableObject
         StimulationElectrodeRoleResolver.Resolve(Direction);
 
     public WaveformDescriptor CreateWaveformDescriptor() =>
-        new(
+        WaveformDescriptor.Create(
             Kind,
             ArrayMode,
             Direction,
             ShamMode,
-            IsEnvelope
-                ? Current
-                : Math.Max(
-                    0.05d,
-                    Targets.Count == 0 ? 0 : Targets.Max(target => target.PeakCurrent)
-                ),
+            Targets.Select(target => target.PeakCurrent),
             RampSeconds,
             Frequency,
             DutyPercent,
@@ -1197,7 +1220,38 @@ public sealed record WaveformDescriptor(
     double Frequency,
     double DutyPercent,
     double DelayMilliseconds = 0
-);
+)
+{
+    public static WaveformDescriptor Create(
+        StimulusKind kind,
+        StimulusArrayMode arrayMode,
+        StimulusDirection direction,
+        ShamWaveformMode shamMode,
+        IEnumerable<double> targetPeakCurrents,
+        double rampSeconds,
+        double frequency,
+        double dutyPercent,
+        double delayMilliseconds = 0
+    )
+    {
+        var peaks = targetPeakCurrents as IReadOnlyList<double> ?? targetPeakCurrents.ToArray();
+        var current =
+            kind == StimulusKind.EnvelopeTAcs
+                ? peaks.Count == 0 ? 0d : peaks[0]
+                : Math.Max(0.05d, peaks.Count == 0 ? 0d : peaks.Max());
+        return new(
+            kind,
+            arrayMode,
+            direction,
+            shamMode,
+            current,
+            rampSeconds,
+            frequency,
+            dutyPercent,
+            delayMilliseconds
+        );
+    }
+}
 
 public sealed record StimulationPhysicalChannelSnapshot(
     int PhysicalChannelId,

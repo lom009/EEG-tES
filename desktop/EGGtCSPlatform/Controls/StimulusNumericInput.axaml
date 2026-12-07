@@ -77,6 +77,12 @@
                   <Setter Property="BorderBrush" Value="Transparent" />
                   <Setter Property="BorderThickness" Value="0" />
                 </Style>
+                <Style Selector="TextBox:focus, TextBox:pointerover">
+                  <Setter
+                    Property="Foreground"
+                    Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=controls:StimulusNumericInput}}"
+                  />
+                </Style>
               </TextBox.Styles>
             </TextBox>
             <TextBlock
@@ -106,11 +112,18 @@
         </ButtonSpinner>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:pointerover:not(:focus-within):not(:disabled) /template/ ButtonSpinner#PART_Spinner">
+    <Style Selector="^:pointerover:not(:focus-within):not(:disabled):not(:error) /template/ ButtonSpinner#PART_Spinner">
       <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimaryHover}" />
     </Style>
-    <Style Selector="^:focus-within /template/ ButtonSpinner#PART_Spinner">
+    <Style Selector="^:focus-within:not(:disabled):not(:error) /template/ ButtonSpinner#PART_Spinner">
       <Setter Property="BorderBrush" Value="{DynamicResource ProductPrimary}" />
+    </Style>
+    <Style Selector="^:error:not(:disabled) /template/ ButtonSpinner#PART_Spinner">
+      <Setter Property="Background" Value="{DynamicResource ProductFeedbackErrorSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ProductFeedbackError}" />
+    </Style>
+    <Style Selector="^:error:not(:disabled) /template/ TextBlock#PART_UnitText">
+      <Setter Property="Foreground" Value="{DynamicResource ProductFeedbackError}" />
     </Style>
     <Style Selector="^:disabled /template/ ButtonSpinner#PART_Spinner">
       <Setter Property="Background" Value="{DynamicResource ProductStimulusDisabledInput}" />

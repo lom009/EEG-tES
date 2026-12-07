@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using EGGtCSPlatform.ViewModels.Pages;
 
 namespace EGGtCSPlatform.Controls;
@@ -19,15 +20,19 @@ internal static class EnvelopeWaveformRenderer
 
     // The last baseline point before the first nonzero segment defines the onset.
     internal static double OnsetFraction { get; } = Upper.TakeWhile(p => p.Y == 0).Last().X;
-    private static readonly IBrush AxisBrush = new SolidColorBrush(Color.Parse("#9AAAC2"));
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#E2E8F2")), 1);
-    private static readonly IBrush CurveBrush = new SolidColorBrush(Color.Parse("#9536F3"));
-    private static readonly IPen UpperPen = new Pen(CurveBrush, 1.5);
-    private static readonly IPen LowerPen = new Pen(
+    private static readonly IImmutableBrush AxisBrush = new ImmutableSolidColorBrush(Color.Parse("#9AAAC2"));
+    private static readonly IPen AxisPen = new ImmutablePen(AxisBrush, 1);
+    private static readonly IPen GridPen = new ImmutablePen(new ImmutableSolidColorBrush(Color.Parse("#E2E8F2")), 1);
+    private static readonly IImmutableBrush CurveBrush = new ImmutableSolidColorBrush(Color.Parse("#9536F3"));
+    private static readonly IPen UpperPen = new ImmutablePen(CurveBrush, 1.5);
+    private static readonly IPen LowerPen = new ImmutablePen(
         CurveBrush,
         1,
-        new DashStyle(new double[] { 2, 2 }, 0)
+        new ImmutableDashStyle(new double[] { 2, 2 }, 0)
     );
+
+    internal static bool CanRender(Size size, bool compact) =>
+        compact ? size.Width >= 40 && size.Height >= 24 : size.Width >= 100 && size.Height >= 60;
 
     internal static double TimeWindowMilliseconds => 40 / OnsetFraction;
 
@@ -54,7 +59,7 @@ internal static class EnvelopeWaveformRenderer
         double trainingMaximumAmplitude = 2
     )
     {
-        if (size.Width < 100 || size.Height < 60)
+        if (!CanRender(size, compact))
             return;
         var maximumAmplitude = speechTraining && !compact ? trainingMaximumAmplitude : 2;
         var plot =
@@ -124,8 +129,7 @@ internal static class EnvelopeWaveformRenderer
         // Paint the training axis last so neither grids nor curves obscure the short ticks.
         if (speechTraining && !compact)
         {
-            var pen = new Pen(AxisBrush, 1);
-            context.DrawLine(pen, plot.TopLeft, plot.BottomLeft);
+            context.DrawLine(AxisPen, plot.TopLeft, plot.BottomLeft);
             for (var i = 0; i <= 4; i++)
             {
                 var y = plot.Top + plot.Height * i / 4;
@@ -137,7 +141,7 @@ internal static class EnvelopeWaveformRenderer
                     11,
                     AxisBrush
                 );
-                context.DrawLine(pen, new Point(plot.Left, y), new Point(plot.Left + 4, y));
+                context.DrawLine(AxisPen, new Point(plot.Left, y), new Point(plot.Left + 4, y));
                 context.DrawText(
                     label,
                     new Point(plot.Left - 6 - label.Width, y - label.Height / 2)

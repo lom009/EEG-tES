@@ -143,6 +143,206 @@ public sealed class StatusVisualBindingHeadlessTests
     }
 
     [Fact]
+    public void HdEnabledChannelInputsHighlightRedWhenGroupSumExceedsPeakAndClearWithinPeak()
+    {
+        OnUi(() =>
+        {
+            var capability = StimulusCapabilityProfile.FromOptions(
+                new StimulationChannelOptions
+                {
+                    PhysicalChannelCount = 8,
+                    FixedActivePhysicalChannelIds = [5],
+                    HdSelectableChannelCount = 4,
+                }
+            );
+            var model = new StimulusConfigurationPageViewModel(
+                new StimulusConfigurationRouteData("EXP-HD-LIMIT", "SUB-HD-LIMIT"),
+                new StubNavigationRouter(),
+                new DialogService(() => null),
+                new StubDialogProvider(),
+                capability,
+                applicationOptions: new ApplicationBehaviorOptions
+                {
+                    NavigationAnimationsEnabled = false,
+                }
+            );
+            model.CurrentConfiguration.SelectedArrayOption =
+                model.CurrentConfiguration.ArrayOptions.Single(option =>
+                    option.Value is StimulusArrayMode.Hd
+                );
+
+            var view = new StimulusConfigurationPageView { DataContext = model };
+            var window = new Window { Width = 1440, Height = 900, Content = view };
+            window.Show();
+            try
+            {
+                FlushUi(window);
+                var editor = view
+                    .GetVisualDescendants()
+                    .OfType<StimulationChannelAllocationEditor>()
+                    .Single(item => item.IsVisible);
+                var badge = editor
+                    .GetVisualDescendants()
+                    .OfType<Border>()
+                    .Single(item => item.Name == "AllocationStatusBadge");
+                var statusText = editor
+                    .GetVisualDescendants()
+                    .OfType<TextBlock>()
+                    .Single(item => item.Name == "AllocationStatusText");
+                var items = editor
+                    .GetVisualDescendants()
+                    .OfType<StimulationChannelAllocationItem>()
+                    .ToArray();
+                var ch1Item = items.Single(item => item.Label == "CH1");
+                var ch2Item = items.Single(item => item.Label == "CH2");
+                var ch5Item = items.Single(item => item.Label == "CH5");
+                var ch6Item = items.Single(item => item.Label == "CH6");
+
+                var ch1Input = ch1Item
+                    .GetVisualDescendants()
+                    .OfType<StimulusNumericInput>()
+                    .Single(control => control.Name == "PART_CurrentInput");
+                var ch2Input = ch2Item
+                    .GetVisualDescendants()
+                    .OfType<StimulusNumericInput>()
+                    .Single(control => control.Name == "PART_CurrentInput");
+                var ch5Input = ch5Item
+                    .GetVisualDescendants()
+                    .OfType<StimulusNumericInput>()
+                    .Single(control => control.Name == "PART_CurrentInput");
+                var ch6Input = ch6Item
+                    .GetVisualDescendants()
+                    .OfType<StimulusNumericInput>()
+                    .Single(control => control.Name == "PART_CurrentInput");
+
+                var ch1Spinner = ch1Input
+                    .GetVisualDescendants()
+                    .OfType<ButtonSpinner>()
+                    .Single(control => control.Name == "PART_Spinner");
+                var ch1TextBox = ch1Input
+                    .GetVisualDescendants()
+                    .OfType<TextBox>()
+                    .Single(control => control.Name == "PART_TextBox");
+                var ch1Unit = ch1Input
+                    .GetVisualDescendants()
+                    .OfType<TextBlock>()
+                    .Single(control => control.Name == "PART_UnitText");
+                var ch2Spinner = ch2Input
+                    .GetVisualDescendants()
+                    .OfType<ButtonSpinner>()
+                    .Single(control => control.Name == "PART_Spinner");
+                var ch5Spinner = ch5Input
+                    .GetVisualDescendants()
+                    .OfType<ButtonSpinner>()
+                    .Single(control => control.Name == "PART_Spinner");
+                var ch6Spinner = ch6Input
+                    .GetVisualDescendants()
+                    .OfType<ButtonSpinner>()
+                    .Single(control => control.Name == "PART_Spinner");
+
+                var ch1Vm = model.CurrentConfiguration.PhysicalChannels.Single(c =>
+                    c.PhysicalChannelId == 1
+                );
+                var ch2Vm = model.CurrentConfiguration.PhysicalChannels.Single(c =>
+                    c.PhysicalChannelId == 2
+                );
+                var ch6Vm = model.CurrentConfiguration.PhysicalChannels.Single(c =>
+                    c.PhysicalChannelId == 6
+                );
+
+                // 1. Initially balanced at 2.00 mA -> normal styling, no safety tooltip; fixed CH5 & disabled CH6 stay disabled
+                Assert.False(ch1Vm.HasExceededGroupSafetyLimit);
+                Assert.False(ch2Vm.HasExceededGroupSafetyLimit);
+                Assert.False(ch1Item.HasSafetyLimitWarning);
+                Assert.False(ch1Input.IsError);
+                Assert.Equal(Color.Parse("#E2E8F2"), ColorOf(ch1Input.BorderBrush));
+                Assert.Equal(Color.Parse("#232B38"), ColorOf(ch1Input.Foreground));
+                Assert.Equal(Color.Parse("#FFFFFF"), ColorOf(ch1Input.Background));
+                Assert.Null(ToolTip.GetTip(ch1Input));
+
+                Assert.False(ch5Input.IsEnabled);
+                Assert.Equal(Color.Parse("#ECF2F8"), ColorOf(ch5Spinner.Background));
+                Assert.Equal(Color.Parse("#E2E8F2"), ColorOf(ch5Spinner.BorderBrush));
+                Assert.Null(ToolTip.GetTip(ch5Input));
+
+                Assert.False(ch6Input.IsEnabled);
+                Assert.Equal(Color.Parse("#ECF2F8"), ColorOf(ch6Spinner.Background));
+                Assert.Null(ToolTip.GetTip(ch6Input));
+
+                // 2. Raising CH1 from 0.52 to 0.68 pushes enabled sum to 2.16 mA (> 2.00 mA peak):
+                //    all enabled selectable channels turn red with tooltip, disabled/fixed stay grey, and badge still shows error
+                ch1Vm.Current = 0.68d;
+                FlushUi(window);
+
+                Assert.True(ch1Vm.HasExceededGroupSafetyLimit);
+                Assert.True(ch2Vm.HasExceededGroupSafetyLimit);
+                Assert.False(ch6Vm.HasExceededGroupSafetyLimit);
+
+                Assert.True(ch1Item.HasSafetyLimitWarning);
+                Assert.True(ch1Input.IsError);
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch1Input.BorderBrush));
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch1Input.Foreground));
+                Assert.Equal(Color.Parse("#FDE8E8"), ColorOf(ch1Input.Background));
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch1Spinner.BorderBrush));
+                Assert.Equal(Color.Parse("#FDE8E8"), ColorOf(ch1Spinner.Background));
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch1TextBox.Foreground));
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch1Unit.Foreground));
+                Assert.Equal(
+                    "已开启自选刺激通道电流合计已超过峰值电流安全上限",
+                    ToolTip.GetTip(ch1Input)
+                );
+
+                Assert.True(ch2Item.HasSafetyLimitWarning);
+                Assert.True(ch2Input.IsError);
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(ch2Spinner.BorderBrush));
+                Assert.Equal(Color.Parse("#FDE8E8"), ColorOf(ch2Spinner.Background));
+                Assert.Equal(
+                    "已开启自选刺激通道电流合计已超过峰值电流安全上限",
+                    ToolTip.GetTip(ch2Input)
+                );
+
+                Assert.False(ch5Item.HasSafetyLimitWarning);
+                Assert.False(ch5Input.IsError);
+                Assert.Equal(Color.Parse("#ECF2F8"), ColorOf(ch5Spinner.Background));
+                Assert.Null(ToolTip.GetTip(ch5Input));
+
+                Assert.False(ch6Item.HasSafetyLimitWarning);
+                Assert.False(ch6Input.IsError);
+                Assert.Equal(Color.Parse("#ECF2F8"), ColorOf(ch6Spinner.Background));
+                Assert.Null(ToolTip.GetTip(ch6Input));
+
+                Assert.True(editor.HasError);
+                Assert.Equal(Color.Parse("#FDE8E8"), ColorOf(badge.Background));
+                Assert.Equal(Color.Parse("#E91919"), ColorOf(statusText.Foreground));
+
+                // 3. Returning CH1 to 0.52 mA brings sum back to 2.00 mA -> clears red highlight & tooltip on all channels
+                ch1Vm.Current = 0.52d;
+                FlushUi(window);
+
+                Assert.False(ch1Vm.HasExceededGroupSafetyLimit);
+                Assert.False(ch2Vm.HasExceededGroupSafetyLimit);
+                Assert.False(ch1Item.HasSafetyLimitWarning);
+                Assert.False(ch2Item.HasSafetyLimitWarning);
+                Assert.False(ch1Input.IsError);
+                Assert.False(ch2Input.IsError);
+                Assert.Equal(Color.Parse("#E2E8F2"), ColorOf(ch1Input.BorderBrush));
+                Assert.Equal(Color.Parse("#232B38"), ColorOf(ch1Input.Foreground));
+                Assert.Equal(Color.Parse("#FFFFFF"), ColorOf(ch1Input.Background));
+                Assert.Equal(Color.Parse("#E2E8F2"), ColorOf(ch1Spinner.BorderBrush));
+                Assert.Equal(Color.Parse("#232B38"), ColorOf(ch1TextBox.Foreground));
+                Assert.Equal(Color.Parse("#6B7D99"), ColorOf(ch1Unit.Foreground));
+                Assert.Null(ToolTip.GetTip(ch1Input));
+                Assert.Null(ToolTip.GetTip(ch2Input));
+                Assert.False(editor.HasError);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void PhysicalChannelMappingSaveButtonSwitchesToDisabledAppearanceOnDuplicateChannels()
     {
         OnUi(() =>

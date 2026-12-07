@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 
@@ -70,6 +71,11 @@ public class StimulationChannelAllocationItem : TemplatedControl
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<StimulationChannelAllocationItem, object?>(
             nameof(CommandParameter)
+        );
+
+    public static readonly StyledProperty<bool> HasSafetyLimitWarningProperty =
+        AvaloniaProperty.Register<StimulationChannelAllocationItem, bool>(
+            nameof(HasSafetyLimitWarning)
         );
 
     public string? Label
@@ -154,5 +160,18 @@ public class StimulationChannelAllocationItem : TemplatedControl
     {
         get => GetValue(CommandParameterProperty);
         set => SetValue(CommandParameterProperty, value);
+    }
+
+    public bool HasSafetyLimitWarning
+    {
+        get => GetValue(HasSafetyLimitWarningProperty);
+        set => SetValue(HasSafetyLimitWarningProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == HasSafetyLimitWarningProperty)
+            PseudoClasses.Set(":safety-limit", change.GetNewValue<bool>());
     }
 }

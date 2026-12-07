@@ -330,6 +330,107 @@ public sealed partial class StimulationChannelConfigurationTests
     }
 
     [Fact]
+    public void EnabledSelectableChannelsReportGroupSafetyLimitWarningOnlyWhenSumExceedsPeak()
+    {
+        var model = CreateHdConfiguration([5]);
+        var target = model.Targets.Single();
+        var enabledSelectable = target.EnabledSelectableChannels;
+        var disabledSelectable = target
+            .Channels.Where(channel => channel.IsSelectableChannel && !channel.Enabled)
+            .ToArray();
+        var fixedChannel = target.Channels.Single(channel => channel.IsSelectedFixed);
+
+        Assert.Equal(4, enabledSelectable.Count);
+        Assert.NotEmpty(disabledSelectable);
+        Assert.False(target.IsSelectableCurrentExceedingPeak);
+        Assert.All(target.Channels, channel => Assert.False(channel.HasExceededGroupSafetyLimit));
+
+        var changedByChannel = enabledSelectable.ToDictionary(
+            channel => channel.PhysicalChannelId,
+            _ => new List<string?>()
+        );
+        foreach (var channel in enabledSelectable)
+        {
+            channel.PropertyChanged += (_, args) =>
+                changedByChannel[channel.PhysicalChannelId].Add(args.PropertyName);
+        }
+
+        // Bump one channel slightly (0.52 -> 0.68) so group sum is 2.16 mA > 2.00 mA peak,
+        // while no individual channel is anywhere near the 2.00 mA single-channel policy max.
+        enabledSelectable[0].Current = 0.68d;
+
+        Assert.True(target.IsSelectableCurrentExceedingPeak);
+        Assert.True(model.IsPeakBelowSelectableTotal);
+        Assert.True(model.HasAllocationError);
+        Assert.All(
+            enabledSelectable,
+            channel =>
+            {
+                Assert.True(channel.HasExceededGroupSafetyLimit);
+                Assert.Contains(
+                    nameof(StimulationPhysicalChannelViewModel.HasExceededGroupSafetyLimit),
+                    changedByChannel[channel.PhysicalChannelId]
+                );
+            }
+        );
+        Assert.All(
+            disabledSelectable,
+            channel => Assert.False(channel.HasExceededGroupSafetyLimit)
+        );
+        Assert.False(fixedChannel.HasExceededGroupSafetyLimit);
+
+        // Bringing the group sum back to 2.00 mA clears the warning on every enabled channel.
+        foreach (var list in changedByChannel.Values)
+            list.Clear();
+        enabledSelectable[1].Current = 0.36d;
+
+        Assert.False(target.IsSelectableCurrentExceedingPeak);
+        Assert.True(model.IsAllocationValid);
+        Assert.All(
+            enabledSelectable,
+            channel =>
+            {
+                Assert.False(channel.HasExceededGroupSafetyLimit);
+                Assert.Contains(
+                    nameof(StimulationPhysicalChannelViewModel.HasExceededGroupSafetyLimit),
+                    changedByChannel[channel.PhysicalChannelId]
+                );
+            }
+        );
+
+        // Sum below peak (1.72 mA < 2.00 mA) is unbalanced but does NOT exceed peak.
+        enabledSelectable[0].Current = 0.40d;
+
+        Assert.False(target.IsSelectableCurrentExceedingPeak);
+        Assert.True(model.HasAllocationError);
+        Assert.All(target.Channels, channel => Assert.False(channel.HasExceededGroupSafetyLimit));
+
+        // A single enabled channel set to 2.00 mA does not exceed a 2.00 mA peak on its own.
+        enabledSelectable[1].Enabled = false;
+        enabledSelectable[2].Enabled = false;
+        enabledSelectable[3].Enabled = false;
+        enabledSelectable[0].Current = enabledSelectable[0].MaximumCurrent;
+
+        Assert.Equal(2.00d, target.SelectableCurrentTotal, 6);
+        Assert.False(target.IsSelectableCurrentExceedingPeak);
+        Assert.All(target.Channels, channel => Assert.False(channel.HasExceededGroupSafetyLimit));
+    }
+
+    [Fact]
+    public void ChannelAllocationItemExposesSafetyLimitPseudoClass()
+    {
+        var item = new TestChannelAllocationItem();
+
+        Assert.False(item.HasPseudoClass(":safety-limit"));
+
+        item.HasSafetyLimitWarning = true;
+        Assert.True(item.HasPseudoClass(":safety-limit"));
+
+        item.HasSafetyLimitWarning = false;
+        Assert.False(item.HasPseudoClass(":safety-limit"));
+    }
+
+    [Fact]
     public void HdRedistributionUsesProtocolStepAndKeepsExactPeakTotal()
     {
         var model = CreateHdConfiguration([1]);
@@ -2127,6 +2228,11 @@ public sealed partial class StimulationChannelConfigurationTests
     }
 
     private sealed class TestChannelAllocationEditor : StimulationChannelAllocationEditor
+    {
+        public bool HasPseudoClass(string name) => PseudoClasses.Contains(name);
+    }
+
+    private sealed class TestChannelAllocationItem : StimulationChannelAllocationItem
     {
         public bool HasPseudoClass(string name) => PseudoClasses.Contains(name);
     }
